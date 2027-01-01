@@ -196,9 +196,6 @@ strand_object.name = "FHD_Hair_Strands_Prototype"
 for polygon in strand_object.data.polygons:
     polygon.use_smooth = True
 
-# Keep the cap and strands attached to the same single rig object.
-scalp.parent = rig
-strand_object.parent = rig
 print("FHD_HAIR_GEOMETRY_CREATED:", len(scalp.data.vertices), "cap vertices;", len(strand_object.data.vertices), "strand vertices")
 
 
@@ -404,6 +401,10 @@ for name, head, tail, parent in bones:
         edit[name].parent = edit[parent]
 bpy.ops.object.mode_set(mode="OBJECT")
 
+# Attach the separate hair meshes to the shared rig object.
+scalp.parent = rig
+strand_object.parent = rig
+
 # Parent with automatic weights. This is a starter only; validate deformation in Blender.
 bpy.ops.object.select_all(action="DESELECT")
 body.select_set(True)
@@ -456,8 +457,8 @@ print("FHD_VERTEX_WEIGHTS_NORMALIZED:", len(body.data.vertices))
 
 # Export and save.
 bpy.ops.object.select_all(action="DESELECT")
-body.select_set(True)
-rig.select_set(True)
+for export_object in (body, rig, scalp, strand_object):
+    export_object.select_set(True)
 bpy.context.view_layer.objects.active = body
 blend_path = os.path.join(OUT, "fhd_base_mesh_prototype.blend")
 bpy.ops.wm.save_as_mainfile(filepath=blend_path)
