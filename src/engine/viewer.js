@@ -54,6 +54,31 @@ export class HumanViewer {
     this.animate();
   }
 
+  async loadUrl(url) {
+    try {
+      const gltf = await this.loader.loadAsync(url);
+      this.#attachGltf(gltf);
+      return true;
+    } catch (error) {
+      this.onStatus("Model bawaan gagal dimuat: " + error.message + ". Anda masih dapat memilih file GLB/GLTF sendiri.");
+      return false;
+    }
+  }
+
+  #attachGltf(gltf) {
+    this.setModel(gltf.scene);
+    this.host.querySelector(".viewer-empty")?.classList.add("hidden");
+    const meshCount = [];
+    gltf.scene.traverse((node) => { if (node.isMesh) meshCount.push(node); });
+    const diagnostics = this.morphController?.getDiagnostics();
+    const missing = diagnostics?.missing ?? [];
+    const morphSummary = diagnostics
+      ? "Morph target: " + diagnostics.bound + " terhubung, " + missing.length + " belum tersedia."
+      : "Diagnostik morph target belum tersedia.";
+    const missingSummary = missing.length ? " Target belum tersedia: " + missing.join(", ") + "." : "";
+    this.onStatus("Model dimuat: " + meshCount.length + " mesh, " + gltf.animations.length + " animasi. " + morphSummary + missingSummary);
+  }
+
   async loadFile(file) {
     if (!file) return;
     if (!/\.(glb|gltf)$/i.test(file.name)) {
@@ -63,8 +88,7 @@ export class HumanViewer {
     const url = URL.createObjectURL(file);
     try {
       const gltf = await this.loader.loadAsync(url);
-      this.setModel(gltf.scene);
-      this.host.querySelector(".viewer-empty")?.classList.add("hidden");
+      this.#attachGltf(gltf);
       const meshCount = [];
       gltf.scene.traverse((node) => { if (node.isMesh) meshCount.push(node); });
       const diagnostics = this.morphController?.getDiagnostics();
