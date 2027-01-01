@@ -55,7 +55,8 @@ const defaultSurfaceProfile = {
   skinColor: "#c58f70", skinRoughness: 0.78,
   hairColor: "#30251f", hairRoughness: 0.62, hairVisible: true,
   vellusHairVisible: true, terminalHairVisible: true,
-  vellusHairDensity: 1, terminalHairDensity: 1
+  vellusHairDensity: 1, terminalHairDensity: 1,
+  vellusHairThickness: 0, terminalHairThickness: 0
 };
 const surfaceProfile = { ...defaultSurfaceProfile };
 
@@ -116,7 +117,9 @@ function renderModules(state) {
       <label class="toggle-row"><input type="checkbox" data-surface="terminalHairVisible" ${surfaceProfile.terminalHairVisible ? "checked" : ""} ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}> Terminal body hair</label>
       <label class="morph-control"><span>Vellus hair density</span><input type="range" min="0" max="1" step="0.01" data-surface="vellusHairDensity" value="${surfaceProfile.vellusHairDensity}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}><output>${surfaceProfile.vellusHairDensity < 0.34 ? "Low" : surfaceProfile.vellusHairDensity < 0.67 ? "Medium" : "High"}</output></label>
       <label class="morph-control"><span>Terminal hair density</span><input type="range" min="0" max="1" step="0.01" data-surface="terminalHairDensity" value="${surfaceProfile.terminalHairDensity}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}><output>${surfaceProfile.terminalHairDensity < 0.34 ? "Low" : surfaceProfile.terminalHairDensity < 0.67 ? "Medium" : "High"}</output></label>
-      <p class="surface-note">Density memilih geometri Low/Medium/High yang sudah dibuat. Thickness, texture detail, dan distribusi anatomis masih memerlukan penyempurnaan.</p>`;
+      <label class="morph-control"><span>Vellus hair thickness</span><input type="range" min="0" max="1" step="0.01" data-surface="vellusHairThickness" value="${surfaceProfile.vellusHairThickness}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}><output>${surfaceProfile.vellusHairThickness < 0.5 ? "Fine" : "Thick"}</output></label>
+      <label class="morph-control"><span>Terminal hair thickness</span><input type="range" min="0" max="1" step="0.01" data-surface="terminalHairThickness" value="${surfaceProfile.terminalHairThickness}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}><output>${surfaceProfile.terminalHairThickness < 0.5 ? "Fine" : "Thick"}</output></label>
+      <p class="surface-note">Density memilih geometri Low/Medium/High; ketebalan memilih Fine/Thick. Panjang body hair dan distribusi anatomi lengkap masih memerlukan penyempurnaan.</p>`;
   } else {
     surfaceControls.innerHTML = "";
   }
@@ -249,6 +252,8 @@ document.querySelector("#reset-section").addEventListener("click", () => {
     surfaceProfile.terminalHairVisible = defaultSurfaceProfile.terminalHairVisible;
     surfaceProfile.vellusHairDensity = defaultSurfaceProfile.vellusHairDensity;
     surfaceProfile.terminalHairDensity = defaultSurfaceProfile.terminalHairDensity;
+    surfaceProfile.vellusHairThickness = defaultSurfaceProfile.vellusHairThickness;
+    surfaceProfile.terminalHairThickness = defaultSurfaceProfile.terminalHairThickness;
   }
   viewer.setSurfaceProfile(surfaceProfile);
   store.resetModule(moduleId);
