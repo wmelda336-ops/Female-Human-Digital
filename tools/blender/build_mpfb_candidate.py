@@ -462,6 +462,15 @@ if missing_targets or len(bone_names) < 150 or report["eyeObjectCount"] != 6 or 
 with open(os.path.join(OUT, "fhd_mpfb_candidate_report.json"), "w") as handle:
     json.dump(report, handle, indent=2)
 
+# Export the usable character before rendering QA previews, so a renderer issue
+# cannot discard the verified rigged mesh and its morph targets.
+bpy.ops.object.select_all(action="DESELECT")
+export_objects = [body, rig, hair_obj] + eye_objects
+for obj in export_objects:
+    obj.select_set(True)
+bpy.context.view_layer.objects.active = body
+bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "fhd_mpfb_candidate.glb"), export_format="GLB", export_skins=True, export_morph=True, use_selection=True)
+
 # Studio preview, fitted to the complete rigged body.
 corners = []
 depsgraph = bpy.context.evaluated_depsgraph_get()
@@ -513,11 +522,5 @@ for view, direction in (("front", Vector((0, -6, 0))), ("side", Vector((6, 0, 0)
     scene.render.filepath = os.path.join(OUT, "fhd_mpfb_candidate_" + view + ".png")
     bpy.ops.render.render(write_still=True)
 
-bpy.ops.object.select_all(action="DESELECT")
-export_objects = [body, rig, hair_obj] + eye_objects
-for obj in export_objects:
-    obj.select_set(True)
-bpy.context.view_layer.objects.active = body
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "fhd_mpfb_candidate.blend"))
-bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "fhd_mpfb_candidate.glb"), export_format="GLB", export_skins=True, export_morph=True, use_selection=True)
 print("FHD_MPFB_CANDIDATE_REPORT:", json.dumps({k: v for k, v in report.items() if k != "boneNames"}))
