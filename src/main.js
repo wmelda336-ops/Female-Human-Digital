@@ -64,6 +64,7 @@ const viewer = new HumanViewer(viewerHost, (message) => {
 function applyParameter(name, value) {
   if (name === "LeftFingerCurl") return viewer.setFingerCurl("Left", value) === 6;
   if (name === "RightFingerCurl") return viewer.setFingerCurl("Right", value) === 6;
+  if (name.endsWith("_Curl")) return viewer.setDigitCurl(name.slice(0, -5), value);
   return viewer.setMorphTarget(name, value);
 }
 
@@ -118,10 +119,24 @@ function renderModules(state) {
     const value = state.modules[selected.id].parameters[name] ?? 0;
     return `<label class="morph-control"><span>${name.replaceAll("_", " ")}</span><input type="range" min="0" max="1" step="0.01" value="${value}" data-morph="${name}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}><output>${Math.round(value * 100)}%</output></label>`;
   }).join("") : `<p class="editor-note">Belum ada morph target yang ditetapkan untuk modul ini.</p>`;
-  const rigMarkup = selected.id === "hands" ? ["LeftFingerCurl", "RightFingerCurl"].map((name) => {
+  const digitControls = [
+    { bone: "LeftThumb", label: "Left thumb" },
+    { bone: "LeftFinger_1", label: "Left finger 1" },
+    { bone: "LeftFinger_2", label: "Left finger 2" },
+    { bone: "LeftFinger_3", label: "Left finger 3" },
+    { bone: "LeftFinger_4", label: "Left finger 4" },
+    { bone: "LeftFinger_5", label: "Left finger 5" },
+    { bone: "RightThumb", label: "Right thumb" },
+    { bone: "RightFinger_1", label: "Right finger 1" },
+    { bone: "RightFinger_2", label: "Right finger 2" },
+    { bone: "RightFinger_3", label: "Right finger 3" },
+    { bone: "RightFinger_4", label: "Right finger 4" },
+    { bone: "RightFinger_5", label: "Right finger 5" }
+  ];
+  const rigMarkup = selected.id === "hands" ? digitControls.map(({ bone, label }) => {
+    const name = bone + "_Curl";
     const value = state.modules.hands.parameters[name] ?? 0;
-    const label = name === "LeftFingerCurl" ? "Left finger curl" : "Right finger curl";
-    return `<label class="morph-control"><span>${label}</span><input type="range" min="0" max="1" step="0.01" value="${value}" data-rig="${name}" ${state.modules.hands.locked && !state.modules.hands.manualOverride ? "disabled" : ""}><output>${Math.round(value * 100)}%</output></label>`;
+    return `<label class="morph-control"><span>${label} curl</span><input type="range" min="0" max="1" step="0.01" value="${value}" data-rig="${name}" ${state.modules.hands.locked && !state.modules.hands.manualOverride ? "disabled" : ""}><output>${Math.round(value * 100)}%</output></label>`;
   }).join("") : "";
   controls.innerHTML = morphMarkup + rigMarkup;
   document.querySelector("#editor-note").textContent = state.modules[selected.id].locked
@@ -165,11 +180,11 @@ document.querySelector("#surface-controls").addEventListener("change", (event) =
 document.querySelector("#morph-controls").addEventListener("input", (event) => {
   const rigInput = event.target.closest("[data-rig]");
   if (rigInput) {
-    const side = rigInput.dataset.rig.startsWith("Left") ? "Left" : "Right";
-    const applied = viewer.setFingerCurl(side, Number(rigInput.value));
+    const boneName = rigInput.dataset.rig.replace(/_Curl$/, "");
+    const applied = viewer.setDigitCurl(boneName, Number(rigInput.value));
     const output = rigInput.parentElement.querySelector("output");
     if (output) output.textContent = `${Math.round(Number(rigInput.value) * 100)}%`;
-    if (applied !== 6) document.querySelector("#viewer-status").textContent = `Rig jari ${side} belum lengkap pada GLB.`;
+    if (!applied) document.querySelector("#viewer-status").textContent = `Tulang ${boneName} belum tersedia pada GLB.`;
     return;
   }
   const input = event.target.closest("[data-morph]");
