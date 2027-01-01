@@ -73,3 +73,16 @@ test("controller binds new extremity and torso targets", () => {
   names.forEach((name, index) => assert.equal(controller.set(name, (index + 1) / 10), true));
   assert.deepEqual(mesh.morphTargetInfluences, names.map((_, index) => (index + 1) / 10));
 });
+
+
+test("hair module exposes length and volume controls backed by morph targets", () => {
+  assert.deepEqual(MORPH_TARGETS.hair, ["Hair_Length", "Hair_Volume"]);
+  const mesh = {
+    isMesh: true,
+    morphTargetDictionary: { Hair_Length: 0, Hair_Volume: 1 },
+    morphTargetInfluences: [0, 0]
+  };
+  const controller = new MorphTargetController({ traverse(callback) { callback(mesh); } });
+  assert.equal(controller.setModule("hair", { Hair_Length: 0.7, Hair_Volume: 0.4 }).every((item) => item.applied), true);
+  assert.deepEqual(mesh.morphTargetInfluences, [0.7, 0.4]);
+});
