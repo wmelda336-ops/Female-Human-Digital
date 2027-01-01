@@ -232,7 +232,8 @@ else:
 # Structural checks for the candidate before export.
 bone_names = [b.name for b in rig.data.bones]
 report = {
-    "generator": "MPFB2",\n    "skinMaterial": skin_material_mode,
+    "generator": "MPFB2",
+    "skinMaterial": skin_material_mode,
     "assetLicense": "CC0 core human assets; MPFB source code GPLv3+",
     "bodyObject": body.name,
     "vertexCount": len(body.data.vertices),
