@@ -6,7 +6,7 @@ const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 const errors = [];
 const blenderScriptPath = path.resolve("tools/blender/build_base_mesh.py");
 const blenderScript = fs.readFileSync(blenderScriptPath, "utf8");
-const morphBlock = blenderScript.match(/SHAPE_KEY_DEFORMERS = \[([\s\S]*?)\n\];/);
+const morphBlock = blenderScript.match(/SHAPE_KEY_DEFORMERS\s*=\s*\[([\s\S]*?)\n\]/);
 
 if (manifest.singleModelPolicy !== true) errors.push("singleModelPolicy must be true");
 if (manifest.runtimeFormat !== "glb") errors.push("runtimeFormat must be glb");
