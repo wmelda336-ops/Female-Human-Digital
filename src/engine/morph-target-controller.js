@@ -5,7 +5,7 @@ export const MORPH_TARGETS = {
   abdomen: ["Abdomen_Protrusion", "Abdomen_Laxity", "Abdomen_FoldDepth"],
   "waist-hip": ["Waist_Width", "Hip_Width"],
   buttock: ["Buttock_Projection"],
-  identity: [],
+  identity: ["Skin_FineWrinkle", "Skin_Laxity"],
   neck: [],
   back: [],
   limbs: [],
