@@ -336,16 +336,18 @@ def make_body_hair_object(name, filter_fn, strand_count, strand_length, seed):
     body_hair_objects.append(mesh_object)
     return mesh_object
 
-vellus_hair = make_body_hair_object(
-    "FHD_BodyHair_Vellus",
-    lambda p: 1.15 < p.z < 1.90 and abs(p.x) < 0.27 and abs(p.y) > 0.12,
-    360, 0.014, 20270102
-)
-terminal_hair = make_body_hair_object(
-    "FHD_BodyHair_Terminal",
-    lambda p: 0.60 < p.z < 0.95 and abs(p.x) < 0.22 and p.y < -0.05,
-    110, 0.022, 20270103
-)
+for density_name, strand_count in (("Low", 120), ("Medium", 240), ("High", 360)):
+    make_body_hair_object(
+        "FHD_BodyHair_Vellus_" + density_name,
+        lambda p: 1.15 < p.z < 1.90 and abs(p.x) < 0.27 and abs(p.y) > 0.12,
+        strand_count, 0.014, 20270102 + strand_count
+    )
+for density_name, strand_count in (("Low", 35), ("Medium", 70), ("High", 110)):
+    make_body_hair_object(
+        "FHD_BodyHair_Terminal_" + density_name,
+        lambda p: 0.60 < p.z < 0.95 and abs(p.x) < 0.22 and p.y < -0.05,
+        strand_count, 0.022, 20270103 + strand_count
+    )
 
 print("FHD_HAIR_GEOMETRY_CREATED:", len(scalp.data.vertices), "cap vertices;", len(strand_object.data.vertices), "strand vertices; 2 hair morphs")
 
