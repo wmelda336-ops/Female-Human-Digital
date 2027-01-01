@@ -445,8 +445,20 @@ report = {
     "boneNames": bone_names,
     "dimensions": list(maximum - minimum),
 }
-if len(report["fhdShapeKeys"]) != len(KEYS) or len(bone_names) < 40:
-    raise RuntimeError("MPFB candidate failed morph or rig structure checks")
+expected_targets = {
+    "Face_JawWidth", "Face_CheekVolume", "Face_EyeArea", "Face_LipVolume",
+    "Body_ShoulderWidth", "Body_TorsoVolume", "Body_ArmVolume", "Body_LegVolume",
+    "Breast_Volume", "Breast_Ptosis", "Breast_AreolaSize", "Breast_NippleProjection", "Breast_NippleSize",
+    "Abdomen_Protrusion", "Abdomen_Laxity", "Abdomen_FoldDepth", "Waist_Width", "Hip_Width",
+    "Buttock_Projection", "Skin_FineWrinkle", "Skin_Laxity", "Neck_Width", "Neck_Length",
+    "Back_UpperVolume", "Back_LumbarCurve", "Limb_ArmLength", "Limb_LegLength", "Hand_Size", "Foot_Size",
+    "Intimate_PubicMound", "Intimate_LabiaVolume", "Intimate_ClitoralContour",
+    "Intimate_PerinealContour", "Intimate_AnalContour", "Hair_Length", "Hair_Volume"
+}
+available_targets = set(report["fhdShapeKeys"]) | set(report["hairMorphTargets"])
+missing_targets = sorted(expected_targets - available_targets)
+if missing_targets or len(bone_names) < 150 or report["eyeObjectCount"] != 6 or report["hairVertexCount"] < 1000:
+    raise RuntimeError("MPFB candidate failed geometry, eye, rig or morph checks: " + ", ".join(missing_targets))
 with open(os.path.join(OUT, "fhd_mpfb_candidate_report.json"), "w") as handle:
     json.dump(report, handle, indent=2)
 
