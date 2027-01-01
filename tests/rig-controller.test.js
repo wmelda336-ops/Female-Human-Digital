@@ -71,3 +71,17 @@ test("MPFB rig curls all three segments for each digit on one hand", () => {
   assert.ok(right.every((bone) => bone.rotation.x === 0));
   assert.deepEqual(controller.getDiagnostics(), { leftFingerBones: 15, rightFingerBones: 15 });
 });
+
+
+test("MPFB toe controls curl all available segments of the selected toe", () => {
+  const bones = [];
+  for (const side of ["L", "R"]) {
+    for (let segment = 1; segment <= 3; segment++) {
+      bones.push({ isBone: true, name: `toe1-${segment}.${side}`, rotation: { x: 0 } });
+    }
+  }
+  const controller = new RigController({ traverse(callback) { bones.forEach(callback); } });
+  assert.equal(controller.setDigitCurl("LeftToe_1", 0.5), true);
+  assert.ok(bones.filter((bone) => bone.name.endsWith(".L")).every((bone) => bone.rotation.x > 0));
+  assert.ok(bones.filter((bone) => bone.name.endsWith(".R")).every((bone) => bone.rotation.x === 0));
+});
