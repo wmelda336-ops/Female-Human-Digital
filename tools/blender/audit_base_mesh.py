@@ -105,11 +105,21 @@ else:
         "materialPresent": False,
     }
 
+hair_meshes = [o for o in meshes if "hair" in o.name.lower()]
+report["hairGeometry"] = {
+    "meshObjects": [o.name for o in hair_meshes],
+    "vertexCount": sum(len(o.data.vertices) for o in hair_meshes),
+    "materialSlots": sum(len(o.material_slots) for o in hair_meshes),
+}
+report["hardGates"]["hairGeometryPresent"] = bool(hair_meshes) and report["hairGeometry"]["vertexCount"] > 0
+report["hardGates"]["hairMaterialPresent"] = bool(hair_meshes) and all(len(o.material_slots) > 0 for o in hair_meshes)
 report["passed"] = all(report["hardGates"].values())
 if not armatures:
     report["warnings"].append("No armature object found.")
 if not report["hardGates"].get("shapeKeysPresent"):
     report["warnings"].append("One or more of the 18 required morph targets are missing from the primary mesh.")
+report["warnings"].append("Procedural scalp and strand geometry is a low-density groom prototype, not production hair.")
+report["warnings"].append("Procedural skin shader microtexture is not a baked UV texture map.")
 report["warnings"].append("Structural checks do not prove anatomical accuracy or deformation quality.")
 
 path = os.path.join(OUT_DIR, "fhd_blender_asset_audit.json")
