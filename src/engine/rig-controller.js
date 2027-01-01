@@ -11,18 +11,18 @@ export class RigController {
     });
   }
 
+  setDigitCurl(boneName, value) {
+    if (!Number.isFinite(value)) return false;
+    const bone = this.bones.get(boneName);
+    if (!bone) return false;
+    bone.rotation.x = Math.max(0, Math.min(1, value)) * 1.15;
+    return true;
+  }
+
   setFingerCurl(side, value) {
     const names = HAND_BONES[side];
     if (!names || !Number.isFinite(value)) return 0;
-    const angle = Math.max(0, Math.min(1, value)) * 1.15;
-    let applied = 0;
-    for (const name of names) {
-      const bone = this.bones.get(name);
-      if (!bone) continue;
-      bone.rotation.x = angle;
-      applied += 1;
-    }
-    return applied;
+    return names.reduce((count, name) => count + (this.setDigitCurl(name, value) ? 1 : 0), 0);
   }
 
   getDiagnostics() {
