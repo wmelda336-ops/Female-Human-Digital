@@ -39,3 +39,7 @@ The audit writes `build/fhd_blender_asset_audit.json` and reports:
 - vertices with no weights, vertices with more than four influences, and non-normalized weights.
 
 The audit exits with a non-zero status if any hard gate fails. The current blockout generator does not yet create shape keys, so a failed morph/shape-key gate is expected until the production morph library is authored. A passing structural audit still does not certify anatomy, topology suitability, or deformation quality; those require visual review and pose tests.
+
+## Rig naming contract
+
+The starter armature now uses the runtime contract names for the main chains: `Hips`, `Spine`, `Spine1`, `Spine2`, `Neck`, `Head`, plus `LeftShoulder`, `LeftArm`, `LeftForeArm`, `LeftHand`, `LeftUpLeg`, `LeftLeg`, `LeftFoot`, `LeftToeBase` and the corresponding `Right...` bones. This aligns naming for later pose-controller binding; it does not establish that the rig is production-ready. Bone placement, roll, joint deformation, and weight painting still require Blender review.
