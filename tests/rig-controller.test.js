@@ -85,3 +85,19 @@ test("MPFB toe controls curl all available segments of the selected toe", () => 
   assert.ok(bones.filter((bone) => bone.name.endsWith(".L")).every((bone) => bone.rotation.x > 0));
   assert.ok(bones.filter((bone) => bone.name.endsWith(".R")).every((bone) => bone.rotation.x === 0));
 });
+
+
+test("MPFB anatomical finger aliases map to all three digit segments", () => {
+  const bones = [];
+  for (const side of ["L", "R"]) {
+    for (let digit = 1; digit <= 5; digit++) {
+      for (let segment = 1; segment <= 3; segment++) {
+        bones.push({ isBone: true, name: `finger${digit}-${segment}.${side}`, rotation: { x: 0 } });
+      }
+    }
+  }
+  const controller = new RigController({ traverse(callback) { bones.forEach(callback); } });
+  assert.equal(controller.setDigitCurl("LeftIndex", 0.5), true);
+  assert.ok(bones.filter((bone) => bone.name.startsWith("finger2-") && bone.name.endsWith(".L")).every((bone) => bone.rotation.x > 0));
+  assert.ok(bones.filter((bone) => bone.name.endsWith(".R")).every((bone) => bone.rotation.x === 0));
+});
