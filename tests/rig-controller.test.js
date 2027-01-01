@@ -51,3 +51,23 @@ test("toe curl uses the same digit rig controller without changing finger bones"
   assert.ok(Math.abs(bones[0].rotation.x - 0.69) < 1e-9);
   assert.equal(bones[1].rotation.x, 0);
 });
+
+
+test("MPFB rig curls all three segments for each digit on one hand", () => {
+  const bones = [];
+  for (const side of ["L", "R"]) {
+    for (let digit = 1; digit <= 5; digit++) {
+      for (let segment = 1; segment <= 3; segment++) {
+        bones.push({ isBone: true, name: `finger${digit}-${segment}.${side}`, rotation: { x: 0 } });
+      }
+    }
+  }
+  const controller = new RigController({ traverse(callback) { bones.forEach(callback); } });
+  assert.equal(controller.setFingerCurl("Left", 0.5), 15);
+  const left = bones.filter((bone) => bone.name.endsWith(".L"));
+  const right = bones.filter((bone) => bone.name.endsWith(".R"));
+  assert.equal(left.length, 15);
+  assert.ok(left.every((bone) => bone.rotation.x > 0));
+  assert.ok(right.every((bone) => bone.rotation.x === 0));
+  assert.deepEqual(controller.getDiagnostics(), { leftFingerBones: 15, rightFingerBones: 15 });
+});
