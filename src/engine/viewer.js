@@ -206,12 +206,15 @@ export class HumanViewer {
     const thicknessLevel = (value) => value < 0.5 ? "fine" : "thick";
     const vellusThickness = thicknessLevel(this.surfaceProfile.vellusHairThickness ?? 0);
     const terminalThickness = thicknessLevel(this.surfaceProfile.terminalHairThickness ?? 0);
+    const lengthLevel = (value) => value < 0.5 ? "short" : "long";
+    const vellusLength = lengthLevel(this.surfaceProfile.vellusHairLength ?? 0);
+    const terminalLength = lengthLevel(this.surfaceProfile.terminalHairLength ?? 0);
     for (const mesh of this.surfaceMeshes.hair) {
       const name = (mesh.name ?? "").toLowerCase();
       if (name.includes("bodyhair_vellus")) {
-        mesh.visible = Boolean(this.surfaceProfile.vellusHairVisible) && name.endsWith("_" + vellusLevel + "_" + vellusThickness);
+        mesh.visible = Boolean(this.surfaceProfile.vellusHairVisible) && name.endsWith("_" + vellusLevel + "_" + vellusThickness + "_" + vellusLength);
       } else if (name.includes("bodyhair_terminal")) {
-        mesh.visible = Boolean(this.surfaceProfile.terminalHairVisible) && name.endsWith("_" + terminalLevel + "_" + terminalThickness);
+        mesh.visible = Boolean(this.surfaceProfile.terminalHairVisible) && name.endsWith("_" + terminalLevel + "_" + terminalThickness + "_" + terminalLength);
       } else {
         mesh.visible = Boolean(this.surfaceProfile.hairVisible);
       }
