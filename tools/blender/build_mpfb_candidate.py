@@ -561,6 +561,91 @@ attach_static_head_detail(lash_obj)
 # The hair and eye details use the same head bone and travel with the single character rig.
 # Structural checks for the candidate before export.
 bone_names = [b.name for b in rig.data.bones]
+# Build editable body-hair variants for the 14th anatomy module. The viewer
+# selects exactly one density/thickness/length variant for each hair type.
+body.data.update()
+body_hair_objects = []
+body_hair_vertex_count = 0
+vellus_region = []
+pubic_region = []
+axilla_region = []
+body_z_min = min(vertex.co.z for vertex in body.data.vertices)
+body_z_max = max(vertex.co.z for vertex in body.data.vertices)
+body_height = max(body_z_max - body_z_min, 1e-6)
+for vertex_index, vertex in enumerate(body.data.vertices):
+    point = vertex.co
+    z_ratio = (point.z - body_z_min) / body_height
+    if 0.10 < z_ratio < 0.86 and abs(point.x) < 0.48:
+        vellus_region.append(vertex_index)
+    if 0.32 < z_ratio < 0.46 and abs(point.x) < 0.18 and point.y < 0:
+        pubic_region.append(vertex_index)
+    if 0.66 < z_ratio < 0.80 and 0.20 < abs(point.x) < 0.42:
+        axilla_region.append(vertex_index)
+terminal_region = pubic_region + axilla_region
+if len(vellus_region) < 50:
+    vellus_region = list(range(len(body.data.vertices)))
+if len(terminal_region) < 30:
+    terminal_region = [
+        i for i, vertex in enumerate(body.data.vertices)
+        if 0.30 < (vertex.co.z - body_z_min) / body_height < 0.46 and abs(vertex.co.x) < 0.25
+    ]
+if len(terminal_region) < 30:
+    terminal_region = vellus_region
+
+for hair_kind, region, density_counts, thickness_values, length_values in [
+    ("Vellus", vellus_region, {"low": 40, "medium": 80, "high": 140},
+     {"fine": 0.00012, "thick": 0.00022}, {"short": 0.0035, "long": 0.0070}),
+    ("Terminal", terminal_region, {"low": 24, "medium": 48, "high": 80},
+     {"fine": 0.00030, "thick": 0.00050}, {"short": 0.010, "long": 0.020}),
+]:
+    for density_name, strand_count in density_counts.items():
+        for thickness_name, thickness_value in thickness_values.items():
+            for length_name, length_value in length_values.items():
+                object_name = f"FHD_BodyHair_{hair_kind}_{density_name}_{thickness_name}_{length_name}"
+                curve_data = bpy.data.curves.new(object_name + "_Curve", type="CURVE")
+                curve_data.dimensions = "3D"
+                curve_data.resolution_u = 2
+                curve_data.bevel_depth = thickness_value
+                curve_data.bevel_resolution = 1
+                for strand_index in range(strand_count):
+                    vertex = body.data.vertices[random.choice(region)]
+                    root = vertex.co.copy()
+                    normal = vertex.normal.copy()
+                    if normal.length < 1e-6:
+                        normal = Vector((0.0, 0.0, 1.0))
+                    else:
+                        normal.normalize()
+                    direction = (normal + Vector((0.0, 0.0, -0.18))).normalized()
+                    lateral = random.uniform(-0.0012, 0.0012)
+                    points = [
+                        root + normal * 0.0005,
+                        root + direction * (length_value * 0.52) + Vector((lateral, 0.0, 0.0)),
+                        root + direction * length_value + Vector((lateral * 1.4, 0.0, 0.0)),
+                    ]
+                    spline = curve_data.splines.new("BEZIER")
+                    spline.bezier_points.add(2)
+                    for point_index, point in enumerate(points):
+                        bezier_point = spline.bezier_points[point_index]
+                        bezier_point.co = point
+                        bezier_point.handle_left_type = "AUTO"
+                        bezier_point.handle_right_type = "AUTO"
+                curve_obj = bpy.data.objects.new(object_name, curve_data)
+                bpy.context.collection.objects.link(curve_obj)
+                curve_obj.data.materials.append(hair_mat)
+                bpy.ops.object.select_all(action="DESELECT")
+                curve_obj.select_set(True)
+                bpy.context.view_layer.objects.active = curve_obj
+                bpy.ops.object.convert(target="MESH")
+                curve_obj = bpy.context.object
+                curve_obj.name = object_name
+                for polygon in curve_obj.data.polygons:
+                    polygon.use_smooth = True
+                body_hair_objects.append(curve_obj)
+                body_hair_vertex_count += len(curve_obj.data.vertices)
+
+if len(body_hair_objects) != 24:
+    raise RuntimeError("Body hair module requires 24 editable geometry variants")
+
 report = {
     "generator": "MPFB2",
     "skinMaterial": skin_material_mode,
@@ -568,6 +653,8 @@ report = {
     "hairVertexCount": len(hair_obj.data.vertices),
     "eyeObjectCount": len(eye_objects),
     "faceHairObjectCount": len(face_hair_objects),
+    "bodyHairVariantCount": len(body_hair_objects),
+    "bodyHairVertexCount": body_hair_vertex_count,
     "hairMorphTargets": [key.name for key in hair_obj.data.shape_keys.key_blocks],
     "assetLicense": "CC0 core human assets; MPFB source code GPLv3+",
     "bodyObject": body.name,
@@ -601,7 +688,7 @@ with open(os.path.join(OUT, "fhd_mpfb_candidate_report.json"), "w") as handle:
 # Export the usable character before rendering QA previews, so a renderer issue
 # cannot discard the verified rigged mesh and its morph targets.
 bpy.ops.object.select_all(action="DESELECT")
-export_objects = [body, rig, hair_obj] + eye_objects + face_hair_objects
+export_objects = [body, rig, hair_obj] + eye_objects + face_hair_objects + body_hair_objects
 for obj in export_objects:
     obj.select_set(True)
 bpy.context.view_layer.objects.active = body
@@ -635,11 +722,15 @@ morph_counts = [
     for primitive in mesh_data.get("primitives", [])
 ]
 max_morph_count = max(morph_counts, default=0)
+body_hair_mesh_count = sum(
+    1 for mesh_data in gltf_json.get("meshes", [])
+    if "bodyhair" in mesh_data.get("name", "").lower()
+)
 skin_materials = [
     material for material in gltf_json.get("materials", [])
     if "skin" in material.get("name", "").lower()
 ]
-if image_count < 3 or texture_count < 3 or joint_count < 150 or max_morph_count < 50:
+if image_count < 3 or texture_count < 3 or joint_count < 150 or max_morph_count < 50 or body_hair_mesh_count < 24:
     raise RuntimeError(
         f"GLB audit failed: images={image_count}, textures={texture_count}, "
         f"joints={joint_count}, maxMorphTargets={max_morph_count}"
@@ -655,10 +746,15 @@ report["glbAudit"] = {
     "images": image_count,
     "textures": texture_count,
     "joints": joint_count,
-    "maxMorphTargetsOnMesh": max_morph_count
+    "maxMorphTargetsOnMesh": max_morph_count,
+    "bodyHairMeshes": body_hair_mesh_count
 }
 with open(os.path.join(OUT, "fhd_mpfb_candidate_report.json"), "w") as handle:
     json.dump(report, handle, indent=2)
+
+# Render only the default body-hair variant for each type; all 24 remain in the GLB.
+for obj in body_hair_objects:
+    obj.hide_render = not obj.name.endswith("_high_fine_short")
 
 # Studio preview, fitted to the complete rigged body.
 corners = []
