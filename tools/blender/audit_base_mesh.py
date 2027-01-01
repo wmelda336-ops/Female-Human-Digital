@@ -12,6 +12,14 @@ import os
 import sys
 from collections import Counter
 
+REQUIRED_SHAPE_KEYS = [
+    "Face_JawWidth", "Face_CheekVolume", "Face_EyeArea", "Face_LipVolume",
+    "Body_ShoulderWidth", "Body_TorsoVolume", "Body_ArmVolume", "Body_LegVolume",
+    "Breast_Volume", "Breast_Ptosis", "Abdomen_Protrusion", "Abdomen_Laxity",
+    "Abdomen_FoldDepth", "Waist_Width", "Hip_Width", "Buttock_Projection",
+    "Skin_FineWrinkle", "Skin_Laxity",
+]
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT_DIR = os.path.join(ROOT, "build")
 os.makedirs(OUT_DIR, exist_ok=True)
@@ -75,17 +83,19 @@ if primary:
     report["primaryMesh"] = primary.name
     report["hardGates"] = {
         "meshPresent": True,
+        "armatureObjectPresent": len(armatures) > 0,
         "uvPresent": len(primary.data.uv_layers) > 0,
         "armatureModifierPresent": bool(data["armatureModifiers"]),
         "weightsPresent": data["unweightedVertices"] == 0,
         "weightsNormalized": data["nonNormalizedWeightedVertices"] == 0,
         "maxFourInfluences": data["verticesOverFourInfluences"] == 0,
-        "shapeKeysPresent": len(data["shapeKeys"]) > 1,
+        "shapeKeysPresent": all(name in data["shapeKeys"] for name in REQUIRED_SHAPE_KEYS),
         "materialPresent": data["materialSlots"] > 0,
     }
 else:
     report["hardGates"] = {
         "meshPresent": False,
+        "armatureObjectPresent": False,
         "uvPresent": False,
         "armatureModifierPresent": False,
         "weightsPresent": False,
@@ -99,7 +109,7 @@ report["passed"] = all(report["hardGates"].values())
 if not armatures:
     report["warnings"].append("No armature object found.")
 if not report["hardGates"].get("shapeKeysPresent"):
-    report["warnings"].append("Morph/shape keys are absent; this is expected for the current blockout prototype.")
+    report["warnings"].append("One or more of the 18 required morph targets are missing from the primary mesh.")
 report["warnings"].append("Structural checks do not prove anatomical accuracy or deformation quality.")
 
 path = os.path.join(OUT_DIR, "fhd_blender_asset_audit.json")
