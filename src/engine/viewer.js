@@ -67,7 +67,13 @@ export class HumanViewer {
       this.host.querySelector(".viewer-empty")?.classList.add("hidden");
       const meshCount = [];
       gltf.scene.traverse((node) => { if (node.isMesh) meshCount.push(node); });
-      this.onStatus(`Model dimuat: ${meshCount.length} mesh, ${gltf.animations.length} animasi.`);
+      const diagnostics = this.morphController?.getDiagnostics();
+      const missing = diagnostics?.missing ?? [];
+      const morphSummary = diagnostics
+        ? `Morph target: ${diagnostics.bound} terhubung, ${missing.length} belum tersedia.`
+        : "Diagnostik morph target belum tersedia.";
+      const missingSummary = missing.length ? ` Target belum tersedia: ${missing.join(", ")}.` : "";
+      this.onStatus(`Model dimuat: ${meshCount.length} mesh, ${gltf.animations.length} animasi. ${morphSummary}${missingSummary}`);
     } catch (error) {
       this.onStatus(`Gagal memuat model: ${error.message}`);
     } finally {
