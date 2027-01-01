@@ -86,3 +86,17 @@ test("hair module exposes length and volume controls backed by morph targets", (
   assert.equal(controller.setModule("hair", { Hair_Length: 0.7, Hair_Volume: 0.4 }).every((item) => item.applied), true);
   assert.deepEqual(mesh.morphTargetInfluences, [0.7, 0.4]);
 });
+
+
+test("intimate module exposes the five external anatomy prototype morphs", () => {
+  assert.deepEqual(MORPH_TARGETS.intimate, [
+    "Intimate_PubicMound", "Intimate_LabiaVolume", "Intimate_ClitoralContour",
+    "Intimate_PerinealContour", "Intimate_AnalContour"
+  ]);
+  const names = MORPH_TARGETS.intimate;
+  const dictionary = Object.fromEntries(names.map((name, index) => [name, index]));
+  const mesh = { isMesh: true, morphTargetDictionary: dictionary, morphTargetInfluences: names.map(() => 0) };
+  const controller = new MorphTargetController({ traverse(callback) { callback(mesh); } });
+  assert.equal(controller.set("Intimate_LabiaVolume", 0.6), true);
+  assert.equal(mesh.morphTargetInfluences[1], 0.6);
+});
