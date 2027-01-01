@@ -33,3 +33,21 @@ test("controller applies a morph to every mesh exposing the same target", () => 
   assert.equal(first.morphTargetInfluences[0], 0.65);
   assert.equal(second.morphTargetInfluences[0], 0.65);
 });
+
+
+test("identity module exposes the age-related skin morph controls", () => {
+  assert.deepEqual(MORPH_TARGETS.identity, ["Skin_FineWrinkle", "Skin_Laxity"]);
+});
+
+test("skin morph controls bind and update loaded meshes", () => {
+  const mesh = {
+    isMesh: true,
+    morphTargetDictionary: { Skin_FineWrinkle: 0, Skin_Laxity: 1 },
+    morphTargetInfluences: [0, 0]
+  };
+  const root = { traverse(callback) { callback(mesh); } };
+  const controller = new MorphTargetController(root);
+  assert.equal(controller.set("Skin_FineWrinkle", 0.3), true);
+  assert.equal(controller.set("Skin_Laxity", 0.6), true);
+  assert.deepEqual(mesh.morphTargetInfluences, [0.3, 0.6]);
+});
