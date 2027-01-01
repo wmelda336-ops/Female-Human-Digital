@@ -56,3 +56,14 @@ After running the generator, inspect the Shape Keys panel and test each key at 0
 ## GitHub Actions Blender run
 
 The GitHub Actions workflow now installs Blender on an Ubuntu runner, executes the headless base-mesh generator, checks that the `.blend` and `.glb` outputs exist, and runs the structural audit. The generated prototype and audit JSON are uploaded as a workflow artifact when available. The audit step is temporarily non-blocking so its report can be inspected while automatic weights and prototype geometry are being refined. This CI run is a technical smoke test, not a visual or anatomical approval.
+
+
+## Procedural surface prototype update
+
+The generator now assigns a named skin material with a subtle procedural Noise-to-Bump shader and creates a separate scalp-cap mesh plus a low-density set of curved strand meshes. Both hair objects are parented to the starter rig object and exported with the GLB. The structural audit checks that hair geometry and material slots exist.
+
+These additions are preview foundations only:
+- the skin microtexture is shader-generated, not a baked UV base-color/normal/roughness texture set;
+- the scalp groom is a sparse prototype and does not represent realistic strand density, hairline refinement, or body-hair distribution;
+- the hair meshes are parented to the rig object, not yet weighted to the head bone for independent head animation;
+- final visual quality, collisions, topology, and material response require Blender review.
