@@ -38,7 +38,7 @@ const requiredFunctions = [
 ];
 if (morphBlock) {
   const missingFunctions = requiredFunctions.filter((name) =>
-    !new RegExp(`function\\s+${name}\\s*\\(`).test(blenderScript)
+    !new RegExp(`def\\s+${name}\\s*\\(`).test(blenderScript)
   );
   if (missingFunctions.length) errors.push(`Missing deformation functions: ${missingFunctions.join(", ")}`);
   if (!blenderScript.includes('body.shape_key_add(name="Basis"')) {
