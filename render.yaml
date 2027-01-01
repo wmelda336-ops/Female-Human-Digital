@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: female-human-digital-ai
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm run start:api
+    healthCheckPath: /health
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4.1-mini
+      - key: CORS_ORIGIN
+        value: https://wmelda336-ops.github.io
