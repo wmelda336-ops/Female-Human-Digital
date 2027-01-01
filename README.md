@@ -2,7 +2,7 @@
 
 [![Project checks](https://github.com/wmelda336-ops/Female-Human-Digital/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wmelda336-ops/Female-Human-Digital/actions/workflows/ci.yml)
 
-Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dikembangkan melalui preset usia dan editor anatomi manual. Proyek ini tidak menggunakan AI, API AI, atau analisis gambar otomatis.
+Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dikembangkan melalui preset usia dan editor anatomi manual. Repository kini juga menyertakan source backend Node.js untuk integrasi AI; layanan backend belum dideploy dan antarmuka website belum dinyatakan terhubung sampai pengujian API berhasil.
 
 ## Lihat hasil pengerjaan
 
@@ -12,7 +12,7 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dikembangk
 | [Lihat Source Code](https://github.com/wmelda336-ops/Female-Human-Digital) | Kode sumber proyek pada branch utama. |
 | [Status Build dan Pengujian](https://github.com/wmelda336-ops/Female-Human-Digital/actions) | Hasil build, test, audit aset Blender, dan deployment. |
 | [Rencana Proyek](docs/PROJECT_PLAN.md) | Tahapan dan target pengembangan. |
-| [Spesifikasi Anatomi](docs/ANATOMY_SPECIFICATION.md) | Cakupan 14 modul anatomi dan persyaratan sistem. |
+| [Spesifikasi Anatomi](docs/ANATOMY_SPECIFICATION.md) | Cakupan 14 modul anatomi dan persyaratan sistem. |\n| [Panduan Backend AI](docs/AI_BACKEND_SETUP.md) | Menjalankan dan mengonfigurasi layanan AI Node.js. |
 
 > **Catatan preview:** Website adalah versi pengembangan. Jika halaman belum menampilkan versi terbaru, periksa status workflow GitHub Actions dan tunggu deployment selesai.
 
