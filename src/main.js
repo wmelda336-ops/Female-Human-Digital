@@ -44,12 +44,17 @@ app.innerHTML = `
           <label class="toggle-row"><input type="checkbox" id="manual-override" /> Manual override</label>
           <button id="reset-section" class="secondary">Reset section</button>
         </div>
-        <div id="morph-controls" class="morph-controls"></div><p class="editor-note" id="editor-note">Parameter anatomi akan dihubungkan ke morph target, rig, dan material setelah aset produksi tersedia.</p>
+        <div id="morph-controls" class="morph-controls"></div><div id="surface-controls" class="surface-controls"></div><p class="editor-note" id="editor-note">Parameter anatomi akan dihubungkan ke morph target, rig, dan material setelah aset produksi tersedia.</p>
       </section>
     </section>
   </main>
   <footer>Female Human Digital · Development foundation · Production anatomy asset pending</footer>
 `;
+
+const surfaceProfile = {
+  skinColor: "#c58f70", skinRoughness: 0.78,
+  hairColor: "#30251f", hairRoughness: 0.62, hairVisible: true
+};
 
 const viewerHost = document.querySelector("#viewer");
 const viewer = new HumanViewer(viewerHost, (message) => {
@@ -73,6 +78,23 @@ function renderModules(state) {
   for (const module of ANATOMY_MODULES) {
     for (const [name, value] of Object.entries(state.modules[module.id].parameters)) viewer.setMorphTarget(name, value);
   }
+  const surfaceControls = document.querySelector("#surface-controls");
+  if (selected.id === "identity") {
+    surfaceControls.innerHTML = `
+      <div class="surface-heading">SKIN MATERIAL</div>
+      <label class="surface-control">Skin tone <input type="color" data-surface="skinColor" value="${surfaceProfile.skinColor}"></label>
+      <label class="surface-control">Skin roughness <input type="range" min="0.35" max="1" step="0.01" data-surface="skinRoughness" value="${surfaceProfile.skinRoughness}"><output>${Math.round(surfaceProfile.skinRoughness * 100)}%</output></label>
+      <p class="surface-note">Warna diterapkan pada mesh/material yang namanya dikenali sebagai permukaan kulit. Tekstur warna asli tetap dipengaruhi peta tekstur GLB.</p>`;
+  } else if (selected.id === "hair") {
+    surfaceControls.innerHTML = `
+      <div class="surface-heading">HAIR MATERIAL</div>
+      <label class="surface-control">Hair color <input type="color" data-surface="hairColor" value="${surfaceProfile.hairColor}"></label>
+      <label class="surface-control">Hair roughness <input type="range" min="0.2" max="1" step="0.01" data-surface="hairRoughness" value="${surfaceProfile.hairRoughness}"><output>${Math.round(surfaceProfile.hairRoughness * 100)}%</output></label>
+      <label class="toggle-row"><input type="checkbox" data-surface="hairVisible" ${surfaceProfile.hairVisible ? "checked" : ""}> Show recognized hair meshes</label>
+      <p class="surface-note">Kontrol ini mengubah material dan visibilitas mesh rambut yang sudah ada pada GLB. Belum membuat helai rambut atau mengatur kerapatan/panjang geometri.</p>`;
+  } else {
+    surfaceControls.innerHTML = "";
+  }
   const controls = document.querySelector("#morph-controls");
   const targets = MORPH_TARGETS[selected.id] ?? [];
   controls.innerHTML = targets.length ? targets.map((name) => {
@@ -95,6 +117,22 @@ moduleList.addEventListener("click", (event) => {
 document.querySelector("#age-preset").addEventListener("change", (event) => store.setAgePreset(event.target.value));
 document.querySelector("#lock-module").addEventListener("change", (event) => store.setLocked(store.getState().selectedModule, event.target.checked));
 document.querySelector("#manual-override").addEventListener("change", (event) => store.setManualOverride(store.getState().selectedModule, event.target.checked));
+document.querySelector("#surface-controls").addEventListener("input", (event) => {
+  const input = event.target.closest("[data-surface]");
+  if (!input) return;
+  const key = input.dataset.surface;
+  surfaceProfile[key] = input.type === "range" ? Number(input.value) : input.value;
+  viewer.setSurfaceProfile(surfaceProfile);
+  const output = input.parentElement.querySelector("output");
+  if (output) output.textContent = `${Math.round(Number(input.value) * 100)}%`;
+});
+document.querySelector("#surface-controls").addEventListener("change", (event) => {
+  const input = event.target.closest("[data-surface]");
+  if (!input) return;
+  surfaceProfile[input.dataset.surface] = input.type === "checkbox" ? input.checked : input.type === "range" ? Number(input.value) : input.value;
+  const counts = viewer.setSurfaceProfile(surfaceProfile);
+  document.querySelector("#viewer-status").textContent = `Material diterapkan. Mesh kulit dikenali: ${counts.skinMeshes}; mesh rambut dikenali: ${counts.hairMeshes}.`;
+});
 document.querySelector("#morph-controls").addEventListener("input", (event) => {
   const input = event.target.closest("[data-morph]");
   if (!input) return;
@@ -124,6 +162,7 @@ document.querySelector("#model-file").addEventListener("change", async (event) =
   const file = event.target.files?.[0];
   if (file) {
     await viewer.loadFile(file);
+    viewer.setSurfaceProfile(surfaceProfile);
     const state = store.getState();
     for (const module of ANATOMY_MODULES) {
       for (const [name, value] of Object.entries(state.modules[module.id].parameters)) viewer.setMorphTarget(name, value);
