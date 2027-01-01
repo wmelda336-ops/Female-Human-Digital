@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MorphTargetController } from "./morph-target-controller.js";
+import { RigController } from "./rig-controller.js";
 
 export class HumanViewer {
   constructor(host, onStatus = () => {}) {
@@ -132,6 +133,7 @@ export class HumanViewer {
       hairColor: "#30251f", hairRoughness: 0.62, hairVisible: true
     };
     this.#applySurfaceProfile();
+    this.rigController = new RigController(model);
     this.morphController = new MorphTargetController(model, (diagnostics) => {
       this.onStatus(`Model siap. Morph target terhubung: ${diagnostics.bound}; belum tersedia: ${diagnostics.missing.length}.`);
     });
@@ -202,6 +204,10 @@ export class HumanViewer {
 
   setMorphTarget(name, value) {
     return this.morphController?.set(name, value) ?? false;
+  }
+
+  setFingerCurl(side, value) {
+    return this.rigController?.setFingerCurl(side, value) ?? 0;
   }
 
   resetCamera() {
