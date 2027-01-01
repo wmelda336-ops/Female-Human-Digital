@@ -100,3 +100,19 @@ test("intimate module exposes the five external anatomy prototype morphs", () =>
   assert.equal(controller.set("Intimate_LabiaVolume", 0.6), true);
   assert.equal(mesh.morphTargetInfluences[1], 0.6);
 });
+
+
+test("breast module exposes areola and nipple anatomy morph controls", () => {
+  assert.ok(MORPH_TARGETS.breast.includes("Breast_AreolaSize"));
+  assert.ok(MORPH_TARGETS.breast.includes("Breast_NippleProjection"));
+  assert.ok(MORPH_TARGETS.breast.includes("Breast_NippleSize"));
+  const names = ["Breast_AreolaSize", "Breast_NippleProjection", "Breast_NippleSize"];
+  const mesh = {
+    isMesh: true,
+    morphTargetDictionary: Object.fromEntries(names.map((name, index) => [name, index])),
+    morphTargetInfluences: [0, 0, 0]
+  };
+  const controller = new MorphTargetController({ traverse(callback) { callback(mesh); } });
+  assert.equal(controller.set("Breast_AreolaSize", 0.4), true);
+  assert.equal(mesh.morphTargetInfluences[0], 0.4);
+});
