@@ -2,6 +2,7 @@ import { ANATOMY_MODULES, AGE_PRESETS } from "./data/anatomy-modules.js";
 import { AnatomyStore } from "./engine/anatomy-store.js";
 import { HumanViewer } from "./engine/viewer.js";
 import { MORPH_TARGETS } from "./engine/morph-target-controller.js";
+import { mountAiAssistant } from "./engine/ai-assistant.js";
 import "./styles.css";
 
 const app = document.querySelector("#app");
@@ -37,6 +38,7 @@ app.innerHTML = `
         <div class="viewer-hint">Drag untuk rotasi · Scroll untuk zoom · Geser dua jari untuk pan</div>
       </div>
       <div class="status-line" id="viewer-status">Menunggu aset model 3D. Viewer dan kontrol kamera siap.</div>
+      <section id="ai-assistant" class="ai-assistant"></section>
       <section class="editor-panel">
         <div class="editor-title"><div><span class="eyebrow">ANATOMY EDITOR</span><h2 id="editor-heading">Identity & Base Characteristics</h2></div><span class="prototype-tag">Control foundation</span></div>
         <div class="editor-controls">
@@ -72,6 +74,8 @@ function applyParameter(name, value) {
   if (name.endsWith("_Curl")) return viewer.setDigitCurl(name.slice(0, -5), value);
   return viewer.setMorphTarget(name, value);
 }
+
+mountAiAssistant({ store, viewer, onApplied: () => renderModules(store.getState()) });
 
 const defaultModelUrl = import.meta.env.BASE_URL + "assets/fhd_base_mesh_prototype.glb";
 viewer.loadUrl(defaultModelUrl).then((loaded) => {
