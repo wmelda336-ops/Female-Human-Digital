@@ -41,6 +41,14 @@ blob("ribcage", (0, 0.005, 1.73), (0.38, 0.23, 0.43))
 blob("chest", (0, -0.015, 1.91), (0.40, 0.22, 0.25))
 blob("neck", (0, 0, 2.18), (0.115, 0.12, 0.20))
 blob("head", (0, -0.005, 2.43), (0.19, 0.18, 0.27))
+# Early facial landmarks: nose bridge/tip, cheeks, chin and ears.
+# These are integrated into the unified surface as proportion guides, not final facial detail.
+blob("nose_bridge", (0, -0.165, 2.43), (0.045, 0.065, 0.105))
+blob("nose_tip", (0, -0.205, 2.385), (0.055, 0.055, 0.045))
+blob("chin", (0, -0.105, 2.255), (0.105, 0.09, 0.065))
+for sign in (-1, 1):
+    blob("cheek", (sign*0.115, -0.105, 2.385), (0.085, 0.075, 0.075))
+    blob("ear", (sign*0.188, -0.005, 2.405), (0.045, 0.065, 0.095))
 # arms, shoulders, elbows, wrists
 for sign in (-1, 1):
     # Overlapping limb volumes deliberately extend into the torso so the
@@ -49,6 +57,11 @@ for sign in (-1, 1):
     blob("upper_arm", (sign*0.42, 0, 1.65), (0.145, 0.14, 0.34))
     blob("forearm", (sign*0.47, -0.005, 1.34), (0.12, 0.12, 0.31))
     blob("hand", (sign*0.49, -0.025, 1.08), (0.095, 0.075, 0.16))
+    # Five simplified finger volumes extend from each palm; final hand topology needs refinement.
+    for finger in range(5):
+        fx = sign * (0.425 + finger*0.032)
+        fz = 0.925 - (0.018 if finger in (0, 4) else 0.0)
+        blob("finger", (fx, -0.035, fz), (0.018, 0.025, 0.075 if finger != 0 else 0.060))
     # legs with overlap into pelvis
     blob("thigh", (sign*0.20, 0.015, 0.60), (0.18, 0.18, 0.52))
     blob("calf", (sign*0.20, 0.025, 0.08), (0.115, 0.13, 0.42))
