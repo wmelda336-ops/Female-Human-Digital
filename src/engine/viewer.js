@@ -118,7 +118,7 @@ export class HumanViewer {
       const label = `${objectName} ${materialNames}`.toLowerCase();
       if (/(hair|brow|eyelash|lash|beard|mustache|bodyhair|scalp)/i.test(label)) {
         this.surfaceMeshes.hair.push(node);
-      } else if (/(skin|body|face|head|torso|chest|breast|abdomen|arm|leg|hand|foot|neck|back|hip|buttock|pelvis|vulva)/i.test(label)) {
+      } else if (/(skin|body|face|head|nose|nostril|ear|lip|torso|chest|breast|abdomen|arm|leg|hand|foot|neck|back|hip|buttock|pelvis|vulva)/i.test(label)) {
         this.surfaceMeshes.skin.push(node);
       }
     });
@@ -138,13 +138,24 @@ export class HumanViewer {
     const box = new THREE.Box3().setFromObject(model);
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
-    model.position.sub(center);
-    this.controls.target.set(0, 0, 0);
-    const largest = Math.max(size.x, size.y, size.z, 1);
-    this.camera.position.set(0, largest * 0.35, largest * 2.6);
-    this.camera.near = Math.max(largest / 1000, 0.001);
-    this.camera.far = largest * 20;
+    // Keep the model upright on the ground grid and center its horizontal axes.
+    model.position.x -= center.x;
+    model.position.y -= box.min.y;
+    model.position.z -= center.z;
+    const target = new THREE.Vector3(0, size.y * 0.5, 0);
+    this.controls.target.copy(target);
+    const verticalFov = THREE.MathUtils.degToRad(this.camera.fov);
+    const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * Math.max(this.camera.aspect, 0.25));
+    const fitHeight = (size.y * 0.5) / Math.tan(verticalFov / 2);
+    const fitWidth = Math.max(size.x, size.z) * 0.5 / Math.tan(horizontalFov / 2);
+    const distance = Math.max(fitHeight, fitWidth, size.z) * 1.22;
+    this.camera.near = Math.max(Math.min(size.x, size.y, size.z) / 1000, 0.001);
+    this.camera.far = Math.max(distance * 12, 100);
+    this.camera.position.set(target.x, target.y, target.z + distance);
     this.camera.updateProjectionMatrix();
+    this.cameraHome = { position: this.camera.position.clone(), target: target.clone() };
+    this.controls.minDistance = Math.max(Math.min(size.x, size.y, size.z) * 0.15, 0.05);
+    this.controls.maxDistance = Math.max(distance * 5, 20);
     this.controls.update();
   }
 
@@ -194,6 +205,12 @@ export class HumanViewer {
   }
 
   resetCamera() {
+    if (this.cameraHome) {
+      this.camera.position.copy(this.cameraHome.position);
+      this.controls.target.copy(this.cameraHome.target);
+      this.controls.update();
+      return;
+    }
     this.camera.position.set(0, 1.1, 4.2);
     this.controls.target.set(0, 1, 0);
     this.controls.update();
