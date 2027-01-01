@@ -96,11 +96,15 @@ document.querySelector("#morph-controls").addEventListener("input", (event) => {
   if (!input) return;
   const moduleId = store.getState().selectedModule;
   const value = Number(input.value);
-  const appliedToState = store.setParameter(moduleId, input.dataset.morph, value);
   const appliedToModel = viewer.setMorphTarget(input.dataset.morph, value);
   const output = input.parentElement.querySelector("output");
   if (output) output.textContent = `${Math.round(value * 100)}%`;
-  if (!appliedToModel && appliedToState) document.querySelector("#viewer-status").textContent = `Morph target ${input.dataset.morph} belum ditemukan pada GLB yang dimuat.`;
+  if (!appliedToModel) document.querySelector("#viewer-status").textContent = `Morph target ${input.dataset.morph} belum ditemukan pada GLB yang dimuat.`;
+});
+document.querySelector("#morph-controls").addEventListener("change", (event) => {
+  const input = event.target.closest("[data-morph]");
+  if (!input) return;
+  store.setParameter(store.getState().selectedModule, input.dataset.morph, Number(input.value));
 });
 document.querySelector("#reset-section").addEventListener("click", () => {
   const state = store.getState();
