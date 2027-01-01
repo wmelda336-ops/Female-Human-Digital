@@ -172,49 +172,67 @@ KEYS = [
 for name, fn in KEYS:
     add_fhd_key(name, fn)
 
-# PBR skin material: subtle melanin variation, fine grain and soft subsurface response.
-skin = bpy.data.materials.new("FHD_Skin_Surface_MPFB_Candidate")
-skin.use_nodes = True
-skin.diffuse_color = (0.50, 0.31, 0.25, 1.0)
-nodes = skin.node_tree.nodes
-links = skin.node_tree.links
-nodes.clear()
-out = nodes.new("ShaderNodeOutputMaterial")
-bsdf = nodes.new("ShaderNodeBsdfPrincipled")
-bsdf.inputs["Roughness"].default_value = 0.62
-bsdf.inputs["Subsurface Weight"].default_value = 0.08
-bsdf.inputs["Subsurface Radius"].default_value = (1.0, 0.45, 0.25)
-bsdf.inputs["Specular IOR Level"].default_value = 0.28
-links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
-coord = nodes.new("ShaderNodeTexCoord")
-tone_noise = nodes.new("ShaderNodeTexNoise")
-tone_noise.inputs["Scale"].default_value = 5.0
-tone_noise.inputs["Detail"].default_value = 3.0
-links.new(coord.outputs["UV"], tone_noise.inputs["Vector"])
-tone_ramp = nodes.new("ShaderNodeValToRGB")
-tone_ramp.color_ramp.elements[0].color = (0.34, 0.17, 0.13, 1.0)
-tone_ramp.color_ramp.elements[1].color = (0.58, 0.38, 0.30, 1.0)
-links.new(tone_noise.outputs["Fac"], tone_ramp.inputs["Fac"])
-links.new(tone_ramp.outputs["Color"], bsdf.inputs["Base Color"])
-micro = nodes.new("ShaderNodeTexNoise")
-micro.inputs["Scale"].default_value = 240.0
-micro.inputs["Detail"].default_value = 2.0
-links.new(coord.outputs["UV"], micro.inputs["Vector"])
-bump = nodes.new("ShaderNodeBump")
-bump.inputs["Strength"].default_value = 0.10
-bump.inputs["Distance"].default_value = 0.002
-links.new(micro.outputs["Fac"], bump.inputs["Height"])
-links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
-body.data.materials.clear()
-body.data.materials.append(skin)
-for poly in body.data.polygons:
-    poly.material_index = 0
-    poly.use_smooth = True
+# Apply a CC0 female skin material when the texture pack is present.
+skin_root = os.path.join(OUT, "skins01")
+skin_file = None
+for folder, _, filenames in os.walk(skin_root):
+    for filename in filenames:
+        if filename.lower() == "cutoff3d_indian_female_enhanced.mhmat":
+            skin_file = os.path.join(folder, filename)
+            break
+    if skin_file:
+        break
+
+skin_material_mode = "procedural_fallback"
+if skin_file:
+    HumanService.set_character_skin(
+        skin_file, body, skin_type="GAMEENGINE", material_instances=False
+    )
+    skin_material_mode = "CC0_GAMEENGINE_TEXTURE"
+else:
+    # PBR fallback with restrained color variation and fine surface grain.
+    skin = bpy.data.materials.new("FHD_Skin_Surface_MPFB_Candidate")
+    skin.use_nodes = True
+    skin.diffuse_color = (0.50, 0.31, 0.25, 1.0)
+    nodes = skin.node_tree.nodes
+    links = skin.node_tree.links
+    nodes.clear()
+    out = nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Roughness"].default_value = 0.62
+    bsdf.inputs["Subsurface Weight"].default_value = 0.08
+    bsdf.inputs["Subsurface Radius"].default_value = (1.0, 0.45, 0.25)
+    bsdf.inputs["Specular IOR Level"].default_value = 0.28
+    links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    coord = nodes.new("ShaderNodeTexCoord")
+    tone_noise = nodes.new("ShaderNodeTexNoise")
+    tone_noise.inputs["Scale"].default_value = 5.0
+    tone_noise.inputs["Detail"].default_value = 3.0
+    links.new(coord.outputs["UV"], tone_noise.inputs["Vector"])
+    tone_ramp = nodes.new("ShaderNodeValToRGB")
+    tone_ramp.color_ramp.elements[0].color = (0.34, 0.17, 0.13, 1.0)
+    tone_ramp.color_ramp.elements[1].color = (0.58, 0.38, 0.30, 1.0)
+    links.new(tone_noise.outputs["Fac"], tone_ramp.inputs["Fac"])
+    links.new(tone_ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    micro = nodes.new("ShaderNodeTexNoise")
+    micro.inputs["Scale"].default_value = 240.0
+    micro.inputs["Detail"].default_value = 2.0
+    links.new(coord.outputs["UV"], micro.inputs["Vector"])
+    bump = nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.10
+    bump.inputs["Distance"].default_value = 0.002
+    links.new(micro.outputs["Fac"], bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    body.data.materials.clear()
+    body.data.materials.append(skin)
+    for poly in body.data.polygons:
+        poly.material_index = 0
+        poly.use_smooth = True
 
 # Structural checks for the candidate before export.
 bone_names = [b.name for b in rig.data.bones]
 report = {
-    "generator": "MPFB2",
+    "generator": "MPFB2",\n    "skinMaterial": skin_material_mode,
     "assetLicense": "CC0 core human assets; MPFB source code GPLv3+",
     "bodyObject": body.name,
     "vertexCount": len(body.data.vertices),
