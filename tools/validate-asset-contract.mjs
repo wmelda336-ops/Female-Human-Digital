@@ -4,11 +4,29 @@ import path from "node:path";
 const manifestPath = path.resolve("src/data/production-asset-manifest.json");
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 const errors = [];
+const blenderScriptPath = path.resolve("tools/blender/build_base_mesh.py");
+const blenderScript = fs.readFileSync(blenderScriptPath, "utf8");
+const morphBlock = blenderScript.match(/const SHAPE_KEY_DEFORMERS = \[([\\s\\S]*?)\\n\];/);
 
 if (manifest.singleModelPolicy !== true) errors.push("singleModelPolicy must be true");
 if (manifest.runtimeFormat !== "glb") errors.push("runtimeFormat must be glb");
 if (!Array.isArray(manifest.requiredMorphTargets) || manifest.requiredMorphTargets.length === 0) {
   errors.push("requiredMorphTargets must be a non-empty array");
+}
+if (!morphBlock) {
+  errors.push("Blender shape-key registry was not found");
+} else {
+  const generatedMorphs = [...morphBlock[1].matchAll(/\(\s*"([^"]+)"\s*,/g)].map((match) => match[1]);
+  const requiredMorphs = manifest.requiredMorphTargets ?? [];
+  const missingFromBlender = requiredMorphs.filter((name) => !generatedMorphs.includes(name));
+  const unexpectedInBlender = generatedMorphs.filter((name) => !requiredMorphs.includes(name));
+  if (new Set(generatedMorphs).size !== generatedMorphs.length) {
+    errors.push("Blender shape-key registry contains duplicate names");
+  }
+  if (missingFromBlender.length) errors.push(`Missing Blender shape keys: ${missingFromBlender.join(", ")}`);
+  if (unexpectedInBlender.length) errors.push(`Unexpected Blender shape keys: ${unexpectedInBlender.join(", ")}`);
+  console.log("BLENDER SHAPE KEYS:", generatedMorphs.length);
+  console.log("MORPH REGISTRY MATCH:", missingFromBlender.length === 0 && unexpectedInBlender.length === 0 ? "PASS" : "FAIL");
 }
 if (!manifest.requirements?.uvMap) errors.push("UV map requirement is missing");
 if (!manifest.requirements?.armature) errors.push("Armature requirement is missing");
