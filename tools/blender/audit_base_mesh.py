@@ -129,8 +129,9 @@ report["bodyHair"] = {
     "meshObjects": [o.name for o in body_hair_meshes],
     "vertexCount": sum(len(o.data.vertices) for o in body_hair_meshes),
     "typesPresent": sorted({o.name.split("_")[2] for o in body_hair_meshes}),
-    "densityLevels": sorted({o.name.split("_")[-2] for o in body_hair_meshes}),
-    "thicknessLevels": sorted({o.name.split("_")[-1] for o in body_hair_meshes}),
+    "densityLevels": sorted({o.name.split("_")[-3] for o in body_hair_meshes}),
+    "thicknessLevels": sorted({o.name.split("_")[-2] for o in body_hair_meshes}),
+    "lengthLevels": sorted({o.name.split("_")[-1] for o in body_hair_meshes}),
 }
 report["hardGates"]["bodyHairGeometryPresent"] = (
     {"Vellus", "Terminal"}.issubset(set(report["bodyHair"]["typesPresent"]))
@@ -138,6 +139,7 @@ report["hardGates"]["bodyHairGeometryPresent"] = (
 )
 report["hardGates"]["bodyHairDensityLevelsPresent"] = {"Low", "Medium", "High"}.issubset(set(report["bodyHair"]["densityLevels"]))
 report["hardGates"]["bodyHairThicknessLevelsPresent"] = {"Fine", "Thick"}.issubset(set(report["bodyHair"]["thicknessLevels"]))
+report["hardGates"]["bodyHairLengthLevelsPresent"] = {"Short", "Long"}.issubset(set(report["bodyHair"]["lengthLevels"]))
 report["hardGates"]["bodyHairRigPresent"] = bool(body_hair_meshes) and all(
     bool({group.name for group in obj.vertex_groups}.intersection({"Hips", "Spine1"}))
     and any(mod.type == "ARMATURE" and mod.object in armatures for mod in obj.modifiers)
