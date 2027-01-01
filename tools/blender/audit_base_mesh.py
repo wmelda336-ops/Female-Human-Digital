@@ -128,7 +128,8 @@ body_hair_meshes = [o for o in meshes if o.name.startswith("FHD_BodyHair_")]
 report["bodyHair"] = {
     "meshObjects": [o.name for o in body_hair_meshes],
     "vertexCount": sum(len(o.data.vertices) for o in body_hair_meshes),
-    "typesPresent": sorted(o.name.replace("FHD_BodyHair_", "") for o in body_hair_meshes),
+    "typesPresent": sorted({o.name.split("_")[2] for o in body_hair_meshes}),
+    "densityLevels": sorted({o.name.split("_")[-1] for o in body_hair_meshes}),
 }
 report["hardGates"]["bodyHairGeometryPresent"] = (
     {"Vellus", "Terminal"}.issubset(set(report["bodyHair"]["typesPresent"]))
