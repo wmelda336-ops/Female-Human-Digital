@@ -120,6 +120,12 @@ report["hairGeometry"] = {
 }
 report["hardGates"]["hairGeometryPresent"] = bool(hair_meshes) and report["hairGeometry"]["vertexCount"] > 0
 report["hardGates"]["hairMaterialPresent"] = bool(hair_meshes) and all(len(o.material_slots) > 0 for o in hair_meshes)
+hair_strands = bpy.data.objects.get("FHD_Hair_Strands_Prototype")
+hair_shape_keys = [key.name for key in hair_strands.data.shape_keys.key_blocks] if hair_strands and hair_strands.data.shape_keys else []
+report["hairMorphTargets"] = hair_shape_keys
+report["hardGates"]["hairMorphTargetsPresent"] = all(name in hair_shape_keys for name in ("Hair_Length", "Hair_Volume"))
+if not report["hardGates"]["hairMorphTargetsPresent"]:
+    report["warnings"].append("Hair length/volume morph targets are missing from the generated strand mesh.")
 report["hardGates"]["hairHeadSkinningPresent"] = bool(hair_meshes) and all(
     next((item for item in report["meshes"] if item["object"] == obj.name), {}).get("unweightedVertices", 1) == 0
     and bool(next((item for item in report["meshes"] if item["object"] == obj.name), {}).get("armatureModifiers"))
