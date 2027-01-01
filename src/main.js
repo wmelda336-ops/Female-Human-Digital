@@ -51,10 +51,11 @@ app.innerHTML = `
   <footer>Female Human Digital · Development foundation · Production anatomy asset pending</footer>
 `;
 
-const surfaceProfile = {
+const defaultSurfaceProfile = {
   skinColor: "#c58f70", skinRoughness: 0.78,
   hairColor: "#30251f", hairRoughness: 0.62, hairVisible: true
 };
+const surfaceProfile = { ...defaultSurfaceProfile };
 
 const viewerHost = document.querySelector("#viewer");
 const viewer = new HumanViewer(viewerHost, (message) => {
@@ -225,10 +226,24 @@ document.querySelector("#reset-section").addEventListener("click", () => {
   const state = store.getState();
   const moduleId = state.selectedModule;
   for (const name of (MORPH_TARGETS[moduleId] ?? [])) viewer.setMorphTarget(name, 0);
+  if (moduleId === "identity") {
+    surfaceProfile.skinColor = defaultSurfaceProfile.skinColor;
+    surfaceProfile.skinRoughness = defaultSurfaceProfile.skinRoughness;
+  }
+  if (moduleId === "hair") {
+    surfaceProfile.hairColor = defaultSurfaceProfile.hairColor;
+    surfaceProfile.hairRoughness = defaultSurfaceProfile.hairRoughness;
+    surfaceProfile.hairVisible = defaultSurfaceProfile.hairVisible;
+  }
+  viewer.setSurfaceProfile(surfaceProfile);
   store.resetModule(moduleId);
 });
 document.querySelector("#reset-age").addEventListener("click", () => store.resetAge());
-document.querySelector("#reset-all").addEventListener("click", () => store.resetAll());
+document.querySelector("#reset-all").addEventListener("click", () => {
+  Object.assign(surfaceProfile, defaultSurfaceProfile);
+  viewer.setSurfaceProfile(surfaceProfile);
+  store.resetAll();
+});
 document.querySelector("#reset-camera").addEventListener("click", () => viewer.resetCamera());
 document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => viewer.setView(button.dataset.view)));
 document.querySelector("#model-file").addEventListener("change", async (event) => {
