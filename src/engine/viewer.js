@@ -225,6 +225,8 @@ export class HumanViewer {
         mesh.visible = Boolean(this.surfaceProfile.vellusHairVisible) && name.endsWith("_" + vellusLevel + "_" + vellusThickness + "_" + vellusLength);
       } else if (name.includes("bodyhair_terminal")) {
         mesh.visible = Boolean(this.surfaceProfile.terminalHairVisible) && name.endsWith("_" + terminalLevel + "_" + terminalThickness + "_" + terminalLength);
+      } else if (name.includes("eyebrow") || name.includes("eyelash") || name.includes("lash")) {
+        mesh.visible = true;
       } else {
         mesh.visible = Boolean(this.surfaceProfile.hairVisible);
       }
