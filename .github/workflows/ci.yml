@@ -45,7 +45,9 @@ jobs:
           ls -lh build/fhd_base_mesh_prototype.blend build/fhd_base_mesh_prototype.glb
       - name: Run structural Blender audit (required)
         run: PYTHONPATH=/usr/lib/python3/dist-packages blender --background build/fhd_base_mesh_prototype.blend --python tools/blender/audit_base_mesh.py
-      - name: Render front and side visual QA previews\n        run: PYTHONPATH=/usr/lib/python3/dist-packages blender --background build/fhd_base_mesh_prototype.blend --python tools/blender/render_preview.py\n      - name: Upload prototype and audit report
+      - name: Render front and side visual QA previews
+        run: PYTHONPATH=/usr/lib/python3/dist-packages blender --background build/fhd_base_mesh_prototype.blend --python tools/blender/render_preview.py
+      - name: Upload prototype and audit report
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -53,5 +55,7 @@ jobs:
           path: |
             build/fhd_base_mesh_prototype.blend
             build/fhd_base_mesh_prototype.glb
-            build/fhd_blender_asset_audit.json\n            build/fhd_preview_front.png\n            build/fhd_preview_side.png
+            build/fhd_blender_asset_audit.json
+            build/fhd_preview_front.png
+            build/fhd_preview_side.png
           if-no-files-found: warn
