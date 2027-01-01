@@ -77,7 +77,7 @@ jobs:
             -o build/blender-4.2.5-linux-x64.tar.xz
           tar -xf build/blender-4.2.5-linux-x64.tar.xz -C build
           git clone --depth 1 https://github.com/makehumancommunity/mpfb2.git build/mpfb2
-          curl -fL --retry 3 --retry-delay 2 \
+          curl -fL -A "Mozilla/5.0" -e "https://static.makehumancommunity.org/assets/assetpacks/skins01.html" --retry 3 --retry-delay 2 \
             https://files1.makehumancommunity.org/asset_packs/skins01/skins01_cc0.zip \
             -o build/skins01_cc0.zip
           mkdir -p build/skins01
