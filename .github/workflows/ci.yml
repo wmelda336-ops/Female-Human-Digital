@@ -43,8 +43,7 @@ jobs:
           test -s build/fhd_base_mesh_prototype.blend
           test -s build/fhd_base_mesh_prototype.glb
           ls -lh build/fhd_base_mesh_prototype.blend build/fhd_base_mesh_prototype.glb
-      - name: Run structural Blender audit
-        continue-on-error: true
+      - name: Run structural Blender audit (required)
         run: PYTHONPATH=/usr/lib/python3/dist-packages blender --background build/fhd_base_mesh_prototype.blend --python tools/blender/audit_base_mesh.py
       - name: Upload prototype and audit report
         if: always()
