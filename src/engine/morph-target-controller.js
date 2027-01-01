@@ -32,7 +32,9 @@ export class MorphTargetController {
       for (const [name, index] of Object.entries(node.morphTargetDictionary)) {
         if (seen.has(name)) this.diagnostics.duplicates.push(name);
         seen.add(name);
-        this.bindings.set(name, { mesh: node, index });
+        const entries = this.bindings.get(name) ?? [];
+        entries.push({ mesh: node, index });
+        this.bindings.set(name, entries);
       }
     });
     const required = Object.values(MORPH_TARGETS).flat();
@@ -44,7 +46,9 @@ export class MorphTargetController {
   set(name, value) {
     const binding = this.bindings.get(name);
     if (!binding) return false;
-    binding.mesh.morphTargetInfluences[binding.index] = Math.max(0, Math.min(1, value));
+    for (const entry of binding) {
+      entry.mesh.morphTargetInfluences[entry.index] = Math.max(0, Math.min(1, value));
+    }
     return true;
   }
 
