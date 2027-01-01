@@ -109,6 +109,10 @@ export class HumanViewer {
     this.controls.update();
   }
 
+  setMorphTarget(name, value) {
+    return this.morphController?.set(name, value) ?? false;
+  }
+
   resetCamera() {
     this.camera.position.set(0, 1.1, 4.2);
     this.controls.target.set(0, 1, 0);
