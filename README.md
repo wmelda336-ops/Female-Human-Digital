@@ -2,7 +2,7 @@
 
 [![Project checks](https://github.com/wmelda336-ops/Female-Human-Digital/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wmelda336-ops/Female-Human-Digital/actions/workflows/ci.yml)
 
-Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dikembangkan melalui preset usia dan editor anatomi. README ini menjadi halaman utama untuk membuka hasil pengerjaan, melihat status, dan mengikuti pengembangan.
+Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dikembangkan melalui preset usia dan editor anatomi manual. Proyek ini tidak menggunakan AI, API AI, atau analisis gambar otomatis.
 
 ## Lihat hasil pengerjaan
 
@@ -87,7 +87,7 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 | Geometri body hair vellus/terminal | Blockout tersedia dan dirig; density Low/Medium/High, thickness Fine/Thick, length Short/Long, visibilitas terpisah |
 | Geometri anatomi eksternal | Blockout dengan 5 morph target; wajib ditinjau dan disempurnakan secara anatomi |
 | Detail areola dan nipple | Geometri terpisah dengan 3 morph target; perlu QA anatomi dan visual |
-| Panel AI, endpoint teks, dan analisis gambar referensi | Kode tersedia; perlu hosting backend dan konfigurasi API key |\n| Analisis gambar referensi oleh AI | Kode backend vision tersedia; perlu hosting backend dan konfigurasi API key |\n| Model anatomi fotorealistis produksi | Belum selesai |
+| Model anatomi fotorealistis produksi | Belum selesai |
 | Validasi anatomi dan kualitas deformasi | Belum selesai |
 
 **Penting:** preset usia berisi nilai awal ilustratif, bukan aturan biologis atau prediksi perubahan tubuh setiap orang. Morph target hanya menghasilkan perubahan visual jika model GLB yang dimuat memiliki nama target yang sesuai. Distribusi rambut tubuh yang lebih lengkap dan penyempurnaan anatomi eksternal masih membutuhkan geometri, material, tekstur, serta tinjauan anatomi khusus; blockout saat ini belum tervalidasi secara medis. Prototype saat ini belum merupakan model fotorealistis atau model yang tervalidasi secara medis.
