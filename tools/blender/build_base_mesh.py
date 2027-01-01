@@ -559,6 +559,45 @@ make_facial_detail("FHD_Lower_Lip_Detail", (0.0, -0.149, 2.307), (0.034, 0.008, 
 make_facial_detail("FHD_Mouth_Line", (0.0, -0.160, 2.316), (0.029, 0.0018, 0.0015), mouth_mat)
 print("FHD_FACIAL_DETAILS_CREATED:", len(facial_detail_objects), "nose/lips/ears/nostrils")
 
+# Thin upper/lower eyelid rims give the eyeballs a more integrated facial
+# transition. Curves are converted to meshes so they export and skin with Head.
+def make_eyelid_curve(name, center_x, upper=True):
+    curve = bpy.data.curves.new(name + "_Curve", type="CURVE")
+    curve.dimensions = "3D"
+    curve.resolution_u = 2
+    curve.bevel_depth = 0.0026
+    curve.bevel_resolution = 3
+    spline = curve.splines.new("POLY")
+    point_count = 17
+    spline.points.add(point_count - 1)
+    for index in range(point_count):
+        t = index / (point_count - 1)
+        angle = math.pi * t
+        x = center_x + 0.029 * math.cos(angle)
+        arc = math.sin(angle)
+        z = 2.475 + (0.011 if upper else -0.0075) * arc
+        y = -0.175 - 0.003 * arc
+        spline.points[index].co = (x, y, z, 1.0)
+    eyelid = bpy.data.objects.new(name, curve)
+    bpy.context.collection.objects.link(eyelid)
+    eyelid.data.materials.append(skin_detail_mat)
+    bpy.ops.object.select_all(action="DESELECT")
+    eyelid.select_set(True)
+    bpy.context.view_layer.objects.active = eyelid
+    bpy.ops.object.convert(target="MESH")
+    eyelid = bpy.context.object
+    eyelid.name = name
+    for polygon in eyelid.data.polygons:
+        polygon.use_smooth = True
+    face_objects.append(eyelid)
+    return eyelid
+
+for side, suffix in [(-1, "L"), (1, "R")]:
+    eye_x = side * 0.075
+    make_eyelid_curve("FHD_Upper_Eyelid_" + suffix, eye_x, True)
+    make_eyelid_curve("FHD_Lower_Eyelid_" + suffix, eye_x, False)
+print("FHD_EYELID_RIMS_CREATED: 4")
+
 
 
 
