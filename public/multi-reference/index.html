@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-Reference AI Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#10131b;--panel:#191f2b;--line:#30394a;--muted:#aab4c5;--text:#f4f6fb;--accent:#8b9cff;--good:#9de0bd}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+header{padding:28px max(20px,calc((100% - 1120px)/2));background:linear-gradient(120deg,#202943,#171c29);border-bottom:1px solid var(--line)}
+h1{margin:0 0 6px;font-size:clamp(24px,4vw,34px)}p{color:var(--muted);margin:5px 0}
+main{max-width:1120px;margin:auto;padding:22px 18px 48px}.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.counter{color:var(--good);font-weight:650}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.cardtop{display:flex;justify-content:space-between;gap:8px;align-items:center}.slot{font-weight:700}.preview{height:180px;margin:12px 0;background:#0e121a;border:1px dashed #47536a;border-radius:10px;display:grid;place-items:center;overflow:hidden;color:var(--muted)}
+.preview img{width:100%;height:100%;object-fit:contain}.field{display:grid;gap:5px;margin:10px 0}label{font-size:13px;color:var(--muted)}input,select,textarea,button{font:inherit}input[type=file]{width:100%;font-size:13px;color:var(--muted)}select,textarea{width:100%;background:#111722;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px}
+input[type=range]{width:100%;accent-color:var(--accent)}.rangeval{font-size:12px;color:var(--muted);text-align:right}.checks{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+button{border:1px solid var(--line);background:#252e40;color:var(--text);padding:10px 14px;border-radius:9px;cursor:pointer}button.primary{background:#596fe0;border-color:#7184ef;font-weight:700}button:disabled{opacity:.45;cursor:not-allowed}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:18px}.status{margin-top:12px;padding:12px;border-radius:9px;background:#282332;color:#e3d6ff;font-size:13px}
+@media(max-width:520px){header{padding:22px 18px}.toolbar{align-items:flex-start;flex-direction:column}.preview{height:160px}}
+</style>
+</head>
+<body>
+<header><h1>Multi-Reference AI Studio</h1><p>Siapkan 6–10 foto referensi dalam satu proyek. Atur peran, prioritas, dan kunci tiap referensi.</p></header>
+<main>
+<div class="toolbar"><div><strong id="counter" class="counter">0 / 10 foto</strong><p>Minimal 6 foto untuk menyiapkan konfigurasi.</p></div><button id="clear">Hapus semua referensi</button></div>
+<section id="grid" class="grid" aria-label="Slot foto referensi"></section>
+<section class="panel">
+<h2>Instruksi generasi</h2>
+<div class="field"><label for="prompt">Prompt utama</label><textarea id="prompt" rows="4" placeholder="Jelaskan hasil yang diinginkan, gaya foto, pencahayaan, latar, dan komposisi..."></textarea></div>
+<div class="field"><label for="negative">Prompt negatif</label><textarea id="negative" rows="2" placeholder="Contoh: blur, anatomi tidak wajar, wajah berubah, watermark..."></textarea></div>
+<div class="toolbar" style="margin:12px 0 0"><span id="status" class="counter">Siap mengatur referensi</span><button id="export" class="primary" disabled>Ekspor konfigurasi JSON</button></div>
+<div class="status">Mode persiapan: halaman ini sudah mendukung upload lokal, preview, peran, bobot, lock, dan ekspor konfigurasi. Mesin generasi AI/backend belum terhubung; tombol ini tidak mengirim foto ke server.</div>
+</section>
+</main>
+<script>
+const roles=["Identitas wajah","Bentuk dan proporsi tubuh","Warna kulit dan tekstur","Detail kulit alami","Pakaian bagian atas","Pakaian bagian bawah","Outfit lengkap","Pose dan gestur","Rambut dan ciri fisik","Referensi tambahan"];
+const state=Array.from({length:10},(_,i)=>({file:null,role:roles[i],weight:75,locked:false,active:true,url:null}));
+const grid=document.querySelector("#grid"),counter=document.querySelector("#counter"),exportBtn=document.querySelector("#export"),status=document.querySelector("#status");
+function render(){grid.innerHTML="";state.forEach((s,i)=>{const card=document.createElement("article");card.className="card";card.innerHTML='<div class="cardtop"><span class="slot">Referensi '+(i+1)+'</span><span class="checks"><label><input type="checkbox" data-k="active" '+(s.active?'checked':'')+'> Aktif</label><label><input type="checkbox" data-k="locked" '+(s.locked?'checked':'')+'> Lock</label></span></div><div class="preview">'+(s.url?'<img alt="Preview referensi '+(i+1)+'" src="'+s.url+'">':'Pilih foto untuk preview')+'</div><div class="field"><label>Foto (JPG, PNG, WEBP)</label><input type="file" accept="image/jpeg,image/png,image/webp" data-k="file"></div><div class="field"><label>Peran referensi</label><select data-k="role">'+roles.map(r=>'<option '+(r===s.role?'selected':'')+'>'+r+'</option>').join("")+'</select></div><div class="field"><label>Bobot pengaruh</label><input type="range" min="0" max="100" value="'+s.weight+'" data-k="weight"><div class="rangeval">'+s.weight+' / 100</div></div><div class="field"><label>Catatan khusus</label><textarea rows="2" data-k="note" placeholder="Catatan untuk referensi ini...">'+(s.note||"")+'</textarea></div>';card.querySelectorAll("[data-k]").forEach(el=>{const k=el.dataset.k;el.addEventListener("change",()=>{if(k==="file"){const file=el.files[0];if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)){el.value="";status.textContent="Format file tidak didukung.";return}if(file.size>15*1024*1024){el.value="";status.textContent="Ukuran maksimal 15 MB per foto.";return}if(s.url)URL.revokeObjectURL(s.url);s.file=file;s.url=URL.createObjectURL(file);render();return}s[k]=k==="weight"?Number(el.value):k==="active"||k==="locked"?el.checked:el.value;if(k==="weight")el.nextElementSibling.textContent=s.weight+" / 100";update()})});grid.append(card)});update()}
+function update(){const n=state.filter(s=>s.file).length;counter.textContent=n+" / 10 foto";exportBtn.disabled=n<6;status.textContent=n<6?"Tambahkan "+(6-n)+" foto lagi.": "Konfigurasi siap diekspor ("+n+" referensi)."}
+document.querySelector("#clear").onclick=()=>{state.forEach(s=>{if(s.url)URL.revokeObjectURL(s.url);Object.assign(s,{file:null,url:null,weight:75,locked:false,active:true,note:""})});render()};
+exportBtn.onclick=()=>{const refs=state.map((s,i)=>s.file?{slot:i+1,file_name:s.file.name,mime_type:s.file.type,size_bytes:s.file.size,role:s.role,weight:s.weight,locked:s.locked,active:s.active,note:s.note||""}:null).filter(Boolean);const data={schema_version:1,created_at:new Date().toISOString(),reference_count:refs.length,references:refs,prompt:document.querySelector("#prompt").value,negative_prompt:document.querySelector("#negative").value,engine_status:"not_connected"};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="multi-reference-config.json";a.click();URL.revokeObjectURL(a.href)};
+render();
+</script>
+</body></html>
