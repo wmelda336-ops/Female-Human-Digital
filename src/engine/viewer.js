@@ -200,11 +200,18 @@ export class HumanViewer {
     };
     apply(this.surfaceMeshes.skin, this.surfaceProfile.skinColor, this.surfaceProfile.skinRoughness);
     apply(this.surfaceMeshes.hair, this.surfaceProfile.hairColor, this.surfaceProfile.hairRoughness);
+    const densityLevel = (value) => value < 0.34 ? "low" : value < 0.67 ? "medium" : "high";
+    const vellusLevel = densityLevel(this.surfaceProfile.vellusHairDensity ?? 1);
+    const terminalLevel = densityLevel(this.surfaceProfile.terminalHairDensity ?? 1);
     for (const mesh of this.surfaceMeshes.hair) {
       const name = (mesh.name ?? "").toLowerCase();
-      if (name.includes("bodyhair_vellus")) mesh.visible = Boolean(this.surfaceProfile.vellusHairVisible);
-      else if (name.includes("bodyhair_terminal")) mesh.visible = Boolean(this.surfaceProfile.terminalHairVisible);
-      else mesh.visible = Boolean(this.surfaceProfile.hairVisible);
+      if (name.includes("bodyhair_vellus")) {
+        mesh.visible = Boolean(this.surfaceProfile.vellusHairVisible) && name.endsWith("_" + vellusLevel);
+      } else if (name.includes("bodyhair_terminal")) {
+        mesh.visible = Boolean(this.surfaceProfile.terminalHairVisible) && name.endsWith("_" + terminalLevel);
+      } else {
+        mesh.visible = Boolean(this.surfaceProfile.hairVisible);
+      }
     }
   }
 
