@@ -149,9 +149,14 @@ hair_vertices = []
 hair_faces = []
 ring_count, segment_count = 16, 64
 for ring in range(ring_count + 1):
-    phi = 0.035 + (1.28 * ring / ring_count)
+    ring_t = ring / ring_count
     for segment in range(segment_count):
         theta = 2.0 * math.pi * segment / segment_count
+        # Raise the hairline over the forehead while allowing the cap to
+        # descend naturally around the temples and back of the head.
+        front = max(0.0, -math.sin(theta))
+        phi_max = 1.52 - 0.48 * front
+        phi = 0.035 + (phi_max * ring_t)
         hair_vertices.append((
             0.196 * math.sin(phi) * math.cos(theta),
             -0.005 + 0.186 * math.sin(phi) * math.sin(theta),
@@ -179,14 +184,15 @@ hair_curve.resolution_u = 1
 hair_curve.bevel_depth = 0.0014
 hair_curve.bevel_resolution = 1
 rng = __import__("random").Random(20270101)
-for strand_index in range(620):
-    phi = rng.uniform(0.16, 1.22)
+for strand_index in range(1050):
     theta = rng.uniform(0.0, 2.0 * math.pi)
+    front = max(0.0, -math.sin(theta))
+    phi = rng.uniform(0.12, 1.46 - 0.46 * front)
     spline = hair_curve.splines.new("POLY")
     spline.points.add(3)
     for point_index in range(4):
         t = point_index / 3.0
-        p = phi + 0.11 * t
+        p = phi + 0.075 * t
         a = theta + 0.10 * t
         radius = 1.0 + 0.008 * t
         x = 0.196 * radius * math.sin(p) * math.cos(a)
