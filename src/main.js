@@ -53,7 +53,8 @@ app.innerHTML = `
 
 const defaultSurfaceProfile = {
   skinColor: "#c58f70", skinRoughness: 0.78,
-  hairColor: "#30251f", hairRoughness: 0.62, hairVisible: true
+  hairColor: "#30251f", hairRoughness: 0.62, hairVisible: true,
+  vellusHairVisible: true, terminalHairVisible: true
 };
 const surfaceProfile = { ...defaultSurfaceProfile };
 
@@ -109,8 +110,10 @@ function renderModules(state) {
       <div class="surface-heading">HAIR MATERIAL</div>
       <label class="surface-control">Hair color <input type="color" data-surface="hairColor" value="${surfaceProfile.hairColor}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}></label>
       <label class="surface-control">Hair roughness <input type="range" min="0.2" max="1" step="0.01" data-surface="hairRoughness" value="${surfaceProfile.hairRoughness}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}><output>${Math.round(surfaceProfile.hairRoughness * 100)}%</output></label>
-      <label class="toggle-row"><input type="checkbox" data-surface="hairVisible" ${surfaceProfile.hairVisible ? "checked" : ""} ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}> Show recognized hair meshes</label>
-      <p class="surface-note">Kontrol ini mengubah material dan visibilitas mesh rambut yang sudah ada pada GLB. Belum membuat helai rambut atau mengatur kerapatan/panjang geometri.</p>`;
+      <label class="toggle-row"><input type="checkbox" data-surface="hairVisible" ${surfaceProfile.hairVisible ? "checked" : ""} ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}> Scalp hair</label>
+      <label class="toggle-row"><input type="checkbox" data-surface="vellusHairVisible" ${surfaceProfile.vellusHairVisible ? "checked" : ""} ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}> Vellus body hair</label>
+      <label class="toggle-row"><input type="checkbox" data-surface="terminalHairVisible" ${surfaceProfile.terminalHairVisible ? "checked" : ""} ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}> Terminal body hair</label>
+      <p class="surface-note">Visibilitas scalp, vellus, dan terminal hair diatur terpisah. Density, thickness, dan distribusi belum memiliki editor produksi.</p>`;
   } else {
     surfaceControls.innerHTML = "";
   }
@@ -177,7 +180,7 @@ document.querySelector("#surface-controls").addEventListener("input", (event) =>
   const active = state.modules[state.selectedModule];
   if (active.locked && !active.manualOverride) return;
   const key = input.dataset.surface;
-  surfaceProfile[key] = input.type === "range" ? Number(input.value) : input.value;
+  surfaceProfile[key] = input.type === "checkbox" ? input.checked : input.type === "range" ? Number(input.value) : input.value;
   viewer.setSurfaceProfile(surfaceProfile);
   const output = input.parentElement.querySelector("output");
   if (output) output.textContent = `${Math.round(Number(input.value) * 100)}%`;
@@ -234,6 +237,8 @@ document.querySelector("#reset-section").addEventListener("click", () => {
     surfaceProfile.hairColor = defaultSurfaceProfile.hairColor;
     surfaceProfile.hairRoughness = defaultSurfaceProfile.hairRoughness;
     surfaceProfile.hairVisible = defaultSurfaceProfile.hairVisible;
+    surfaceProfile.vellusHairVisible = defaultSurfaceProfile.vellusHairVisible;
+    surfaceProfile.terminalHairVisible = defaultSurfaceProfile.terminalHairVisible;
   }
   viewer.setSurfaceProfile(surfaceProfile);
   store.resetModule(moduleId);
