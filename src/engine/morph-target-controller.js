@@ -12,7 +12,7 @@ export const MORPH_TARGETS = {
   hands: ["Hand_Size"],
   feet: ["Foot_Size"],
   intimate: [],
-  hair: []
+  hair: ["Hair_Length", "Hair_Volume"]
 };
 
 export class MorphTargetController {
