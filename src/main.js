@@ -193,7 +193,9 @@ document.querySelector("#surface-controls").addEventListener("input", (event) =>
     const numericValue = Number(input.value);
     output.textContent = key.toLowerCase().includes("density")
       ? numericValue < 0.34 ? "Low" : numericValue < 0.67 ? "Medium" : "High"
-      : `${Math.round(numericValue * 100)}%`;
+      : key.toLowerCase().includes("thickness")
+        ? numericValue < 0.5 ? "Fine" : "Thick"
+        : `${Math.round(numericValue * 100)}%`;
   }
 });
 document.querySelector("#surface-controls").addEventListener("change", (event) => {
