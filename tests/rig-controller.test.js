@@ -42,3 +42,12 @@ test("individual thumb and finger curl changes only the selected bone", () => {
   assert.equal(other.rotation.x, 0);
   assert.equal(controller.setDigitCurl("MissingBone", 0.5), false);
 });
+
+
+test("toe curl uses the same digit rig controller without changing finger bones", () => {
+  const bones = [{ isBone: true, name: "LeftToe_1", rotation: { x: 0 } }, { isBone: true, name: "RightFinger_1", rotation: { x: 0 } }];
+  const controller = new RigController({ traverse(callback) { bones.forEach(callback); } });
+  assert.equal(controller.setDigitCurl("LeftToe_1", 0.6), true);
+  assert.ok(Math.abs(bones[0].rotation.x - 0.69) < 1e-9);
+  assert.equal(bones[1].rotation.x, 0);
+});
