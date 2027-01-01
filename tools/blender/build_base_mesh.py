@@ -285,7 +285,19 @@ for vertex in body.data.vertices:
     memberships = memberships[:4]
     total = sum(weight for _, weight in memberships)
     if total <= 1e-8:
-        raise RuntimeError("Unweighted vertex detected: {}".format(vertex.index))
+        # Small facial/hand landmark islands may not receive automatic weights.
+        # Assign each such vertex to the nearest existing rig bone so the export
+        # remains fully weighted; deformation quality is still a later QA task.
+        co = vertex.co
+        nearest = min(
+            arm_data.bones,
+            key=lambda bone: (Vector(bone.head_local) + Vector(bone.tail_local)) * 0.5 - co
+        )
+        fallback = next((g for g in groups if g.name == nearest.name), None)
+        if fallback is None:
+            raise RuntimeError("No matching vertex group for fallback bone: {}".format(nearest.name))
+        memberships = [(fallback.index, 1.0)]
+        total = 1.0
 
     # Remove this vertex from every group before writing the normalized set.
     for group in groups:
