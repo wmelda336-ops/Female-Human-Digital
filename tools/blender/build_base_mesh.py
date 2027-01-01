@@ -39,9 +39,9 @@ blob("pelvis", (0, 0, 0.98), (0.39, 0.23, 0.40))
 blob("abdomen", (0, -0.005, 1.32), (0.30, 0.205, 0.43))
 blob("ribcage", (0, 0.005, 1.73), (0.38, 0.23, 0.43))
 blob("chest", (0, -0.015, 1.91), (0.40, 0.22, 0.25))
-blob("neck", (0, 0, 2.17), (0.180, 0.150, 0.165))
-blob("neck_base", (0, 0.005, 2.075), (0.225, 0.170, 0.165))
-blob("head", (0, -0.005, 2.43), (0.238, 0.205, 0.300))
+blob("neck", (0, 0, 2.185), (0.205, 0.160, 0.125))
+blob("neck_base", (0, 0.005, 2.085), (0.245, 0.180, 0.145))
+blob("head", (0, -0.005, 2.43), (0.245, 0.212, 0.305))
 # Facial blockout: integrated nose, cheeks, chin, ears, eye forms and lips.
 # Eye and mouth forms remain simplified landmarks pending detailed sculpt/texture work.
 blob("nose_bridge", (0, -0.165, 2.43), (0.040, 0.060, 0.095))
@@ -139,9 +139,9 @@ if hair_bsdf:
 hair_mesh = bpy.data.meshes.new("FHD_Scalp_Cap_Mesh")
 hair_vertices = []
 hair_faces = []
-ring_count, segment_count = 12, 48
+ring_count, segment_count = 16, 64
 for ring in range(ring_count + 1):
-    phi = 0.035 + (0.92 * ring / ring_count)
+    phi = 0.035 + (1.28 * ring / ring_count)
     for segment in range(segment_count):
         theta = 2.0 * math.pi * segment / segment_count
         hair_vertices.append((
@@ -168,19 +168,19 @@ for polygon in scalp.data.polygons:
 hair_curve = bpy.data.curves.new("FHD_Hair_Strands_Curve", type="CURVE")
 hair_curve.dimensions = "3D"
 hair_curve.resolution_u = 1
-hair_curve.bevel_depth = 0.0017
+hair_curve.bevel_depth = 0.0014
 hair_curve.bevel_resolution = 1
 rng = __import__("random").Random(20270101)
-for strand_index in range(260):
-    phi = rng.uniform(0.12, 0.94)
+for strand_index in range(620):
+    phi = rng.uniform(0.16, 1.22)
     theta = rng.uniform(0.0, 2.0 * math.pi)
     spline = hair_curve.splines.new("POLY")
     spline.points.add(3)
     for point_index in range(4):
         t = point_index / 3.0
-        p = phi + 0.16 * t
+        p = phi + 0.11 * t
         a = theta + 0.10 * t
-        radius = 1.0 + 0.012 * t
+        radius = 1.0 + 0.008 * t
         x = 0.196 * radius * math.sin(p) * math.cos(a)
         y = -0.005 + 0.186 * radius * math.sin(p) * math.sin(a) + 0.018 * t
         z = 2.43 + 0.273 * radius * math.cos(p) - 0.022 * t
