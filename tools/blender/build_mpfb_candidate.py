@@ -3,6 +3,7 @@ import bpy
 import json
 import math
 import os
+import random
 import sys
 from mathutils import Vector
 
@@ -153,6 +154,30 @@ def hand_size(p, x, y, z):
 def foot_size(p, x, y, z):
     w = g(z, 0.035, 0.06) * g(abs(x), 0.25, 0.18)
     return Vector((p.x * 0.035 * w, p.y * 0.04 * w, 0))
+def breast_areola(p, x, y, z):
+    w = g(z, 0.685, 0.022) * g(abs(x), 0.23, 0.045) * g(y, -0.55, 0.38)
+    return Vector((p.x * 0.035 * w, -0.002 * w, 0))
+def breast_nipple_projection(p, x, y, z):
+    w = g(z, 0.685, 0.012) * g(abs(x), 0.23, 0.022) * g(y, -0.58, 0.30)
+    return Vector((0, -0.009 * w, 0))
+def breast_nipple_size(p, x, y, z):
+    w = g(z, 0.685, 0.012) * g(abs(x), 0.23, 0.025) * g(y, -0.58, 0.30)
+    return Vector((p.x * 0.02 * w, -0.002 * w, 0.002 * w))
+def intimate_pubic_mound(p, x, y, z):
+    w = g(z, 0.405, 0.035) * g(x, 0, 0.13) * g(y, -0.55, 0.35)
+    return Vector((0, -0.009 * w, 0))
+def intimate_labia(p, x, y, z):
+    w = g(z, 0.385, 0.028) * g(abs(x), 0.045, 0.035) * g(y, -0.55, 0.35)
+    return Vector((math.copysign(0.004 * w, p.x), -0.006 * w, 0))
+def intimate_clitoral(p, x, y, z):
+    w = g(z, 0.418, 0.012) * g(x, 0, 0.035) * g(y, -0.58, 0.28)
+    return Vector((0, -0.004 * w, 0))
+def intimate_perineal(p, x, y, z):
+    w = g(z, 0.345, 0.018) * g(x, 0, 0.055) * g(y, -0.38, 0.35)
+    return Vector((0, -0.003 * w, 0))
+def intimate_anal(p, x, y, z):
+    w = g(z, 0.345, 0.018) * g(x, 0, 0.045) * g(y, 0.58, 0.28)
+    return Vector((0, 0.003 * w, 0))
 
 KEYS = [
     ("Face_JawWidth", jaw), ("Face_CheekVolume", cheek),
@@ -160,6 +185,9 @@ KEYS = [
     ("Body_ShoulderWidth", shoulder), ("Body_TorsoVolume", torso),
     ("Body_ArmVolume", arm), ("Body_LegVolume", leg),
     ("Breast_Volume", breast), ("Breast_Ptosis", ptosis),
+    ("Breast_AreolaSize", breast_areola),
+    ("Breast_NippleProjection", breast_nipple_projection),
+    ("Breast_NippleSize", breast_nipple_size),
     ("Abdomen_Protrusion", abdomen_protrusion), ("Abdomen_Laxity", abdomen_laxity),
     ("Abdomen_FoldDepth", abdomen_fold), ("Waist_Width", waist),
     ("Hip_Width", hips), ("Buttock_Projection", buttock),
@@ -168,6 +196,11 @@ KEYS = [
     ("Back_UpperVolume", back_upper), ("Back_LumbarCurve", lumbar),
     ("Limb_ArmLength", arm_length), ("Limb_LegLength", leg_length),
     ("Hand_Size", hand_size), ("Foot_Size", foot_size),
+    ("Intimate_PubicMound", intimate_pubic_mound),
+    ("Intimate_LabiaVolume", intimate_labia),
+    ("Intimate_ClitoralContour", intimate_clitoral),
+    ("Intimate_PerinealContour", intimate_perineal),
+    ("Intimate_AnalContour", intimate_anal),
 ]
 for name, fn in KEYS:
     add_fhd_key(name, fn)
@@ -229,11 +262,177 @@ else:
         poly.material_index = 0
         poly.use_smooth = True
 
+# Add a rigged scalp groom and real eyeball geometry. The body remains one
+# continuous MPFB base mesh; these are separate surface details on the same rig.
+head_points = [p for p in coords if p.z > maximum.z - height * 0.19]
+head_min_z = min(p.z for p in head_points)
+head_max_z = maximum.z
+head_center = Vector((
+    sum(p.x for p in head_points) / len(head_points),
+    sum(p.y for p in head_points) / len(head_points),
+    (head_min_z + head_max_z) * 0.5
+))
+head_rx = max(max(abs(p.x - head_center.x) for p in head_points), 0.04)
+head_ry = max(max(abs(p.y - head_center.y) for p in head_points), 0.04)
+head_rz = max((head_max_z - head_min_z) * 0.5, 0.05)
+
+hair_mat = bpy.data.materials.new("FHD_Hair_DarkBrown")
+hair_mat.diffuse_color = (0.035, 0.018, 0.012, 1.0)
+hair_mat.use_nodes = True
+hair_bsdf = hair_mat.node_tree.nodes.get("Principled BSDF")
+hair_bsdf.inputs["Base Color"].default_value = (0.025, 0.012, 0.008, 1.0)
+hair_bsdf.inputs["Roughness"].default_value = 0.58
+
+random.seed(20270101)
+hair_curve = bpy.data.curves.new("FHD_Hair_Strands_Curve", type="CURVE")
+hair_curve.dimensions = "3D"
+hair_curve.resolution_u = 2
+hair_curve.bevel_depth = 0.00125
+hair_curve.bevel_resolution = 2
+for strand_index in range(900):
+    theta = random.uniform(0.0, math.tau)
+    phi = random.uniform(0.12, 1.42)
+    x = head_center.x + head_rx * 1.01 * math.sin(phi) * math.cos(theta)
+    y = head_center.y + head_ry * 1.01 * math.sin(phi) * math.sin(theta)
+    z = head_center.z + head_rz * 1.03 * math.cos(phi)
+    dx = math.cos(theta)
+    dy = math.sin(theta)
+    points = [
+        (x, y, z),
+        (x + dx * 0.006, y + dy * 0.006, z - 0.055),
+        (x + dx * 0.018, y + dy * 0.018 + 0.012, z - 0.18),
+        (x + dx * 0.032, y + dy * 0.035 + 0.025, z - 0.36),
+    ]
+    spline = hair_curve.splines.new("POLY")
+    spline.points.add(len(points) - 1)
+    for point_index, point in enumerate(points):
+        spline.points[point_index].co = (*point, 1.0)
+hair_obj = bpy.data.objects.new("FHD_Hair_Strands", hair_curve)
+bpy.context.collection.objects.link(hair_obj)
+hair_obj.data.materials.append(hair_mat)
+bpy.ops.object.select_all(action="DESELECT")
+hair_obj.select_set(True)
+bpy.context.view_layer.objects.active = hair_obj
+bpy.ops.object.convert(target="MESH")
+hair_obj = bpy.context.object
+hair_obj.name = "FHD_Hair_Strands"
+
+# A fitted dome covers the crown while the strand groom supplies silhouette and length.
+cap_vertices = [(head_center.x, head_center.y, head_center.z + head_rz * 1.03)]
+cap_faces = []
+segments = 32
+rings = 12
+for ring in range(1, rings + 1):
+    phi = (math.pi * 0.5) * ring / rings
+    for segment in range(segments):
+        theta = math.tau * segment / segments
+        cap_vertices.append((
+            head_center.x + head_rx * 1.035 * math.sin(phi) * math.cos(theta),
+            head_center.y + head_ry * 1.035 * math.sin(phi) * math.sin(theta),
+            head_center.z + head_rz * 1.035 * math.cos(phi)
+        ))
+for segment in range(segments):
+    cap_faces.append((0, 1 + segment, 1 + ((segment + 1) % segments)))
+for ring in range(1, rings):
+    start_a = 1 + (ring - 1) * segments
+    start_b = 1 + ring * segments
+    for segment in range(segments):
+        nxt = (segment + 1) % segments
+        cap_faces.append((
+            start_a + segment, start_b + segment,
+            start_b + nxt, start_a + nxt
+        ))
+cap_mesh = bpy.data.meshes.new("FHD_Scalp_Cap_Mesh")
+cap_mesh.from_pydata(cap_vertices, [], cap_faces)
+cap_mesh.materials.append(hair_mat)
+cap_obj = bpy.data.objects.new("FHD_Scalp_Hair_Cap", cap_mesh)
+bpy.context.collection.objects.link(cap_obj)
+for polygon in cap_mesh.polygons:
+    polygon.use_smooth = True
+
+bpy.ops.object.select_all(action="DESELECT")
+hair_obj.select_set(True)
+cap_obj.select_set(True)
+bpy.context.view_layer.objects.active = hair_obj
+bpy.ops.object.join()
+hair_obj = bpy.context.object
+hair_obj.name = "FHD_Hair_Strands"
+for polygon in hair_obj.data.polygons:
+    polygon.use_smooth = True
+hair_obj.shape_key_add(name="Basis")
+hair_length = hair_obj.shape_key_add(name="Hair_Length")
+hair_volume = hair_obj.shape_key_add(name="Hair_Volume")
+for index, vertex in enumerate(hair_obj.data.vertices):
+    p = vertex.co
+    if p.z < head_center.z + head_rz * 0.75:
+        hair_length.data[index].co.z -= max(0.0, head_max_z - p.z - 0.04) * 0.16
+    hair_volume.data[index].co.x += (p.x - head_center.x) * 0.10
+    hair_volume.data[index].co.y += (p.y - head_center.y) * 0.10
+hair_group = hair_obj.vertex_groups.new(name="head")
+hair_group.add(list(range(len(hair_obj.data.vertices))), 1.0, "REPLACE")
+hair_modifier = hair_obj.modifiers.new("FHD_Head_Armature", "ARMATURE")
+hair_modifier.object = rig
+hair_obj.parent = rig
+
+# Place sclera, irises and pupils inside the sculpted eye sockets.
+eye_band = [
+    p for p in head_points
+    if abs(p.z - (head_max_z - head_rz * 0.82)) < 0.035
+    and abs(p.x - head_center.x) < head_rx * 0.62
+]
+eye_front_y = min((p.y for p in eye_band), default=head_center.y - head_ry)
+eye_z = head_max_z - head_rz * 0.82
+eye_y = eye_front_y - 0.003
+eye_offset = head_rx * 0.34
+
+sclera_mat = bpy.data.materials.new("FHD_Eye_Sclera")
+sclera_mat.diffuse_color = (0.86, 0.84, 0.80, 1.0)
+sclera_mat.use_nodes = True
+sclera_mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.82, 0.80, 0.75, 1.0)
+sclera_mat.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.24
+iris_mat = bpy.data.materials.new("FHD_Eye_Iris")
+iris_mat.diffuse_color = (0.16, 0.075, 0.035, 1.0)
+iris_mat.use_nodes = True
+iris_mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.12, 0.045, 0.018, 1.0)
+iris_mat.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.28
+pupil_mat = bpy.data.materials.new("FHD_Eye_Pupil")
+pupil_mat.diffuse_color = (0.008, 0.006, 0.005, 1.0)
+pupil_mat.use_nodes = True
+pupil_mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.003, 0.002, 0.001, 1.0)
+eye_objects = []
+
+def add_rigged_eye_sphere(name, location, scale, material):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, radius=1.0, location=location)
+    obj = bpy.context.object
+    obj.name = name
+    obj.scale = scale
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    obj.data.materials.append(material)
+    for polygon in obj.data.polygons:
+        polygon.use_smooth = True
+    group = obj.vertex_groups.new(name="head")
+    group.add(list(range(len(obj.data.vertices))), 1.0, "REPLACE")
+    modifier = obj.modifiers.new("FHD_Head_Armature", "ARMATURE")
+    modifier.object = rig
+    obj.parent = rig
+    eye_objects.append(obj)
+    return obj
+
+for side, suffix in [(-1, "L"), (1, "R")]:
+    center_x = head_center.x + side * eye_offset
+    add_rigged_eye_sphere("FHD_Eye_" + suffix + "_Sclera", (center_x, eye_y, eye_z), (0.014, 0.010, 0.009), sclera_mat)
+    add_rigged_eye_sphere("FHD_Eye_" + suffix + "_Iris", (center_x, eye_y - 0.009, eye_z), (0.0052, 0.0022, 0.0052), iris_mat)
+    add_rigged_eye_sphere("FHD_Eye_" + suffix + "_Pupil", (center_x, eye_y - 0.011, eye_z), (0.0024, 0.0012, 0.0024), pupil_mat)
+
+# The hair and eye details use the same head bone and travel with the single character rig.
 # Structural checks for the candidate before export.
 bone_names = [b.name for b in rig.data.bones]
 report = {
     "generator": "MPFB2",
     "skinMaterial": skin_material_mode,
+    "hairVertexCount": len(hair_obj.data.vertices),
+    "eyeObjectCount": len(eye_objects),
+    "hairMorphTargets": [key.name for key in hair_obj.data.shape_keys.key_blocks],
     "assetLicense": "CC0 core human assets; MPFB source code GPLv3+",
     "bodyObject": body.name,
     "vertexCount": len(body.data.vertices),
@@ -303,8 +502,9 @@ for view, direction in (("front", Vector((0, -6, 0))), ("side", Vector((6, 0, 0)
     bpy.ops.render.render(write_still=True)
 
 bpy.ops.object.select_all(action="DESELECT")
-body.select_set(True)
-rig.select_set(True)
+export_objects = [body, rig, hair_obj] + eye_objects
+for obj in export_objects:
+    obj.select_set(True)
 bpy.context.view_layer.objects.active = body
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "fhd_mpfb_candidate.blend"))
 bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "fhd_mpfb_candidate.glb"), export_format="GLB", export_skins=True, export_morph=True, use_selection=True)
