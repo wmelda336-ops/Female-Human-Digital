@@ -11,7 +11,7 @@ Female Human Digital memakai AI yang sudah tersedia melalui OpenAI API. Website 
 5. Periksa `GET /health` untuk memastikan proses backend berjalan. Pemeriksaan ini tidak membuktikan bahwa API key atau panggilan OpenAI berhasil.
 6. Saat membangun frontend, atur `VITE_AI_API_URL` ke endpoint lengkap, misalnya `https://server-anda.example/api/anatomy-command`.
 
-## Analisis foto referensi
+## Deploy backend melalui Render\n\nRepository menyediakan `Dockerfile` dan `render.yaml` sebagai blueprint awal. Pada Render, buat Web Service dari repository ini, gunakan blueprint, lalu isi secret `OPENAI_API_KEY` dan `CORS_ORIGIN` melalui Environment dashboard. `CORS_ORIGIN` harus berisi origin website GitHub Pages yang tepat (tanpa path), misalnya `https://wmelda336-ops.github.io`. Setelah deploy, uji `https://ALAMAT-SERVICE/health`, kemudian atur `VITE_AI_API_URL` ke `https://ALAMAT-SERVICE/api/anatomy-command` pada konfigurasi build frontend dan deploy ulang GitHub Pages. Jangan menaruh `OPENAI_API_KEY` pada variabel `VITE_*`. Paket gratis Render dapat sleep atau memiliki batasan; ketersediaan dan biaya perlu diperiksa pada dashboard Render.\n\n## Analisis foto referensi
 
 - Maksimal empat foto JPG, PNG, atau WebP; maksimal 3 MB per gambar.
 - Setiap gambar dapat diberi label Wajah, Tubuh, Pakaian, Outfit, Pose, atau Referensi umum.
@@ -29,5 +29,5 @@ Frontend memeriksa target terhadap daftar morph target proyek, memetakan target 
 - GitHub Pages hanya hosting statis; backend dan API key harus di-host terpisah.
 - Sebelum backend dibuka ke publik, tambahkan autentikasi, rate limiting, batas penggunaan, dan kebijakan privasi/log yang sesuai. CORS bukan autentikasi.
 - Jangan mengunggah foto orang lain tanpa izin yang sesuai. Hindari mengirim foto sensitif yang tidak diperlukan.
-- Backend saat ini membatasi payload, jumlah foto, format, dan ukuran file, tetapi belum menyediakan autentikasi atau rate limiting.
+- Backend membatasi payload, jumlah foto, format, ukuran file, dan permintaan dasar per alamat IP (12 permintaan per menit per instance). Batas ini bukan autentikasi kuat dan dapat berbeda antar instance; sebelum penggunaan publik, tambahkan autentikasi pengguna dan proteksi abuse yang sesuai.
 - Keberhasilan build tidak membuktikan kualitas anatomi atau deformasi visual. Model GLB dan morph target tetap harus diperiksa.
