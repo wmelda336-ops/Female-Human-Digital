@@ -2,49 +2,87 @@
 
 [![Project checks](https://github.com/wmelda336-ops/Female-Human-Digital/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wmelda336-ops/Female-Human-Digital/actions/workflows/ci.yml)
 
-A browser-based, single-model 3D human anatomy project. This README is the project dashboard for tracking development and opening the preview when deployment is available.
+Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dikembangkan melalui preset usia dan editor anatomi. README ini menjadi halaman utama untuk membuka hasil pengerjaan, melihat status, dan mengikuti pengembangan.
 
-## View the project and work results
+## Lihat hasil pengerjaan
 
-| Destination | What you can see |
+| Halaman | Keterangan |
 |---|---|
-| [Preview website](https://wmelda336-ops.github.io/Female-Human-Digital/) | GitHub Pages preview; deployment must complete successfully before it becomes available |
-| [Repository source](https://github.com/wmelda336-ops/Female-Human-Digital) | Project code and documentation |
-| [Latest automated checks](https://github.com/wmelda336-ops/Female-Human-Digital/actions) | Test, build, Blender generation and deployment logs |
-| [Project plan](docs/PROJECT_PLAN.md) | Development roadmap |
-| [Anatomy specification](docs/ANATOMY_SPECIFICATION.md) | Scope and anatomy requirements |
+| **[Buka Website Preview](https://wmelda336-ops.github.io/Female-Human-Digital/)** | Membuka versi web yang dipublikasikan melalui GitHub Pages. |
+| [Lihat Source Code](https://github.com/wmelda336-ops/Female-Human-Digital) | Kode sumber proyek pada branch utama. |
+| [Status Build dan Pengujian](https://github.com/wmelda336-ops/Female-Human-Digital/actions) | Hasil build, test, audit aset Blender, dan deployment. |
+| [Rencana Proyek](docs/PROJECT_PLAN.md) | Tahapan dan target pengembangan. |
+| [Spesifikasi Anatomi](docs/ANATOMY_SPECIFICATION.md) | Cakupan 14 modul anatomi dan persyaratan sistem. |
+| [Panduan Pipeline Blender](docs/BLENDER_BASE_MESH_PIPELINE.md) | Cara kerja generator dan audit model 3D. |
 
-**Preview status:** GitHub Actions is configured to build and deploy the preview from the `main` branch after the validation job passes. The preview is an unfinished development version, not a production-ready anatomy application.
+> **Catatan preview:** Website adalah versi pengembangan. Jika halaman belum menampilkan versi terbaru, periksa status workflow GitHub Actions dan tunggu deployment selesai.
 
-## Project goals
+## Hasil yang sudah dikerjakan
 
-- One persistent adult female digital-human model.
-- Four editable age presets: 20–30, 40–50, 51–60, and 61–70.
-- Fourteen anatomy modules with manual editing, per-section Lock/Unlock, and reset controls.
-- 360° 3D viewing with responsive Android and desktop support.
-- Real-time updates driven by a production GLB/GLTF asset, rigging, morph targets, and PBR materials.
+### Fondasi website
+- Aplikasi berbasis Vite dan Three.js.
+- Viewer 3D dengan rotasi, zoom, pan, reset kamera, dan sudut pandang depan, belakang, kiri, serta kanan.
+- Unggah model lokal berformat GLB/GLTF.
+- Panel pemilihan modul anatomi dan editor parameter.
+- Kontrol Lock/Unlock, Manual Override, Reset Section, Reset Age, dan Reset All.
 
-## Current development status
+### Sistem anatomi dan preset usia
+- 14 modul anatomi tersedia di konfigurasi proyek.
+- Empat preset usia: 20–30, 40–50, 51–60, dan 61–70 tahun.
+- State store menghubungkan preset usia dengan parameter morph target.
+- Bagian yang dikunci tidak ditimpa ketika preset usia diganti.
+- Nilai parameter dibatasi pada rentang 0 sampai 1.
+- Perubahan parameter dapat disimpan pada state modul dan diterapkan ke viewer ketika target tersedia.
 
-| Area | Status |
+### Model 3D dan pipeline
+- Generator model dasar tersedia untuk Blender 4.x.
+- Prototype memiliki shape key/morph target bernama untuk sejumlah parameter wajah, tubuh, payudara, abdomen, pinggang, pinggul, bokong, dan permukaan kulit.
+- Prototype juga mencakup armature awal dan ekspor GLB.
+- Controller memeriksa morph target pada model yang dimuat dan melaporkan target yang tidak ditemukan.
+
+## Status pengembangan
+
+| Komponen | Status |
 |---|---|
-| Website foundation and automated build | Implemented; CI validation required |
-| Anatomy module and age-preset configuration | Implemented in project foundation; integration testing continues |
-| Blender prototype generation | Generated |
-| GLB export | Generated |
-| Required morph targets, armature and UV map | Present in prototype; visual deformation review remains |
-| Visual/anatomical quality review | In progress |
-| Production model integration | Not complete |
-| Public live preview | Deployment configured; awaiting successful GitHub Actions deployment |
+| Fondasi website dan viewer 3D | Tersedia |
+| 14 modul anatomi pada antarmuka | Tersedia |
+| State store, preset usia, lock dan override | Diimplementasikan; pengujian integrasi berlanjut |
+| Generator model dasar Blender | Tersedia sebagai prototype |
+| Shape key/morph target prototype | Dibuat; perlu pemeriksaan deformasi visual |
+| Build dan deployment terbaru | Periksa [GitHub Actions](https://github.com/wmelda336-ops/Female-Human-Digital/actions) |
+| Model anatomi fotorealistis produksi | Belum selesai |
+| Validasi anatomi dan kualitas deformasi | Belum selesai |
 
-The prototype is a technical milestone, not a finished photorealistic or medically validated model. Structural checks do not guarantee realistic anatomy or deformation quality.
+**Penting:** preset usia berisi nilai awal ilustratif, bukan aturan biologis atau prediksi perubahan tubuh setiap orang. Morph target hanya menghasilkan perubahan visual jika model GLB yang dimuat memiliki nama target yang sesuai. Prototype saat ini belum merupakan model fotorealistis atau model yang tervalidasi secara medis.
 
-## Development
+## Cara menjalankan secara lokal
 
-See [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md) and [docs/ANATOMY_SPECIFICATION.md](docs/ANATOMY_SPECIFICATION.md).
+Persyaratan: Node.js versi yang kompatibel dengan Vite dan npm.
 
-## Blender prototype pipeline
+```bash
+npm install
+npm run dev
+```
 
-The Blender 4.x generator is available at `tools/blender/build_base_mesh.py`. The audit script is `tools/blender/audit_base_mesh.py`. See [the Blender pipeline guide](docs/BLENDER_BASE_MESH_PIPELINE.md) for checks and known limitations.
+Untuk memeriksa proyek:
 
-Large `.blend` and `.glb` files are distributed as GitHub Actions artifacts during development. They should be stored using Git LFS or GitHub Releases when a durable production asset release is ready.
+```bash
+npm test
+npm run build
+npm run audit
+```
+
+## Teknologi
+
+- JavaScript, Vite
+- Three.js dan WebGL
+- Blender 4.x untuk pembuatan prototype
+- GLB/GLTF, armature, shape keys/morph targets
+- GitHub Actions dan GitHub Pages
+
+## Prinsip proyek
+
+- Satu model manusia digital yang berkelanjutan, bukan kumpulan model terpisah.
+- Perubahan preset usia dan kontrol manual bekerja pada model yang sama.
+- Variasi anatomi alami dihormati; tidak ada satu bentuk tubuh atau anatomi yang dianggap sebagai bentuk ideal universal.
+- Hasil akhir harus melalui pemeriksaan visual, teknis, dan kualitas deformasi sebelum dinyatakan siap.
