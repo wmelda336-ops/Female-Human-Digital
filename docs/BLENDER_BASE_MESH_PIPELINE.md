@@ -18,7 +18,7 @@ The script writes outputs to `build/`.
 - Inspect UV islands and texture distortion.
 - Verify every vertex is weighted and that weights are normalized.
 - Test all major joints with pose changes; automatic weights are not accepted without cleanup.
-- Add and visually validate the named morph targets in the production asset.
+- Visually validate and refine all generated named morph targets before production use.
 - Replace the neutral prototype material with a properly authored PBR skin material and maps.
 
 ## Limitations
@@ -38,7 +38,7 @@ The audit writes `build/fhd_blender_asset_audit.json` and reports:
 - UV layers, material slots, armature modifiers, and shape keys;
 - vertices with no weights, vertices with more than four influences, and non-normalized weights.
 
-The audit exits with a non-zero status if any hard gate fails. The current blockout generator does not yet create shape keys, so a failed morph/shape-key gate is expected until the production morph library is authored. A passing structural audit still does not certify anatomy, topology suitability, or deformation quality; those require visual review and pose tests.
+The audit exits with a non-zero status if any hard gate fails. The current blockout generator creates 18 prototype shape keys. A failed morph/shape-key gate indicates that generation or export needs investigation. A passing structural audit still does not certify anatomy, topology suitability, or deformation quality; those require visual review and pose tests.
 
 ## Rig naming contract
 
@@ -51,3 +51,8 @@ The generator now creates the 18 named shape keys declared in `src/data/producti
 These are **not finished anatomical morphs**. The current blockout has a simplified head and body silhouette; the keys need visual inspection, sculpt refinement, bilateral symmetry review and deformation tests. `Skin_FineWrinkle` and `Skin_Laxity` are only placeholder geometry tests; final skin aging should primarily use authored PBR texture maps and carefully controlled displacement where appropriate.
 
 After running the generator, inspect the Shape Keys panel and test each key at 0, 0.5 and 1.0. Then run the structural audit. The generator and audit have not been executed in this repository environment yet, so no generated asset or passing audit is being claimed.
+
+
+## GitHub Actions Blender run
+
+The GitHub Actions workflow now installs Blender on an Ubuntu runner, executes the headless base-mesh generator, checks that the `.blend` and `.glb` outputs exist, and runs the structural audit. The generated prototype and audit JSON are uploaded as a workflow artifact when available. The audit step is temporarily non-blocking so its report can be inspected while automatic weights and prototype geometry are being refined. This CI run is a technical smoke test, not a visual or anatomical approval.
