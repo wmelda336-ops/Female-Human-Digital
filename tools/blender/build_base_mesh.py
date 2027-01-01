@@ -20,8 +20,8 @@ bpy.ops.object.delete(use_global=False)
 # Metaball union produces one connected surface from overlapping anatomical volumes.
 meta = bpy.data.metaballs.new("FHD_ContinuousBody_Meta")
 
-meta.resolution = 0.055
-meta.render_resolution = 0.035
+meta.resolution = 0.035
+meta.render_resolution = 0.025
 meta.threshold = 0.62
 obj = bpy.data.objects.new("FHD_Body_Meta", meta)
 bpy.context.collection.objects.link(obj)
@@ -42,7 +42,7 @@ blob("chest", (0, -0.015, 1.91), (0.365, 0.215, 0.225))
 # Paired breast volumes blend into the chest wall to establish a readable
 # adult female torso silhouette without imposing a single ideal shape.
 for sign in (-1, 1):
-    blob("breast_volume", (sign*0.165, -0.195, 1.865), (0.152, 0.125, 0.128))
+    blob("breast_volume", (sign*0.165, -0.165, 1.865), (0.148, 0.098, 0.118))
 # Gluteal volumes add posterior pelvic contour and connect into the thighs.
 for sign in (-1, 1):
     blob("gluteal_volume", (sign*0.19, 0.145, 0.99), (0.215, 0.175, 0.22))
@@ -68,15 +68,15 @@ for sign in (-1, 1):
     blob("shoulder", (sign*0.34, 0, 1.91), (0.19, 0.17, 0.19))
     blob("upper_arm", (sign*0.42, 0, 1.65), (0.122, 0.118, 0.34))
     blob("forearm", (sign*0.47, -0.005, 1.34), (0.102, 0.102, 0.31))
-    blob("hand", (sign*0.49, -0.025, 1.08), (0.082, 0.062, 0.125))
+    blob("hand", (sign*0.49, -0.025, 1.085), (0.098, 0.074, 0.145))
     # Five narrower, more clearly spaced finger blockout volumes.
     # The thumb is angled slightly away; detailed joints/nails remain future sculpt work.
     for finger in range(5):
         offsets = (-0.085, -0.043, 0.0, 0.043, 0.086)
         fx = sign * (0.49 + offsets[finger])
-        fz = 0.925 - (0.020 if finger in (0, 4) else 0.0)
-        length = 0.090 if finger == 0 else (0.118 if finger == 3 else 0.108)
-        blob("finger", (fx, -0.040, fz), (0.016, 0.022, length))
+        fz = 0.955 - (0.018 if finger in (0, 4) else 0.0)
+        length = 0.105 if finger == 0 else (0.132 if finger == 3 else 0.122)
+        blob("finger", (fx, -0.040, fz), (0.018, 0.024, length))
     # legs with overlap into pelvis
     blob("thigh", (sign*0.20, 0.015, 0.60), (0.17, 0.17, 0.52))
     blob("knee", (sign*0.20, 0.005, 0.39), (0.132, 0.145, 0.155))
@@ -95,13 +95,13 @@ for poly in body.data.polygons:
 # Remesh modifier creates a single watertight surface from metaball conversion.
 remesh = body.modifiers.new("FHD_Voxel_Unify", "REMESH")
 remesh.mode = "VOXEL"
-remesh.voxel_size = 0.025
+remesh.voxel_size = 0.015
 remesh.use_smooth_shade = True
 bpy.context.view_layer.objects.active = body
 bpy.ops.object.modifier_apply(modifier=remesh.name)
 smooth = body.modifiers.new("FHD_Surface_Smooth", "SMOOTH")
-smooth.factor = 0.55
-smooth.iterations = 3
+smooth.factor = 0.35
+smooth.iterations = 2
 bpy.ops.object.modifier_apply(modifier=smooth.name)
 
 # UV unwrap prototype.
@@ -561,19 +561,19 @@ def make_digit(name, location, scale, bone_name, material):
 for side, suffix in [(-1, "L"), (1, "R")]:
     # Five tapered finger forms, aligned with the palm and spaced to avoid a mitten silhouette.
     finger_offsets = [-0.060, -0.030, 0.0, 0.030, 0.060]
-    finger_lengths = [0.050, 0.064, 0.070, 0.064, 0.052]
+    finger_lengths = [0.075, 0.090, 0.100, 0.094, 0.078]
     for index, (offset, length) in enumerate(zip(finger_offsets, finger_lengths)):
         make_digit(
             "FHD_Finger_{}_{}".format(suffix, index + 1),
-            (side * (0.49 + offset), -0.095, 1.035 - length * 0.18),
-            (0.014, 0.016, length),
+            (side * (0.49 + offset), -0.085, 1.015 - length * 0.18),
+            (0.016, 0.018, length),
             "LeftHand" if side < 0 else "RightHand",
             mat
         )
     make_digit(
         "FHD_Thumb_" + suffix,
-        (side * 0.565, -0.090, 1.075),
-        (0.018, 0.016, 0.050),
+        (side * 0.565, -0.080, 1.075),
+        (0.020, 0.018, 0.060),
         "LeftHand" if side < 0 else "RightHand",
         mat
     )
@@ -583,7 +583,7 @@ for side, suffix in [(-1, "L"), (1, "R")]:
         toe_length = 0.070 if index == 0 else 0.052 - index * 0.003
         make_digit(
             "FHD_Toe_{}_{}".format(suffix, index + 1),
-            (side * 0.20 + medial_offset, -0.165 - (0.008 if index == 0 else 0.0), -0.225),
+            (side * 0.20 + medial_offset, -0.365 - (0.012 if index == 0 else 0.0), -0.225),
             (0.020 if index == 0 else 0.014, toe_length * 0.82, 0.022),
             "LeftFoot" if side < 0 else "RightFoot",
             mat
