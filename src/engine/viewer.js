@@ -119,7 +119,7 @@ export class HumanViewer {
       const label = `${objectName} ${materialNames}`.toLowerCase();
       if (/(hair|brow|eyelash|lash|beard|mustache|bodyhair|scalp)/i.test(label)) {
         this.surfaceMeshes.hair.push(node);
-      } else if (/(skin|body|face|head|nose|nostril|ear|lip|torso|chest|breast|abdomen|arm|leg|hand|foot|neck|back|hip|buttock|pelvis|vulva)/i.test(label)) {
+      } else if (/(skin|body|face|head|nose|nostril|ear|lip|torso|chest|breast|abdomen|arm|leg|hand|foot|neck|back|hip|buttock|pelvis|vulva|mons|labia|clitoral|perineum|anal)/i.test(label)) {
         this.surfaceMeshes.skin.push(node);
       }
     });
