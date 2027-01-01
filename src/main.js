@@ -64,7 +64,7 @@ const viewer = new HumanViewer(viewerHost, (message) => {
 function applyParameter(name, value) {
   if (name === "LeftFingerCurl") return viewer.setFingerCurl("Left", value) === 6;
   if (name === "RightFingerCurl") return viewer.setFingerCurl("Right", value) === 6;
-  return applyParameter(name, value);
+  return viewer.setMorphTarget(name, value);
 }
 
 const defaultModelUrl = import.meta.env.BASE_URL + "assets/fhd_base_mesh_prototype.glb";
