@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "assetStatus": "prototype-only",
+  "singleModelPolicy": true,
+  "runtimeFormat": "glb",
+  "requirements": {
+    "continuousPrimaryBodyMesh": true,
+    "uvMap": true,
+    "armature": true,
+    "normalizedSkinWeights": true,
+    "maximumSkinInfluencesPerVertex": 4,
+    "morphTargets": true,
+    "pbrMaterials": true
+  },
+  "requiredMorphTargets": [
+    "Face_JawWidth",
+    "Face_CheekVolume",
+    "Face_EyeArea",
+    "Face_LipVolume",
+    "Body_ShoulderWidth",
+    "Body_TorsoVolume",
+    "Body_ArmVolume",
+    "Body_LegVolume",
+    "Breast_Volume",
+    "Breast_Ptosis",
+    "Abdomen_Protrusion",
+    "Abdomen_Laxity",
+    "Abdomen_FoldDepth",
+    "Waist_Width",
+    "Hip_Width",
+    "Buttock_Projection",
+    "Skin_FineWrinkle",
+    "Skin_Laxity"
+  ],
+  "rigBoneGroups": {
+    "spine": [
+      "Hips",
+      "Spine",
+      "Spine1",
+      "Spine2",
+      "Neck",
+      "Head"
+    ],
+    "leftArm": [
+      "LeftShoulder",
+      "LeftArm",
+      "LeftForeArm",
+      "LeftHand"
+    ],
+    "rightArm": [
+      "RightShoulder",
+      "RightArm",
+      "RightForeArm",
+      "RightHand"
+    ],
+    "leftLeg": [
+      "LeftUpLeg",
+      "LeftLeg",
+      "LeftFoot",
+      "LeftToeBase"
+    ],
+    "rightLeg": [
+      "RightUpLeg",
+      "RightLeg",
+      "RightFoot",
+      "RightToeBase"
+    ]
+  },
+  "textureMaps": [
+    "baseColor",
+    "normal",
+    "roughness",
+    "ao"
+  ],
+  "qualityGates": [
+    "glb-valid",
+    "primary-mesh-continuity-reviewed",
+    "uv-present",
+    "armature-present",
+    "weights-normalized",
+    "morph-targets-complete",
+    "pbr-materials-present",
+    "visual-deformation-qa-passed"
+  ]
+}
