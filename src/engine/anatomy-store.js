@@ -17,7 +17,9 @@ const TARGET_MODULE = {
   LeftFinger_1_Curl: "hands", LeftFinger_2_Curl: "hands", LeftFinger_3_Curl: "hands", LeftFinger_4_Curl: "hands", LeftFinger_5_Curl: "hands",
   RightFinger_1_Curl: "hands", RightFinger_2_Curl: "hands", RightFinger_3_Curl: "hands", RightFinger_4_Curl: "hands", RightFinger_5_Curl: "hands",
   LeftToe_1_Curl: "feet", LeftToe_2_Curl: "feet", LeftToe_3_Curl: "feet", LeftToe_4_Curl: "feet", LeftToe_5_Curl: "feet",
-  RightToe_1_Curl: "feet", RightToe_2_Curl: "feet", RightToe_3_Curl: "feet", RightToe_4_Curl: "feet", RightToe_5_Curl: "feet"
+  RightToe_1_Curl: "feet", RightToe_2_Curl: "feet", RightToe_3_Curl: "feet", RightToe_4_Curl: "feet", RightToe_5_Curl: "feet",
+  Intimate_PubicMound: "intimate", Intimate_LabiaVolume: "intimate", Intimate_ClitoralContour: "intimate",
+  Intimate_PerinealContour: "intimate", Intimate_AnalContour: "intimate"
 };
 
 export class AnatomyStore {
@@ -50,7 +52,7 @@ export class AnatomyStore {
       const module = this.#state.modules[moduleId];
       if (module.locked) continue;
       // Hair grooming is an independent manual choice, not an age rule.
-      if ((moduleId === "hair" || target.endsWith("Curl")) && !Object.hasOwn(values, target)) continue;
+      if ((moduleId === "hair" || moduleId === "intimate" || target.endsWith("Curl")) && !Object.hasOwn(values, target)) continue;
       module.parameters[target] = values[target] ?? 0;
     }
   }
