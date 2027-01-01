@@ -35,7 +35,7 @@ if (missingBodyHairDensityLevels.length) errors.push(`Missing body hair density 
 console.log("BODY HAIR DENSITY LEVELS:", requiredBodyHairDensityLevels.length - missingBodyHairDensityLevels.length, "/", requiredBodyHairDensityLevels.length);
 
 const requiredBodyHairTypes = manifest.bodyHairTypes ?? [];
-const missingBodyHairTypes = requiredBodyHairTypes.filter((name) => !blenderScript.includes('"FHD_BodyHair_' + name + '"'));
+const missingBodyHairTypes = requiredBodyHairTypes.filter((name) => !blenderScript.includes('"FHD_BodyHair_' + name + '"') && !blenderScript.includes('"FHD_BodyHair_' + name + '_" + density_name'));
 if (missingBodyHairTypes.length) errors.push(`Missing body hair types: ${missingBodyHairTypes.join(", ")}`);
 console.log("BODY HAIR TYPES:", requiredBodyHairTypes.length - missingBodyHairTypes.length, "/", requiredBodyHairTypes.length);
 
