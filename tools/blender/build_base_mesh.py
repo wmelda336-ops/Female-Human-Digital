@@ -39,7 +39,8 @@ blob("pelvis", (0, 0, 0.98), (0.39, 0.23, 0.40))
 blob("abdomen", (0, -0.005, 1.32), (0.30, 0.205, 0.43))
 blob("ribcage", (0, 0.005, 1.73), (0.38, 0.23, 0.43))
 blob("chest", (0, -0.015, 1.91), (0.40, 0.22, 0.25))
-blob("neck", (0, 0, 2.18), (0.145, 0.135, 0.135))
+blob("neck", (0, 0, 2.17), (0.155, 0.135, 0.155))
+blob("neck_base", (0, 0.005, 2.055), (0.205, 0.155, 0.175))
 blob("head", (0, -0.005, 2.43), (0.22, 0.19, 0.285))
 # Facial blockout: integrated nose, cheeks, chin, ears, eye forms and lips.
 # Eye and mouth forms remain simplified landmarks pending detailed sculpt/texture work.
@@ -50,7 +51,7 @@ blob("upper_lip", (0, -0.166, 2.325), (0.065, 0.035, 0.018))
 blob("lower_lip", (0, -0.164, 2.305), (0.060, 0.035, 0.018))
 for sign in (-1, 1):
     blob("cheek", (sign*0.112, -0.105, 2.385), (0.072, 0.065, 0.065))
-    blob("ear", (sign*0.174, -0.010, 2.405), (0.040, 0.045, 0.070))
+    blob("ear", (sign*0.172, -0.005, 2.405), (0.029, 0.040, 0.058))
     blob("eye", (sign*0.075, -0.157, 2.475), (0.038, 0.032, 0.028))
     blob("brow", (sign*0.075, -0.145, 2.515), (0.052, 0.028, 0.014))
 # arms, shoulders, elbows, wrists
@@ -259,7 +260,7 @@ make_facial_detail("FHD_Nose_Bridge_Detail", (0.0, -0.178, 2.435), (0.023, 0.040
 make_facial_detail("FHD_Nose_Tip_Detail", (0.0, -0.207, 2.385), (0.032, 0.026, 0.024), skin_detail_mat)
 for side, suffix in [(-1, "L"), (1, "R")]:
     make_facial_detail("FHD_Nostril_" + suffix, (side * 0.018, -0.218, 2.370), (0.007, 0.004, 0.005), mouth_mat)
-    make_facial_detail("FHD_Ear_Detail_" + suffix, (side * 0.158, -0.020, 2.405), (0.040, 0.035, 0.064), skin_detail_mat)
+    make_facial_detail("FHD_Ear_Detail_" + suffix, (side * 0.157, -0.018, 2.405), (0.027, 0.026, 0.050), skin_detail_mat)
 # Upper and lower lip forms plus a narrow mouth line for a readable expression.
 make_facial_detail("FHD_Upper_Lip_Detail", (0.0, -0.177, 2.326), (0.044, 0.014, 0.009), skin_detail_mat)
 make_facial_detail("FHD_Lower_Lip_Detail", (0.0, -0.176, 2.307), (0.041, 0.013, 0.009), skin_detail_mat)
