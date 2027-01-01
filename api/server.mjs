@@ -19,7 +19,7 @@ function send(res, status, payload) {
 }
 function validateImage(image) {
   if (!image || typeof image !== "object" || typeof image.dataUrl !== "string") return "Format gambar referensi tidak valid.";
-  const match = image.dataUrl.match(/^data:(image\\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+=*)$/);
+  const match = image.dataUrl.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+=*)$/);
   if (!match || !allowedImageTypes.has(match[1])) return "Gambar harus berupa JPG, PNG, atau WebP yang valid.";
   if (Math.floor(match[2].length * 3 / 4) > maxImageBytes) return "Ukuran setiap gambar maksimal 3 MB.";
   if (typeof image.role !== "string" || image.role.length > 40) return "Label peran gambar tidak valid.";
