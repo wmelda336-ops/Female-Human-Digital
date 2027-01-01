@@ -52,7 +52,8 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 - Scalp cap dan strand rambut menjadi mesh terpisah; strand sisi/belakang dibuat lebih panjang.
 - Generator menambahkan geometri rambut vellus pada torso dan terminal hair prototype pada area mons pubis.
 - Body hair memiliki varian geometri density Low/Medium/High, thickness Fine/Thick, length Short/Long, dan toggle visibilitas terpisah untuk vellus serta terminal hair.
-- Mesh strand scalp memiliki dua morph target untuk panjang dan volume; panjang body hair dan detail tekstur helai belum tersedia.
+- Modul Breast memiliki geometri areola dan nipple terpisah dengan morph target ukuran areola, proyeksi nipple, dan ukuran nipple.
+- Mesh strand scalp memiliki dua morph target untuk panjang dan volume; detail tekstur helai rambut belum tersedia.
 
 **Batasan:** peta kulit masih dibuat secara prosedural, bukan hasil pemindaian/foto kulit. AO map belum tersedia. Groom rambut masih prototype; kepadatan, ketebalan, tekstur helai, garis rambut, dan distribusi rambut tubuh belum menjadi sistem produksi.
 
@@ -83,6 +84,7 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 | Geometri scalp dan strand rambut prototype | Tersedia; panjang/volume dapat diedit, kualitas groom masih prototype |
 | Geometri body hair vellus/terminal | Blockout tersedia dan dirig; density Low/Medium/High, thickness Fine/Thick, length Short/Long, visibilitas terpisah |
 | Geometri anatomi eksternal | Blockout dengan 5 morph target; wajib ditinjau dan disempurnakan secara anatomi |
+| Detail areola dan nipple | Geometri terpisah dengan 3 morph target; perlu QA anatomi dan visual |
 | Model anatomi fotorealistis produksi | Belum selesai |
 | Validasi anatomi dan kualitas deformasi | Belum selesai |
 
