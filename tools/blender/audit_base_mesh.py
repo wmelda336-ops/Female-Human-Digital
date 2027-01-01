@@ -79,7 +79,12 @@ for obj in meshes:
         "influenceHistogram": dict(influence_histogram),
     })
 
-primary = max(meshes, key=lambda o: len(o.data.vertices), default=None)
+# The anatomical body is the morph-target host. Hair strands may contain
+# more vertices than the body after grooming-density changes, so never select
+# the primary mesh by raw vertex count.
+primary = bpy.data.objects.get("FHD_Human_Body_Prototype")
+if primary is None or primary.type != "MESH":
+    primary = max(meshes, key=lambda o: len(o.data.vertices), default=None)
 if primary:
     data = next(item for item in report["meshes"] if item["object"] == primary.name)
     report["primaryMesh"] = primary.name
@@ -128,7 +133,7 @@ report["passed"] = all(report["hardGates"].values())
 if not armatures:
     report["warnings"].append("No armature object found.")
 if not report["hardGates"].get("shapeKeysPresent"):
-    report["warnings"].append("One or more of the 18 required morph targets are missing from the primary mesh.")
+    report["warnings"].append("One or more required morph targets are missing from the primary body mesh.")
 report["warnings"].append("Procedural scalp and strand geometry is a low-density groom prototype, not production hair.")
 report["warnings"].append("Procedural skin shader microtexture is not a baked UV texture map.")
 report["warnings"].append("Structural checks do not prove anatomical accuracy or deformation quality.")
