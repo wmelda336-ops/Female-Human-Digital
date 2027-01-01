@@ -8,6 +8,7 @@ This is a neutral topology/rigging prototype, not a photorealistic or medically 
 import bpy
 import math
 import os
+from mathutils import Vector
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "build")
