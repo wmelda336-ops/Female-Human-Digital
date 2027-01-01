@@ -6,6 +6,7 @@ Outputs: build/fhd_base_mesh_prototype.blend and .glb
 This is a neutral topology/rigging prototype, not a photorealistic or medically validated asset.
 """
 import bpy
+import math
 import os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -81,6 +82,127 @@ mat = bpy.data.materials.new("FHD_Neutral_Prototype_Material")
 mat.diffuse_color = (0.52, 0.32, 0.24, 1.0)
 mat.use_nodes = True
 body.data.materials.append(mat)
+
+
+# Named shape keys for the first interactive deformation prototype.
+# These are deliberately broad, low-amplitude blockout controls, not anatomical finals.
+body.shape_key_add(name="Basis", from_mix=False)
+
+def gaussian(value, center, width):
+    return math.exp(-((value - center) / width) ** 2)
+
+def add_shape_key(name, displacement):
+    key = body.shape_key_add(name=name, from_mix=False)
+    for index, vertex in enumerate(body.data.vertices):
+        base = vertex.co.copy()
+        delta = displacement(base)
+        key.data[index].co = base + delta
+    key.value = 0.0
+    return key
+
+def vec(x=0.0, y=0.0, z=0.0):
+    return Vector((x, y, z))
+
+def face_width(p):
+    w = gaussian(p.z, 2.32, 0.16) * gaussian(p.y, -0.005, 0.20)
+    return vec(p.x * 0.10 * w, 0, 0)
+
+def cheek_volume(p):
+    w = gaussian(abs(p.x), 0.115, 0.075) * gaussian(p.z, 2.43, 0.09)
+    return vec(0, -0.035 * w, 0.012 * w)
+
+def eye_area(p):
+    w = gaussian(abs(p.x), 0.075, 0.045) * gaussian(p.z, 2.49, 0.045)
+    return vec(0, -0.012 * w, 0)
+
+def lip_volume(p):
+    w = gaussian(p.z, 2.34, 0.035) * gaussian(p.x, 0, 0.085)
+    return vec(0, -0.018 * w, 0)
+
+def shoulder_width(p):
+    w = gaussian(p.z, 1.96, 0.20) * gaussian(abs(p.x), 0.39, 0.20)
+    return vec((1 if p.x >= 0 else -1) * 0.055 * w, 0, 0)
+
+def torso_volume(p):
+    w = gaussian(p.z, 1.66, 0.42) * gaussian(abs(p.x), 0.25, 0.25)
+    return vec(p.x * 0.08 * w, p.y * 0.08 * w, 0)
+
+def arm_volume(p):
+    w = (gaussian(abs(p.x), 0.55, 0.16) * gaussian(p.z, 1.52, 0.43))
+    return vec(0, p.y * 0.12 * w, (p.z - 1.5) * 0.07 * w)
+
+def leg_volume(p):
+    w = gaussian(abs(p.x), 0.20, 0.16) * gaussian(p.z, 0.38, 0.52)
+    return vec(0, p.y * 0.12 * w, (p.z - 0.38) * 0.035 * w)
+
+def breast_volume(p):
+    w = sum(gaussian(p.x, side * 0.17, 0.105) for side in (-1, 1))
+    w *= gaussian(p.z, 1.91, 0.12) * gaussian(p.y, -0.12, 0.18)
+    return vec(0, -0.065 * w, 0.012 * w)
+
+def breast_ptosis(p):
+    w = sum(gaussian(p.x, side * 0.17, 0.11) for side in (-1, 1))
+    w *= gaussian(p.z, 1.84, 0.16) * gaussian(p.y, -0.14, 0.18)
+    return vec(0, -0.018 * w, -0.035 * w)
+
+def abdomen_protrusion(p):
+    w = gaussian(p.z, 1.30, 0.27) * gaussian(p.x, 0, 0.27)
+    return vec(0, -0.075 * w, 0)
+
+def abdomen_laxity(p):
+    w = gaussian(p.z, 1.15, 0.25) * gaussian(p.x, 0, 0.28)
+    return vec(0, -0.018 * w, -0.025 * w)
+
+def abdomen_fold(p):
+    w = gaussian(p.z, 1.18, 0.22) * gaussian(p.x, 0, 0.25)
+    ripple = math.sin((p.z - 1.0) * 38.0) * 0.004
+    return vec(0, -ripple * w, 0)
+
+def waist_width(p):
+    w = gaussian(p.z, 1.48, 0.18) * gaussian(p.x, 0, 0.34)
+    return vec(p.x * 0.14 * w, 0, 0)
+
+def hip_width(p):
+    w = gaussian(p.z, 1.00, 0.22) * gaussian(abs(p.x), 0.30, 0.22)
+    return vec((1 if p.x >= 0 else -1) * 0.055 * w, 0, 0)
+
+def buttock_projection(p):
+    w = gaussian(p.z, 0.99, 0.22) * gaussian(abs(p.x), 0.20, 0.18)
+    return vec(0, 0.055 * w, 0)
+
+def fine_wrinkle(p):
+    # Subtle geometric test only; final wrinkles should use authored normal/roughness maps.
+    w = gaussian(p.z, 1.25, 0.35) * gaussian(p.x, 0, 0.30)
+    ripple = math.sin(p.z * 95.0 + p.x * 14.0) * 0.0015
+    return vec(0, ripple * w, 0)
+
+def skin_laxity(p):
+    w = gaussian(p.z, 1.20, 0.38) * gaussian(p.x, 0, 0.31)
+    return vec(0, -0.008 * w, -0.012 * w)
+
+SHAPE_KEY_DEFORMERS = [
+    ("Face_JawWidth", face_width),
+    ("Face_CheekVolume", cheek_volume),
+    ("Face_EyeArea", eye_area),
+    ("Face_LipVolume", lip_volume),
+    ("Body_ShoulderWidth", shoulder_width),
+    ("Body_TorsoVolume", torso_volume),
+    ("Body_ArmVolume", arm_volume),
+    ("Body_LegVolume", leg_volume),
+    ("Breast_Volume", breast_volume),
+    ("Breast_Ptosis", breast_ptosis),
+    ("Abdomen_Protrusion", abdomen_protrusion),
+    ("Abdomen_Laxity", abdomen_laxity),
+    ("Abdomen_FoldDepth", abdomen_fold),
+    ("Waist_Width", waist_width),
+    ("Hip_Width", hip_width),
+    ("Buttock_Projection", buttock_projection),
+    ("Skin_FineWrinkle", fine_wrinkle),
+    ("Skin_Laxity", skin_laxity),
+]
+for key_name, deformer in SHAPE_KEY_DEFORMERS:
+    add_shape_key(key_name, deformer)
+print("FHD_SHAPE_KEYS_CREATED:", len(SHAPE_KEY_DEFORMERS))
 
 # Starter armature; weights are generated automatically and must be audited/refined.
 arm_data = bpy.data.armatures.new("FHD_Rig")
