@@ -384,9 +384,9 @@ def make_face_sphere(name, location, scale, material):
 
 for side, suffix in [(-1, "L"), (1, "R")]:
     cx = side * 0.075
-    make_face_sphere("FHD_Eyeball_" + suffix, (cx, -0.164, 2.475), (0.031, 0.018, 0.018), eye_white)
-    make_face_sphere("FHD_Iris_" + suffix, (cx, -0.181, 2.475), (0.012, 0.0045, 0.012), iris_mat)
-    make_face_sphere("FHD_Pupil_" + suffix, (cx, -0.185, 2.475), (0.005, 0.0025, 0.006), pupil_mat)
+    make_face_sphere("FHD_Eyeball_" + suffix, (cx, -0.164, 2.475), (0.026, 0.013, 0.014), eye_white)
+    make_face_sphere("FHD_Iris_" + suffix, (cx, -0.181, 2.475), (0.010, 0.004, 0.010), iris_mat)
+    make_face_sphere("FHD_Pupil_" + suffix, (cx, -0.185, 2.475), (0.004, 0.002, 0.0045), pupil_mat)
 
 print("FHD_FACE_LANDMARKS_CREATED:", len(face_objects), "separate eye/iris/pupil meshes")
 
