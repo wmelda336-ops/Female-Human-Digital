@@ -171,6 +171,31 @@ report["hardGates"]["hairHeadSkinningPresent"] = bool(hair_meshes) and all(
 )
 if not report["hardGates"]["hairHeadSkinningPresent"]:
     report["warnings"].append("Hair meshes must have normalized vertex weights and an armature modifier.")
+breast_detail_meshes = [o for o in meshes if o.name.startswith(("FHD_Areola_", "FHD_Nipple_"))]
+required_breast_detail_targets = ["Breast_AreolaSize", "Breast_NippleProjection", "Breast_NippleSize"]
+breast_detail_keys = {
+    key.name
+    for obj in breast_detail_meshes
+    if obj.data.shape_keys
+    for key in obj.data.shape_keys.key_blocks
+}
+breast_detail_rigged = all(
+    "Spine2" in {group.name for group in obj.vertex_groups}
+    and any(mod.type == "ARMATURE" and mod.object in armatures for mod in obj.modifiers)
+    for obj in breast_detail_meshes
+)
+report["breastDetails"] = {
+    "meshObjects": [obj.name for obj in breast_detail_meshes],
+    "morphTargetsPresent": sorted(breast_detail_keys.intersection(required_breast_detail_targets)),
+    "requiredMorphTargets": required_breast_detail_targets,
+    "riggedToSpine2": breast_detail_rigged,
+}
+report["hardGates"]["breastDetailGeometryPresent"] = len(breast_detail_meshes) >= 4
+report["hardGates"]["breastDetailMorphTargetsPresent"] = all(name in breast_detail_keys for name in required_breast_detail_targets)
+report["hardGates"]["breastDetailRigPresent"] = bool(breast_detail_meshes) and breast_detail_rigged
+if not report["hardGates"]["breastDetailGeometryPresent"] or not report["hardGates"]["breastDetailMorphTargetsPresent"] or not report["hardGates"]["breastDetailRigPresent"]:
+    report["warnings"].append("Areola/nipple geometry, morph targets or Spine2 rig binding is incomplete.")
+
 intimate_meshes = [o for o in meshes if o.name.startswith((
     "FHD_Mons_", "FHD_Labia_", "FHD_Clitoral_", "FHD_Perineum", "FHD_Anal_"
 ))]
