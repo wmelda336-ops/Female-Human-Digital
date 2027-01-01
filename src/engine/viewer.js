@@ -129,7 +129,7 @@ export class HumanViewer {
       mesh.material = Array.isArray(mesh.material) ? copies : copies[0];
     }
     this.surfaceProfile = {
-      skinColor: "#c58f70", skinRoughness: 0.78,
+      skinColor: "#ffffff", skinRoughness: 0.78,
       hairColor: "#30251f", hairRoughness: 0.62, hairVisible: true,
       vellusHairVisible: true, terminalHairVisible: true
     };
@@ -192,8 +192,8 @@ export class HumanViewer {
         const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
         for (const material of materials) {
           if (!material) continue;
-          if (material.color) material.color.set(color);
-          if ("roughness" in material) material.roughness = roughness;
+          if (material.color && color !== "#ffffff") material.color.set(color);
+          if ("roughness" in material && !material.roughnessMap) material.roughness = roughness;
           material.needsUpdate = true;
         }
       }
