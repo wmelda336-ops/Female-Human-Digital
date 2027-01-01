@@ -54,7 +54,8 @@ app.innerHTML = `
 const defaultSurfaceProfile = {
   skinColor: "#c58f70", skinRoughness: 0.78,
   hairColor: "#30251f", hairRoughness: 0.62, hairVisible: true,
-  vellusHairVisible: true, terminalHairVisible: true
+  vellusHairVisible: true, terminalHairVisible: true,
+  vellusHairDensity: 1, terminalHairDensity: 1
 };
 const surfaceProfile = { ...defaultSurfaceProfile };
 
@@ -113,7 +114,9 @@ function renderModules(state) {
       <label class="toggle-row"><input type="checkbox" data-surface="hairVisible" ${surfaceProfile.hairVisible ? "checked" : ""} ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}> Scalp hair</label>
       <label class="toggle-row"><input type="checkbox" data-surface="vellusHairVisible" ${surfaceProfile.vellusHairVisible ? "checked" : ""} ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}> Vellus body hair</label>
       <label class="toggle-row"><input type="checkbox" data-surface="terminalHairVisible" ${surfaceProfile.terminalHairVisible ? "checked" : ""} ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}> Terminal body hair</label>
-      <p class="surface-note">Visibilitas scalp, vellus, dan terminal hair diatur terpisah. Density, thickness, dan distribusi belum memiliki editor produksi.</p>`;
+      <label class="morph-control"><span>Vellus hair density</span><input type="range" min="0" max="1" step="0.01" data-surface="vellusHairDensity" value="${surfaceProfile.vellusHairDensity}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}><output>${surfaceProfile.vellusHairDensity < 0.34 ? "Low" : surfaceProfile.vellusHairDensity < 0.67 ? "Medium" : "High"}</output></label>
+      <label class="morph-control"><span>Terminal hair density</span><input type="range" min="0" max="1" step="0.01" data-surface="terminalHairDensity" value="${surfaceProfile.terminalHairDensity}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}><output>${surfaceProfile.terminalHairDensity < 0.34 ? "Low" : surfaceProfile.terminalHairDensity < 0.67 ? "Medium" : "High"}</output></label>
+      <p class="surface-note">Density memilih geometri Low/Medium/High yang sudah dibuat. Thickness, texture detail, dan distribusi anatomis masih memerlukan penyempurnaan.</p>`;
   } else {
     surfaceControls.innerHTML = "";
   }
@@ -239,6 +242,8 @@ document.querySelector("#reset-section").addEventListener("click", () => {
     surfaceProfile.hairVisible = defaultSurfaceProfile.hairVisible;
     surfaceProfile.vellusHairVisible = defaultSurfaceProfile.vellusHairVisible;
     surfaceProfile.terminalHairVisible = defaultSurfaceProfile.terminalHairVisible;
+    surfaceProfile.vellusHairDensity = defaultSurfaceProfile.vellusHairDensity;
+    surfaceProfile.terminalHairDensity = defaultSurfaceProfile.terminalHairDensity;
   }
   viewer.setSurfaceProfile(surfaceProfile);
   store.resetModule(moduleId);
