@@ -6,6 +6,7 @@ import os
 import random
 import struct
 import sys
+import zlib
 import numpy as np
 from mathutils import Vector
 
@@ -251,17 +252,33 @@ roughness = np.clip(
 )
 rough_rgba = np.stack((roughness, roughness, roughness, alpha), axis=-1).astype(np.float32)
 
+def write_png_rgb(path, rgb):
+    height, width, _ = rgb.shape
+    raw = b"".join(b"\\x00" + rgb[row].tobytes() for row in range(height))
+    def png_chunk(chunk_type, payload):
+        return (
+            struct.pack(">I", len(payload))
+            + chunk_type
+            + payload
+            + struct.pack(">I", zlib.crc32(chunk_type + payload) & 0xFFFFFFFF)
+        )
+    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    png_data = (
+        b"\\x89PNG\\r\\n\\x1a\\n"
+        + png_chunk(b"IHDR", header)
+        + png_chunk(b"IDAT", zlib.compress(raw, 6))
+        + png_chunk(b"IEND", b"")
+    )
+    with open(path, "wb") as png_file:
+        png_file.write(png_data)
+
 def create_packed_texture(name, rgba, color_space):
-    image = bpy.data.images.new(name, width=texture_size, height=texture_size, alpha=False, float_buffer=False)
-    image.pixels.foreach_set(rgba.ravel())
-    image.update()
-    sample = tuple(image.pixels[:4])
-    if max(sample[:3]) < 0.05:
-        raise RuntimeError("Generated skin texture pixel buffer was not populated: " + name)
+    path = os.path.join(OUT, name + ".png")
+    rgb = np.clip(rgba[:, :, :3] * 255.0, 0, 255).astype(np.uint8)
+    write_png_rgb(path, rgb)
+    image = bpy.data.images.load(path, check_existing=False)
+    image.name = name
     image.colorspace_settings.name = color_space
-    image.filepath_raw = os.path.join(OUT, name + ".png")
-    image.file_format = "PNG"
-    image.save()
     image.pack()
     return image
 
