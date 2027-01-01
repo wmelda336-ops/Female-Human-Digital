@@ -1,0 +1,142 @@
+"""
+Female Human Digital — Blender base-mesh generator (prototype).
+Run with Blender 4.x:
+  blender -b --python tools/blender/build_base_mesh.py
+Outputs: build/fhd_base_mesh_prototype.blend and .glb
+This is a neutral topology/rigging prototype, not a photorealistic or medically validated asset.
+"""
+import bpy
+import math
+import os
+from mathutils import Vector
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+OUT = os.path.join(ROOT, "build")
+os.makedirs(OUT, exist_ok=True)
+
+bpy.ops.object.select_all(action="SELECT")
+bpy.ops.object.delete(use_global=False)
+
+# Metaball union produces one connected surface from overlapping anatomical volumes.
+meta = bpy.data.metaballs.new("FHD_ContinuousBody_Meta")
+
+meta.resolution = 0.055
+meta.render_resolution = 0.035
+meta.threshold = 0.62
+obj = bpy.data.objects.new("FHD_Body_Meta", meta)
+bpy.context.collection.objects.link(obj)
+
+def blob(name, loc, scale, radius=1.0):
+    e = meta.elements.new()
+    e.type = "ELLIPSOID"
+    e.co = loc
+    e.radius = radius
+    e.size_x, e.size_y, e.size_z = scale
+
+# Coordinates: Z up, front toward -Y.
+# Torso and pelvis volumes overlap intentionally for a unified surface.
+blob("pelvis", (0, 0, 0.98), (0.39, 0.23, 0.40))
+blob("abdomen", (0, -0.005, 1.32), (0.30, 0.205, 0.43))
+blob("ribcage", (0, 0.005, 1.73), (0.38, 0.23, 0.43))
+blob("chest", (0, -0.015, 1.91), (0.40, 0.22, 0.25))
+blob("neck", (0, 0, 2.18), (0.115, 0.12, 0.20))
+blob("head", (0, -0.005, 2.43), (0.19, 0.18, 0.27))
+# arms, shoulders, elbows, wrists
+for sign in (-1, 1):
+    blob("shoulder", (sign*0.40, 0, 1.96), (0.19, 0.18, 0.18))
+    blob("upper_arm", (sign*0.53, 0, 1.68), (0.13, 0.13, 0.34))
+    blob("forearm", (sign*0.62, -0.005, 1.34), (0.105, 0.11, 0.31))
+    blob("hand", (sign*0.65, -0.025, 1.08), (0.09, 0.065, 0.16))
+    # legs with overlap into pelvis
+    blob("thigh", (sign*0.20, 0.015, 0.60), (0.18, 0.18, 0.52))
+    blob("calf", (sign*0.20, 0.025, 0.08), (0.115, 0.13, 0.42))
+    blob("foot", (sign*0.20, -0.12, -0.23), (0.13, 0.25, 0.105))
+
+bpy.context.view_layer.objects.active = obj
+obj.select_set(True)
+bpy.ops.object.convert(target="MESH")
+body = bpy.context.object
+body.name = "FHD_Human_Body_Prototype"
+body.data.name = "FHD_Continuous_Surface_Prototype"
+for poly in body.data.polygons:
+    poly.use_smooth = True
+
+# Remesh modifier creates a single watertight surface from metaball conversion.
+remesh = body.modifiers.new("FHD_Voxel_Unify", "REMESH")
+remesh.mode = "VOXEL"
+remesh.voxel_size = 0.025
+remesh.use_smooth_shade = True
+bpy.context.view_layer.objects.active = body
+bpy.ops.object.modifier_apply(modifier=remesh.name)
+smooth = body.modifiers.new("FHD_Surface_Smooth", "SMOOTH")
+smooth.factor = 0.55
+smooth.iterations = 3
+bpy.ops.object.modifier_apply(modifier=smooth.name)
+
+# UV unwrap prototype.
+bpy.ops.object.mode_set(mode="EDIT")
+bpy.ops.mesh.select_all(action="SELECT")
+bpy.ops.uv.smart_project(island_margin=0.02)
+bpy.ops.object.mode_set(mode="OBJECT")
+
+mat = bpy.data.materials.new("FHD_Neutral_Prototype_Material")
+mat.diffuse_color = (0.52, 0.32, 0.24, 1.0)
+mat.use_nodes = True
+body.data.materials.append(mat)
+
+# Starter armature; weights are generated automatically and must be audited/refined.
+arm_data = bpy.data.armatures.new("FHD_Rig")
+rig = bpy.data.objects.new("FHD_Rig", arm_data)
+bpy.context.collection.objects.link(rig)
+bpy.context.view_layer.objects.active = rig
+rig.select_set(True)
+bpy.ops.object.mode_set(mode="EDIT")
+bones = [
+    ("Hips", (0,0,0.82), (0,0,1.10), None),
+    ("Spine", (0,0,1.10), (0,0,1.48), "Hips"),
+    ("Spine1", (0,0,1.48), (0,0,1.82), "Spine"),
+    ("Neck", (0,0,1.82), (0,0,2.22), "Spine1"),
+    ("Head", (0,0,2.22), (0,0,2.65), "Neck"),
+]
+for sign, side in [(-1,"L"),(1,"R")]:
+    bones += [
+      ("Thigh."+side,(sign*.20,0,.98),(sign*.20,0,.43),"Hips"),
+      ("Shin."+side,(sign*.20,0,.43),(sign*.20,0,-.12),"Thigh."+side),
+      ("Foot."+side,(sign*.20,0,-.12),(sign*.20,-.24,-.22),"Shin."+side),
+      ("UpperArm."+side,(sign*.34,0,1.98),(sign*.54,0,1.62),"Spine1"),
+      ("ForeArm."+side,(sign*.54,0,1.62),(sign*.63,0,1.25),"UpperArm."+side),
+      ("Hand."+side,(sign*.63,0,1.25),(sign*.66,-.10,1.05),"ForeArm."+side)
+    ]
+edit = {}
+for name, head, tail, parent in bones:
+    b = arm_data.edit_bones.new(name)
+    b.head, b.tail = head, tail
+    edit[name] = b
+for name, head, tail, parent in bones:
+    if parent:
+        edit[name].parent = edit[parent]
+bpy.ops.object.mode_set(mode="OBJECT")
+
+# Parent with automatic weights. This is a starter only; validate deformation in Blender.
+bpy.ops.object.select_all(action="DESELECT")
+body.select_set(True)
+rig.select_set(True)
+bpy.context.view_layer.objects.active = rig
+try:
+    bpy.ops.object.parent_set(type="ARMATURE_AUTO")
+except Exception as exc:
+    print("AUTO WEIGHT WARNING:", exc)
+
+# Export and save.
+bpy.ops.object.select_all(action="DESELECT")
+body.select_set(True)
+rig.select_set(True)
+bpy.context.view_layer.objects.active = body
+blend_path = os.path.join(OUT, "fhd_base_mesh_prototype.blend")
+bpy.ops.wm.save_as_mainfile(filepath=blend_path)
+glb_path = os.path.join(OUT, "fhd_base_mesh_prototype.glb")
+bpy.ops.export_scene.gltf(filepath=glb_path, export_format="GLB", export_skins=True, export_morph=True)
+print("FHD_BASE_MESH_PROTOTYPE_CREATED")
+print("BLEND:", blend_path)
+print("GLB:", glb_path)
+print("WARNING: Prototype topology, weights, silhouette, and anatomy require visual QA.")
