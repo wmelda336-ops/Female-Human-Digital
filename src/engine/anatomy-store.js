@@ -1,25 +1,5 @@
 import { ANATOMY_MODULES, AGE_PRESETS, AGE_PRESET_MORPHS, createInitialState } from "../data/anatomy-modules.js";
 
-const MODULE_BY_TARGET = Object.fromEntries(
-  ANATOMY_MODULES.map(({ id }) => [id, id])
-);
-const TARGET_MODULE = {
-  Face_JawWidth: "face", Face_CheekVolume: "face", Face_EyeArea: "face", Face_LipVolume: "face",
-  Body_ShoulderWidth: "body", Body_TorsoVolume: "body", Body_ArmVolume: "body", Body_LegVolume: "body",
-  Breast_Volume: "breast", Breast_Ptosis: "breast",
-  Abdomen_Protrusion: "abdomen", Abdomen_Laxity: "abdomen", Abdomen_FoldDepth: "abdomen",
-  Waist_Width: "waist-hip", Hip_Width: "waist-hip", Buttock_Projection: "buttock",
-  Skin_FineWrinkle: "identity", Skin_Laxity: "identity",
-  Neck_Width: "neck", Neck_Length: "neck",
-  Back_UpperVolume: "back", Back_LumbarCurve: "back",
-  Limb_ArmLength: "limbs", Limb_LegLength: "limbs",
-  Hand_Size: "hands", Foot_Size: "feet"
-};
-
-export class AnatomyStore {
-  #state = createInitialState();
-  #listeners = new Set();
-
   constructor() {
     this.#applyAgePreset("20–30");
   }
@@ -74,11 +54,19 @@ export class AnatomyStore {
     return true;
   }
   resetModule(moduleId) {
-    const module = this.#module(moduleId);
+    this.#module(moduleId);
     this.#state.modules[moduleId] = { locked: false, manualOverride: false, parameters: {} };
+    const values = AGE_PRESET_MORPHS[this.#state.activeAgePreset] ?? {};
+    for (const [target, owner] of Object.entries(TARGET_MODULE)) {
+      if (owner === moduleId) this.#state.modules[moduleId].parameters[target] = values[target] ?? 0;
+    }
     this.#emit();
   }
-  resetAge() { this.setAgePreset("20–30"); }
+  resetAge() {
+    // Reapply the currently selected age preset; do not silently switch age.
+    this.#applyAgePreset(this.#state.activeAgePreset);
+    this.#emit();
+  }
   resetAll() {
     this.#state = createInitialState();
     this.#applyAgePreset(this.#state.activeAgePreset);
