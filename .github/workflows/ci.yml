@@ -65,7 +65,7 @@ jobs:
       group: female-human-digital-pages
       cancel-in-progress: false
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: validate
+    needs: [validate, blender-prototype]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -85,6 +85,17 @@ jobs:
         run: npm install
       - name: Build preview website
         run: npm run build
+      - name: Download generated Blender model
+        uses: actions/download-artifact@v4
+        with:
+          name: fhd-blender-prototype
+          path: build
+      - name: Install the default 3D model into the website
+        run: |
+          mkdir -p dist/assets
+          test -s build/fhd_base_mesh_prototype.glb
+          cp build/fhd_base_mesh_prototype.glb dist/assets/fhd_base_mesh_prototype.glb
+          ls -lh dist/assets/fhd_base_mesh_prototype.glb
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
