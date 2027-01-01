@@ -38,17 +38,17 @@ def blob(name, loc, scale, radius=1.0):
 blob("pelvis", (0, 0.005, 0.99), (0.43, 0.245, 0.40))
 blob("abdomen", (0, -0.005, 1.32), (0.285, 0.205, 0.43))
 blob("ribcage", (0, 0.005, 1.73), (0.355, 0.225, 0.43))
-blob("chest", (0, -0.015, 1.91), (0.37, 0.22, 0.24))
+blob("chest", (0, -0.015, 1.91), (0.365, 0.215, 0.225))
 # Paired breast volumes blend into the chest wall to establish a readable
 # adult female torso silhouette without imposing a single ideal shape.
 for sign in (-1, 1):
-    blob("breast_volume", (sign*0.165, -0.205, 1.875), (0.148, 0.145, 0.145))
+    blob("breast_volume", (sign*0.165, -0.195, 1.865), (0.152, 0.125, 0.128))
 # Gluteal volumes add posterior pelvic contour and connect into the thighs.
 for sign in (-1, 1):
     blob("gluteal_volume", (sign*0.19, 0.145, 0.99), (0.215, 0.175, 0.22))
-blob("neck", (0, 0, 2.205), (0.205, 0.160, 0.105))
-blob("neck_base", (0, 0.005, 2.075), (0.245, 0.180, 0.125))
-blob("head", (0, -0.005, 2.445), (0.275, 0.225, 0.325))
+blob("neck", (0, 0, 2.205), (0.175, 0.145, 0.085))
+blob("neck_base", (0, 0.005, 2.075), (0.215, 0.165, 0.105))
+blob("head", (0, -0.005, 2.445), (0.285, 0.232, 0.325))
 # Facial blockout: integrated nose, cheeks, chin, ears, eye forms and lips.
 # Eye and mouth forms remain simplified landmarks pending detailed sculpt/texture work.
 blob("nose_bridge", (0, -0.165, 2.43), (0.040, 0.060, 0.095))
@@ -65,10 +65,10 @@ for sign in (-1, 1):
 for sign in (-1, 1):
     # Overlapping limb volumes deliberately extend into the torso so the
     # remeshed result forms continuous shoulder-to-hand geometry.
-    blob("shoulder", (sign*0.34, 0, 1.91), (0.22, 0.19, 0.22))
-    blob("upper_arm", (sign*0.42, 0, 1.65), (0.145, 0.14, 0.34))
-    blob("forearm", (sign*0.47, -0.005, 1.34), (0.12, 0.12, 0.31))
-    blob("hand", (sign*0.49, -0.025, 1.08), (0.095, 0.075, 0.16))
+    blob("shoulder", (sign*0.34, 0, 1.91), (0.19, 0.17, 0.19))
+    blob("upper_arm", (sign*0.42, 0, 1.65), (0.122, 0.118, 0.34))
+    blob("forearm", (sign*0.47, -0.005, 1.34), (0.102, 0.102, 0.31))
+    blob("hand", (sign*0.49, -0.025, 1.08), (0.082, 0.062, 0.125))
     # Five narrower, more clearly spaced finger blockout volumes.
     # The thumb is angled slightly away; detailed joints/nails remain future sculpt work.
     for finger in range(5):
@@ -78,9 +78,9 @@ for sign in (-1, 1):
         length = 0.090 if finger == 0 else (0.118 if finger == 3 else 0.108)
         blob("finger", (fx, -0.040, fz), (0.016, 0.022, length))
     # legs with overlap into pelvis
-    blob("thigh", (sign*0.20, 0.015, 0.60), (0.18, 0.18, 0.52))
+    blob("thigh", (sign*0.20, 0.015, 0.60), (0.17, 0.17, 0.52))
     blob("knee", (sign*0.20, 0.005, 0.39), (0.132, 0.145, 0.155))
-    blob("calf", (sign*0.20, 0.025, 0.08), (0.125, 0.135, 0.42))
+    blob("calf", (sign*0.20, 0.025, 0.08), (0.112, 0.12, 0.42))
     blob("foot", (sign*0.20, -0.12, -0.23), (0.13, 0.25, 0.105))
 
 bpy.context.view_layer.objects.active = obj
@@ -496,6 +496,59 @@ for hair_object in (scalp, strand_object, *face_objects):
     hair_armature = hair_object.modifiers.new("FHD_Hair_Head_Armature", "ARMATURE")
     hair_armature.object = rig
 
+# Separate, articulated-looking digit meshes improve the hand and foot silhouette.
+# They are deliberately separate from the remeshed body so fingers and toes remain readable.
+digit_objects = []
+def make_digit(name, location, scale, bone_name, material):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, location=location)
+    part = bpy.context.object
+    part.name = name
+    part.scale = scale
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    part.data.materials.append(material)
+    for polygon in part.data.polygons:
+        polygon.use_smooth = True
+    part.parent = rig
+    group = part.vertex_groups.new(name=bone_name)
+    group.add(list(range(len(part.data.vertices))), 1.0, "REPLACE")
+    modifier = part.modifiers.new("FHD_Digit_Armature", "ARMATURE")
+    modifier.object = rig
+    digit_objects.append(part)
+    return part
+
+for side, suffix in [(-1, "L"), (1, "R")]:
+    # Five tapered finger forms, aligned with the palm and spaced to avoid a mitten silhouette.
+    finger_offsets = [-0.060, -0.030, 0.0, 0.030, 0.060]
+    finger_lengths = [0.050, 0.064, 0.070, 0.064, 0.052]
+    for index, (offset, length) in enumerate(zip(finger_offsets, finger_lengths)):
+        make_digit(
+            "FHD_Finger_{}_{}".format(suffix, index + 1),
+            (side * (0.49 + offset), -0.052, 0.955 - length * 0.28),
+            (0.0125, 0.014, length),
+            "LeftHand" if side < 0 else "RightHand",
+            mat
+        )
+    make_digit(
+        "FHD_Thumb_" + suffix,
+        (side * 0.585, -0.045, 1.035),
+        (0.018, 0.016, 0.050),
+        "LeftHand" if side < 0 else "RightHand",
+        mat
+    )
+    # Toe forms follow the foot's forward (-Y) direction; big toe sits medially.
+    for index in range(5):
+        medial_offset = (0.035 - index * 0.018) * side
+        toe_length = 0.070 if index == 0 else 0.052 - index * 0.003
+        make_digit(
+            "FHD_Toe_{}_{}".format(suffix, index + 1),
+            (side * 0.20 + medial_offset, -0.315 - (0.012 if index == 0 else 0.0), -0.225),
+            (0.020 if index == 0 else 0.014, toe_length, 0.022),
+            "LeftFoot" if side < 0 else "RightFoot",
+            mat
+        )
+
+print("FHD_HAND_FOOT_DIGITS_CREATED:", len(digit_objects), "separate finger/thumb/toe meshes")
+
 # Parent the primary body with automatic weights. This is a starter only; validate deformation in Blender.
 bpy.ops.object.select_all(action="DESELECT")
 body.select_set(True)
@@ -548,7 +601,7 @@ print("FHD_VERTEX_WEIGHTS_NORMALIZED:", len(body.data.vertices))
 
 # Export and save.
 bpy.ops.object.select_all(action="DESELECT")
-for export_object in (body, rig, scalp, strand_object, *face_objects):
+for export_object in (body, rig, scalp, strand_object, *face_objects, *digit_objects):
     export_object.select_set(True)
 bpy.context.view_layer.objects.active = body
 blend_path = os.path.join(OUT, "fhd_base_mesh_prototype.blend")
