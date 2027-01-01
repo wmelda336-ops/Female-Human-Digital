@@ -1,7 +1,7 @@
 export const MORPH_TARGETS = {
   face: ["Face_JawWidth", "Face_CheekVolume", "Face_EyeArea", "Face_LipVolume"],
   body: ["Body_ShoulderWidth", "Body_TorsoVolume", "Body_ArmVolume", "Body_LegVolume"],
-  breast: ["Breast_Volume", "Breast_Ptosis"],
+  breast: ["Breast_Volume", "Breast_Ptosis", "Breast_AreolaSize", "Breast_NippleProjection", "Breast_NippleSize"],
   abdomen: ["Abdomen_Protrusion", "Abdomen_Laxity", "Abdomen_FoldDepth"],
   "waist-hip": ["Waist_Width", "Hip_Width"],
   buttock: ["Buttock_Projection"],
