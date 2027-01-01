@@ -119,5 +119,10 @@
   "bodyHairLengthLevels": [
     "Short",
     "Long"
+  ],
+  "breastDetailMorphTargets": [
+    "Breast_AreolaSize",
+    "Breast_NippleProjection",
+    "Breast_NippleSize"
   ]
 }
