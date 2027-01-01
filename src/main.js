@@ -53,7 +53,7 @@ app.innerHTML = `
 `;
 
 const defaultSurfaceProfile = {
-  skinColor: "#c58f70", skinRoughness: 0.78,
+  skinColor: "#ffffff", skinRoughness: 0.78,
   hairColor: "#30251f", hairRoughness: 0.62, hairVisible: true,
   vellusHairVisible: true, terminalHairVisible: true,
   vellusHairDensity: 1, terminalHairDensity: 1,
@@ -68,8 +68,8 @@ const viewer = new HumanViewer(viewerHost, (message) => {
 });
 
 function applyParameter(name, value) {
-  if (name === "LeftFingerCurl") return viewer.setFingerCurl("Left", value) === 6;
-  if (name === "RightFingerCurl") return viewer.setFingerCurl("Right", value) === 6;
+  if (name === "LeftFingerCurl") return viewer.setFingerCurl("Left", value) > 0;
+  if (name === "RightFingerCurl") return viewer.setFingerCurl("Right", value) > 0;
   if (name.endsWith("_Curl")) return viewer.setDigitCurl(name.slice(0, -5), value);
   return viewer.setMorphTarget(name, value);
 }
