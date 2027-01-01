@@ -129,6 +129,16 @@ report["hardGates"]["hairHeadSkinningPresent"] = bool(hair_meshes) and all(
 )
 if not report["hardGates"]["hairHeadSkinningPresent"]:
     report["warnings"].append("Hair meshes must have normalized vertex weights and an armature modifier.")
+digit_meshes = [o for o in meshes if o.name.startswith("FHD_Finger_") or o.name.startswith("FHD_Thumb_") or o.name.startswith("FHD_Toe_")]
+report["handFootDigits"] = {
+    "meshObjects": [o.name for o in digit_meshes],
+    "vertexCount": sum(len(o.data.vertices) for o in digit_meshes),
+    "expectedMinimumObjects": 22,
+}
+report["hardGates"]["handFootDigitsPresent"] = len(digit_meshes) >= 22 and report["handFootDigits"]["vertexCount"] > 0
+if not report["hardGates"]["handFootDigitsPresent"]:
+    report["warnings"].append("Separate finger, thumb and toe geometry is incomplete.")
+
 report["passed"] = all(report["hardGates"].values())
 if not armatures:
     report["warnings"].append("No armature object found.")
