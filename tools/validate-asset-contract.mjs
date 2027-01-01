@@ -29,6 +29,11 @@ if (!morphBlock) {
   console.log("MORPH REGISTRY MATCH:", missingFromBlender.length === 0 && unexpectedInBlender.length === 0 ? "PASS" : "FAIL");
 }
 
+const requiredIntimateMorphs = manifest.intimateMorphTargets ?? [];
+const missingIntimateMorphs = requiredIntimateMorphs.filter((name) => !blenderScript.includes(name));
+if (missingIntimateMorphs.length) errors.push(`Missing external anatomy morph targets: ${missingIntimateMorphs.join(", ")}`);
+console.log("INTIMATE MORPH TARGETS:", requiredIntimateMorphs.length - missingIntimateMorphs.length, "/", requiredIntimateMorphs.length);
+
 const requiredSkinTextureNodes = ["FHD_BaseColor_Texture", "FHD_Normal_Texture", "FHD_Roughness_Texture"];
 const missingSkinTextureNodes = requiredSkinTextureNodes.filter((name) => !blenderScript.includes(name));
 if (missingSkinTextureNodes.length) errors.push(`Missing generated skin texture nodes: ${missingSkinTextureNodes.join(", ")}`);
