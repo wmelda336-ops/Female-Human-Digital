@@ -47,7 +47,7 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 - Generator membuat scalp cap dan strand rambut sederhana sebagai mesh terpisah, lalu memasukkannya ke GLB.
 - Audit struktur memeriksa keberadaan mesh rambut dan materialnya.
 
-**Batasan:** shader mikro bukan paket tekstur UV base-color/normal/roughness final. Groom rambut masih jarang, belum mencakup rambut tubuh, belum diikat ke tulang kepala secara independen, dan belum lolos QA visual.
+**Batasan:** shader mikro bukan paket tekstur UV base-color/normal/roughness final. Groom rambut masih jarang dan belum mencakup rambut tubuh. Setelah preview QA menemukan scalp cap menutupi area wajah, geometri penutup rambut sedang diperbaiki dan perlu render ulang sebelum dinyatakan lolos.
 
 ### Model 3D dan pipeline
 - Generator model dasar tersedia untuk Blender 4.x.
@@ -68,7 +68,7 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 | Build dan deployment terbaru | Periksa [GitHub Actions](https://github.com/wmelda336-ops/Female-Human-Digital/actions) |
 | Editor material kulit/rambut dasar | Diimplementasikan; perlu QA pada GLB bertekstur |
 | Shader mikro kulit prototype | Tersedia; bukan tekstur UV final |
-| Geometri scalp dan strand rambut prototype | Tersedia sebagai blockout; QA visual belum selesai |
+| Geometri scalp dan strand rambut prototype | Tersedia sebagai blockout; scalp cap sedang diperbaiki agar wajah terlihat pada preview |
 | Model anatomi fotorealistis produksi | Belum selesai |
 | Validasi anatomi dan kualitas deformasi | Belum selesai |
 
