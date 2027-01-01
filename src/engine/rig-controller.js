@@ -1,6 +1,24 @@
-const HAND_BONES = {
+const LEGACY_HAND_BONES = {
   Left: ["LeftFinger_1", "LeftFinger_2", "LeftFinger_3", "LeftFinger_4", "LeftFinger_5", "LeftThumb"],
   Right: ["RightFinger_1", "RightFinger_2", "RightFinger_3", "RightFinger_4", "RightFinger_5", "RightThumb"]
+};
+
+// MPFB standard rig: finger1 is the thumb; finger2-5 are index through little finger.
+const MPFB_HAND_BONES = {
+  Left: [
+    ["finger1-1.L", "finger1-2.L", "finger1-3.L"],
+    ["finger2-1.L", "finger2-2.L", "finger2-3.L"],
+    ["finger3-1.L", "finger3-2.L", "finger3-3.L"],
+    ["finger4-1.L", "finger4-2.L", "finger4-3.L"],
+    ["finger5-1.L", "finger5-2.L", "finger5-3.L"]
+  ],
+  Right: [
+    ["finger1-1.R", "finger1-2.R", "finger1-3.R"],
+    ["finger2-1.R", "finger2-2.R", "finger2-3.R"],
+    ["finger3-1.R", "finger3-2.R", "finger3-3.R"],
+    ["finger4-1.R", "finger4-2.R", "finger4-3.R"],
+    ["finger5-1.R", "finger5-2.R", "finger5-3.R"]
+  ]
 };
 
 export class RigController {
@@ -11,24 +29,42 @@ export class RigController {
     });
   }
 
-  setDigitCurl(boneName, value) {
+  setDigitCurl(boneName, value, multiplier = 1) {
     if (!Number.isFinite(value)) return false;
     const bone = this.bones.get(boneName);
     if (!bone) return false;
-    bone.rotation.x = Math.max(0, Math.min(1, value)) * 1.15;
+    bone.rotation.x = Math.max(0, Math.min(1, value)) * 1.15 * multiplier;
     return true;
   }
 
   setFingerCurl(side, value) {
-    const names = HAND_BONES[side];
-    if (!names || !Number.isFinite(value)) return 0;
-    return names.reduce((count, name) => count + (this.setDigitCurl(name, value) ? 1 : 0), 0);
+    if (!Number.isFinite(value) || !LEGACY_HAND_BONES[side]) return 0;
+    const mpfbGroups = MPFB_HAND_BONES[side];
+    const hasMpfbBones = mpfbGroups.some((group) => group.some((name) => this.bones.has(name)));
+    if (hasMpfbBones) {
+      let count = 0;
+      mpfbGroups.forEach((group, digitIndex) => {
+        group.forEach((name, segmentIndex) => {
+          const segmentMultiplier = digitIndex === 0 ? 0.72 : [0.72, 0.9, 1.0][segmentIndex];
+          count += this.setDigitCurl(name, value, segmentMultiplier) ? 1 : 0;
+        });
+      });
+      return count;
+    }
+    return LEGACY_HAND_BONES[side].reduce(
+      (count, name) => count + (this.setDigitCurl(name, value) ? 1 : 0),
+      0
+    );
   }
 
   getDiagnostics() {
+    const countAvailable = (side) => {
+      const mpfb = MPFB_HAND_BONES[side].flat().filter((name) => this.bones.has(name)).length;
+      return mpfb || LEGACY_HAND_BONES[side].filter((name) => this.bones.has(name)).length;
+    };
     return {
-      leftFingerBones: HAND_BONES.Left.filter((name) => this.bones.has(name)).length,
-      rightFingerBones: HAND_BONES.Right.filter((name) => this.bones.has(name)).length
+      leftFingerBones: countAvailable("Left"),
+      rightFingerBones: countAvailable("Right")
     };
   }
 }
