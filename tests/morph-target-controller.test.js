@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { MORPH_TARGETS } from "../src/engine/morph-target-controller.js";
+import { MORPH_TARGETS, MorphTargetController } from "../src/engine/morph-target-controller.js";
 
 test("morph registry contains the required core anatomy groups", () => {
   for (const key of ["face", "body", "breast", "abdomen", "waist-hip", "buttock"]) {
@@ -17,4 +17,19 @@ test("every registered target has a module owner", () => {
   assert.ok(MORPH_TARGETS.abdomen.includes("Abdomen_Protrusion"));
   assert.ok(MORPH_TARGETS.breast.includes("Breast_Volume"));
   assert.ok(MORPH_TARGETS.face.includes("Face_JawWidth"));
+});
+
+test("controller applies a morph to every mesh exposing the same target", () => {
+  const makeMesh = () => ({
+    isMesh: true,
+    morphTargetDictionary: { Face_JawWidth: 0 },
+    morphTargetInfluences: [0]
+  });
+  const first = makeMesh();
+  const second = makeMesh();
+  const root = { traverse(callback) { callback(first); callback(second); } };
+  const controller = new MorphTargetController(root);
+  assert.equal(controller.set("Face_JawWidth", 0.65), true);
+  assert.equal(first.morphTargetInfluences[0], 0.65);
+  assert.equal(second.morphTargetInfluences[0], 0.65);
 });
