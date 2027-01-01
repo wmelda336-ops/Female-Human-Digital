@@ -11,10 +11,17 @@ body = bpy.data.objects.get("FHD_Human_Body_Prototype")
 if body is None or body.type != "MESH":
     raise RuntimeError("FHD_Human_Body_Prototype mesh was not found")
 
-# Use evaluated bounds so the complete model fits both views.
+# Use evaluated bounds from the body and all separate hair meshes so the
+# scalp cap and strands are included in the complete front/side QA framing.
 depsgraph = bpy.context.evaluated_depsgraph_get()
-evaluated = body.evaluated_get(depsgraph)
-corners = [evaluated.matrix_world @ Vector(corner) for corner in evaluated.bound_box]
+render_objects = [body] + [
+    obj for obj in bpy.data.objects
+    if obj.type == "MESH" and obj != body and "hair" in obj.name.lower()
+]
+corners = []
+for render_object in render_objects:
+    evaluated = render_object.evaluated_get(depsgraph)
+    corners.extend(evaluated.matrix_world @ Vector(corner) for corner in evaluated.bound_box)
 minimum = Vector(tuple(min(p[i] for p in corners) for i in range(3)))
 maximum = Vector(tuple(max(p[i] for p in corners) for i in range(3)))
 center = (minimum + maximum) * 0.5
