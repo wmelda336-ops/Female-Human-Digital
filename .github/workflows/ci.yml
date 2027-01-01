@@ -73,6 +73,11 @@ jobs:
             -o build/blender-4.2.5-linux-x64.tar.xz
           tar -xf build/blender-4.2.5-linux-x64.tar.xz -C build
           git clone --depth 1 https://github.com/makehumancommunity/mpfb2.git build/mpfb2
+          build/blender-4.2.5-linux-x64/blender --command extension build \
+            --source-dir build/mpfb2/src/mpfb \
+            --output-filepath build/mpfb2.zip
+          build/blender-4.2.5-linux-x64/blender --command extension install-file \
+            -r user_default -e build/mpfb2.zip
           build/blender-4.2.5-linux-x64/blender --version
       - name: Generate and visually audit MPFB human candidate
         run: build/blender-4.2.5-linux-x64/blender --background --python tools/blender/build_mpfb_candidate.py
