@@ -217,26 +217,30 @@ rng = np.random.default_rng(20270101)
 axis = np.linspace(0.0, 1.0, texture_size, endpoint=False, dtype=np.float32)
 u, v = np.meshgrid(axis, axis)
 grain = rng.normal(0.0, 1.0, (texture_size, texture_size)).astype(np.float32)
-tone = (
-    0.5
-    + 0.10 * np.sin(2.0 * math.pi * (u * 5.0 + v * 3.0))
-    + 0.045 * np.sin(2.0 * math.pi * (u * 13.0 - v * 9.0))
-    + 0.012 * grain
-)
-red = np.clip(0.48 + (tone - 0.5) * 0.22 + grain * 0.004, 0.0, 1.0)
-green = np.clip(0.30 + (tone - 0.5) * 0.15 + grain * 0.003, 0.0, 1.0)
-blue = np.clip(0.24 + (tone - 0.5) * 0.12 + grain * 0.002, 0.0, 1.0)
+freq_y = np.fft.fftfreq(texture_size).astype(np.float32)[:, None]
+freq_x = np.fft.rfftfreq(texture_size).astype(np.float32)[None, :]
+
+def seamless_skin_noise(cutoff):
+    raw = rng.normal(0.0, 1.0, (texture_size, texture_size)).astype(np.float32)
+    spectrum = np.fft.rfft2(raw)
+    radius = np.sqrt(freq_x * freq_x + freq_y * freq_y)
+    filtered = spectrum * np.exp(-((radius * cutoff) ** 2))
+    smooth = np.fft.irfft2(filtered, s=(texture_size, texture_size)).real.astype(np.float32)
+    return (smooth - smooth.mean()) / (smooth.std() + 1e-6)
+
+coarse = seamless_skin_noise(18.0)
+mid = seamless_skin_noise(85.0)
+tone = 0.5 + 0.075 * coarse + 0.025 * mid + 0.006 * grain
+red = np.clip(0.48 + (tone - 0.5) * 0.22 + mid * 0.002, 0.0, 1.0)
+green = np.clip(0.30 + (tone - 0.5) * 0.15 + mid * 0.0015, 0.0, 1.0)
+blue = np.clip(0.24 + (tone - 0.5) * 0.12 + mid * 0.001, 0.0, 1.0)
 alpha = np.ones_like(red, dtype=np.float32)
 base_rgba = np.stack((red, green, blue, alpha), axis=-1).astype(np.float32)
 
-height_field = (
-    0.0020 * np.sin(2.0 * math.pi * (u * 120.0 + v * 80.0))
-    + 0.0007 * np.sin(2.0 * math.pi * (u * 257.0 - v * 193.0))
-    + 0.00025 * grain
-).astype(np.float32)
+height_field = (0.0016 * mid + 0.00035 * grain).astype(np.float32)
 grad_y, grad_x = np.gradient(height_field)
-nx = -grad_x * texture_size * 0.08
-ny = -grad_y * texture_size * 0.08
+nx = -grad_x * texture_size * 0.10
+ny = -grad_y * texture_size * 0.10
 nz = np.ones_like(nx, dtype=np.float32)
 normal_len = np.sqrt(nx * nx + ny * ny + nz * nz)
 normal_rgba = np.stack((
@@ -246,10 +250,7 @@ normal_rgba = np.stack((
     alpha
 ), axis=-1).astype(np.float32)
 
-roughness = np.clip(
-    0.60 + 0.045 * np.sin(2.0 * math.pi * (u * 7.0 + v * 5.0)) + grain * 0.012,
-    0.42, 0.82
-)
+roughness = np.clip(0.60 + 0.035 * mid + grain * 0.012, 0.42, 0.82)
 rough_rgba = np.stack((roughness, roughness, roughness, alpha), axis=-1).astype(np.float32)
 
 def write_png_rgb(path, rgb):
