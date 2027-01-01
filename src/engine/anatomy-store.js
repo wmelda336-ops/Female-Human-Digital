@@ -1,6 +1,20 @@
 import { ANATOMY_MODULES, AGE_PRESETS, AGE_PRESET_MORPHS, createInitialState } from "../data/anatomy-modules.js";
 
-  constructor() {
+const TARGET_MODULE = {
+  Face_JawWidth: "face", Face_CheekVolume: "face", Face_EyeArea: "face", Face_LipVolume: "face",
+  Body_ShoulderWidth: "body", Body_TorsoVolume: "body", Body_ArmVolume: "body", Body_LegVolume: "body",
+  Breast_Volume: "breast", Breast_Ptosis: "breast",
+  Abdomen_Protrusion: "abdomen", Abdomen_Laxity: "abdomen", Abdomen_FoldDepth: "abdomen",
+  Waist_Width: "waist-hip", Hip_Width: "waist-hip", Buttock_Projection: "buttock",
+  Skin_FineWrinkle: "identity", Skin_Laxity: "identity",
+  Neck_Width: "neck", Neck_Length: "neck",
+  Back_UpperVolume: "back", Back_LumbarCurve: "back",
+  Limb_ArmLength: "limbs", Limb_LegLength: "limbs",
+  Hand_Size: "hands", Foot_Size: "feet",
+  Hair_Length: "hair", Hair_Volume: "hair"
+};
+
+constructor() {
     this.#applyAgePreset("20–30");
   }
 
