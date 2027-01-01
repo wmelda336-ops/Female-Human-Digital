@@ -21,7 +21,8 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 
 ### Fondasi website
 - Aplikasi berbasis Vite dan Three.js.
-- Viewer 3D dengan rotasi, zoom, pan, reset kamera, dan sudut pandang depan, belakang, kiri, serta kanan.\n- Model Blender prototype otomatis dimuat sebagai model bawaan website; pengguna tetap dapat menggantinya dengan file GLB/GLTF lokal.
+- Viewer 3D dengan rotasi, zoom, pan, reset kamera, dan sudut pandang depan, belakang, kiri, serta kanan.
+- Model Blender prototype otomatis dimuat sebagai model bawaan website; pengguna tetap dapat menggantinya dengan file GLB/GLTF lokal.
 - Unggah model lokal berformat GLB/GLTF.
 - Panel pemilihan modul anatomi dan editor parameter.
 - Kontrol Lock/Unlock, Manual Override, Reset Section, Reset Age, dan Reset All.
@@ -36,24 +37,28 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 
 ### Editor material kulit dan rambut
 - Panel Identity menyediakan pemilih warna kulit dan kontrol roughness material.
-- Panel Hair menyediakan warna rambut, roughness, dan visibilitas mesh rambut yang sudah dikenali.
-- Material di-clone sekali ketika model dimuat agar perubahan editor tidak menimpa material sumber GLB.
-- Penerapan material bergantung pada penamaan mesh/material GLB. Mesh yang tidak memiliki nama yang dikenali tidak akan otomatis diubah.
+- Panel Hair menyediakan warna rambut, roughness, visibilitas mesh rambut, serta slider panjang dan volume rambut kepala.
+- Slider panjang dan volume terhubung ke morph target **Hair_Length** dan **Hair_Volume** pada mesh strand.
+- Material di-clone ketika model dimuat agar perubahan editor tidak menimpa material sumber GLB.
+- Kontrol material mengikuti Lock/Manual Override pada modul aktif.
 
-**Batasan material:** pengaturan warna kulit masih berupa tint material, bukan sistem pigmentasi berbasis tekstur/UV yang lengkap. Peta tekstur GLB, pencahayaan, dan color management tetap memengaruhi hasil. Kontrol rambut hanya mengubah mesh rambut yang sudah tersedia; belum menghasilkan helai rambut, distribusi rambut tubuh, density, panjang, atau grooming.
+**Batasan material:** kontrol warna kulit mengubah tint material di atas peta base-color; hasil tetap dipengaruhi tekstur, pencahayaan, dan color management. Pengaturan rambut saat ini berlaku untuk mesh scalp/strand yang tersedia, bukan sistem grooming produksi.
 
-### Permukaan kulit dan geometri rambut prototype
-- Material kulit Blender memakai Noise Texture dan Bump berintensitas rendah untuk menguji detail mikro permukaan.
-- Generator membuat scalp cap dan strand rambut sederhana sebagai mesh terpisah, lalu memasukkannya ke GLB.
-- Audit struktur memeriksa keberadaan mesh rambut dan materialnya.
+### Peta tekstur kulit dan geometri rambut prototype
+- Generator Blender membuat dan menanamkan peta **base color, normal, dan roughness** ke dalam GLB.
+- Audit aset memeriksa ketiga node tekstur PBR tersebut pada material kulit.
+- Scalp cap dan strand rambut menjadi mesh terpisah; strand sisi/belakang dibuat lebih panjang.
+- Mesh strand memiliki dua morph target untuk panjang dan volume.
 
-**Batasan:** shader mikro bukan paket tekstur UV base-color/normal/roughness final. Groom rambut masih jarang dan belum mencakup rambut tubuh. Setelah preview QA menemukan scalp cap menutupi area wajah, geometri penutup rambut sedang diperbaiki dan perlu render ulang sebelum dinyatakan lolos.
+**Batasan:** peta kulit masih dibuat secara prosedural, bukan hasil pemindaian/foto kulit. AO map belum tersedia. Groom rambut masih prototype; kepadatan, ketebalan, tekstur helai, garis rambut, dan distribusi rambut tubuh belum menjadi sistem produksi.
 
 ### Model 3D dan pipeline
 - Generator model dasar tersedia untuk Blender 4.x.
-- Prototype memiliki shape key/morph target untuk wajah, tubuh, payudara, abdomen, pinggang, pinggul, bokong, kerutan/kelenturan kulit, leher, punggung, panjang lengan/tungkai, ukuran tangan, dan ukuran kaki.
-- Registry morph target, state store, manifest aset, generator Blender, dan tes controller diperbarui agar kelompok target tambahan dikenali secara konsisten.
-- Prototype juga mencakup armature awal dan ekspor GLB.
+- Primary body mesh memiliki 26 shape key untuk wajah, tubuh, payudara, abdomen, pinggang, pinggul, bokong, kulit, leher, punggung, lengan/tungkai, tangan, dan kaki.
+- Mesh strand rambut memiliki 2 morph target tambahan: panjang dan volume.
+- Rig prototype mencakup tulang jari, ibu jari, dan jari kaki individual; audit memeriksa binding mesh digit ke tulang masing-masing.
+- Registry morph target, state store, manifest aset, generator Blender, dan tes controller diperbarui agar kelompok target dikenali secara konsisten.
+- Prototype juga mencakup armature dan ekspor GLB.
 - Controller memeriksa morph target pada model yang dimuat dan melaporkan target yang tidak ditemukan.
 
 ## Status pengembangan
@@ -64,18 +69,22 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 | 14 modul anatomi pada antarmuka | Tersedia |
 | State store, preset usia, lock dan override | Diimplementasikan; pengujian integrasi berlanjut |
 | Generator model dasar Blender | Tersedia sebagai prototype |
-| Shape key/morph target prototype | 26 target terdaftar; perlu pemeriksaan deformasi visual |
+| Shape key/morph target prototype | 26 target tubuh + 2 target rambut terdaftar; perlu pemeriksaan deformasi visual |
 | Build dan deployment terbaru | Periksa [GitHub Actions](https://github.com/wmelda336-ops/Female-Human-Digital/actions) |
 | Editor material kulit/rambut dasar | Diimplementasikan; perlu QA pada GLB bertekstur |
 | Kontrol panjang/volume rambut kepala | Morph target nyata tersedia pada mesh strand prototype; perlu QA deformasi |
-| Shader mikro kulit prototype | Tersedia; bukan tekstur UV final |
-| Geometri scalp dan strand rambut prototype | Tersedia; rambut sisi/belakang diperpanjang, masih perlu peningkatan kualitas groom |
+| Peta tekstur kulit PBR | Base color, normal, roughness tertanam di GLB; belum peta hasil pemindaian dan belum ada AO |
+| Geometri scalp dan strand rambut prototype | Tersedia; panjang/volume dapat diedit, kualitas groom masih prototype |
 | Model anatomi fotorealistis produksi | Belum selesai |
 | Validasi anatomi dan kualitas deformasi | Belum selesai |
 
 **Penting:** preset usia berisi nilai awal ilustratif, bukan aturan biologis atau prediksi perubahan tubuh setiap orang. Morph target hanya menghasilkan perubahan visual jika model GLB yang dimuat memiliki nama target yang sesuai. Rambut tubuh, kepadatan/ketebalan rambut, dan detail anatomi eksternal tetap membutuhkan geometri, material, dan tekstur khusus; belum dinyatakan selesai hanya karena modulnya sudah ada. Prototype saat ini belum merupakan model fotorealistis atau model yang tervalidasi secara medis.
 
-## Model bawaan website\n\nPada deployment GitHub Pages, workflow mengambil GLB yang dihasilkan oleh job Blender dan menyalinnya ke `dist/assets/fhd_base_mesh_prototype.glb`. Viewer memuat aset tersebut secara otomatis. Untuk preview lokal, jalankan generator Blender terlebih dahulu dan salin GLB hasilnya ke `public/assets/fhd_base_mesh_prototype.glb`; jika aset lokal belum dibuat, gunakan tombol pemilih model untuk memuat GLB/GLTF. Model ini masih blockout prototype, bukan anatomi fotorealistis atau aset tervalidasi medis.\n\n## Cara menjalankan secara lokal
+## Model bawaan website
+
+Pada deployment GitHub Pages, workflow mengambil GLB yang dihasilkan oleh job Blender dan menyalinnya ke `dist/assets/fhd_base_mesh_prototype.glb`. Viewer memuat aset tersebut secara otomatis. Untuk preview lokal, jalankan generator Blender terlebih dahulu dan salin GLB hasilnya ke `public/assets/fhd_base_mesh_prototype.glb`; jika aset lokal belum dibuat, gunakan tombol pemilih model untuk memuat GLB/GLTF. Model ini masih blockout prototype, bukan anatomi fotorealistis atau aset tervalidasi medis.
+
+## Cara menjalankan secara lokal
 
 Persyaratan: Node.js versi yang kompatibel dengan Vite dan npm.
 
