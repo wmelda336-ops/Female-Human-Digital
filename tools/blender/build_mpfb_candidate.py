@@ -267,30 +267,50 @@ hair_bsdf = hair_mat.node_tree.nodes.get("Principled BSDF")
 hair_bsdf.inputs["Base Color"].default_value = (0.025, 0.012, 0.008, 1.0)
 hair_bsdf.inputs["Roughness"].default_value = 0.58
 
+# Keep the scalp cap close to the skull and sweep strands away from the face.
+scalp_center = Vector((head_center.x, head_center.y, head_max_z - head_rz * 0.45))
+scalp_rx = head_rx * 1.02
+scalp_ry = head_ry * 1.02
+scalp_rz = head_rz * 0.45
+
 random.seed(20270101)
 hair_curve = bpy.data.curves.new("FHD_Hair_Strands_Curve", type="CURVE")
 hair_curve.dimensions = "3D"
-hair_curve.resolution_u = 2
-hair_curve.bevel_depth = 0.00125
+hair_curve.resolution_u = 5
+hair_curve.bevel_depth = 0.00095
 hair_curve.bevel_resolution = 2
-for strand_index in range(900):
+for strand_index in range(1800):
     theta = random.uniform(0.0, math.tau)
-    phi = random.uniform(0.12, 1.42)
-    x = head_center.x + head_rx * 1.01 * math.sin(phi) * math.cos(theta)
-    y = head_center.y + head_ry * 1.01 * math.sin(phi) * math.sin(theta)
-    z = head_center.z + head_rz * 1.03 * math.cos(phi)
+    phi = random.uniform(0.10, 1.43)
+    x = scalp_center.x + scalp_rx * math.sin(phi) * math.cos(theta)
+    y = scalp_center.y + scalp_ry * math.sin(phi) * math.sin(theta)
+    z = scalp_center.z + scalp_rz * math.cos(phi)
     dx = math.cos(theta)
     dy = math.sin(theta)
-    points = [
-        (x, y, z),
-        (x + dx * 0.006, y + dy * 0.006, z - 0.055),
-        (x + dx * 0.018, y + dy * 0.018 + 0.012, z - 0.18),
-        (x + dx * 0.032, y + dy * 0.035 + 0.025, z - 0.36),
-    ]
-    spline = hair_curve.splines.new("POLY")
-    spline.points.add(len(points) - 1)
+    if dy < -0.35:
+        # Front strands turn outward and backward, ending above the eyes.
+        points = [
+            (x, y, z),
+            (x + dx * 0.008, y + 0.020, z - 0.025),
+            (x + dx * 0.020, y + 0.045, z - 0.060),
+            (x + dx * 0.034, y + 0.072, z - 0.105),
+        ]
+    else:
+        # Side and rear strands follow the head and fall toward the shoulders.
+        back_flow = 0.035 + max(0.0, dy) * 0.035
+        points = [
+            (x, y, z),
+            (x + dx * 0.008, y + dy * 0.018 + back_flow * 0.35, z - 0.045),
+            (x + dx * 0.022, y + dy * 0.040 + back_flow * 0.70, z - 0.16),
+            (x + dx * 0.040, y + dy * 0.068 + back_flow, z - 0.33),
+        ]
+    spline = hair_curve.splines.new("BEZIER")
+    spline.bezier_points.add(len(points) - 1)
     for point_index, point in enumerate(points):
-        spline.points[point_index].co = (*point, 1.0)
+        bezier_point = spline.bezier_points[point_index]
+        bezier_point.co = point
+        bezier_point.handle_left_type = "AUTO"
+        bezier_point.handle_right_type = "AUTO"
 hair_obj = bpy.data.objects.new("FHD_Hair_Strands", hair_curve)
 bpy.context.collection.objects.link(hair_obj)
 hair_obj.data.materials.append(hair_mat)
@@ -301,8 +321,8 @@ bpy.ops.object.convert(target="MESH")
 hair_obj = bpy.context.object
 hair_obj.name = "FHD_Hair_Strands"
 
-# A fitted dome covers the crown while the strand groom supplies silhouette and length.
-cap_vertices = [(head_center.x, head_center.y, head_center.z + head_rz * 1.03)]
+# A shallow fitted scalp dome follows only the crown, not the forehead or face.
+cap_vertices = [(scalp_center.x, scalp_center.y, scalp_center.z + scalp_rz)]
 cap_faces = []
 segments = 32
 rings = 12
@@ -311,9 +331,9 @@ for ring in range(1, rings + 1):
     for segment in range(segments):
         theta = math.tau * segment / segments
         cap_vertices.append((
-            head_center.x + head_rx * 1.035 * math.sin(phi) * math.cos(theta),
-            head_center.y + head_ry * 1.035 * math.sin(phi) * math.sin(theta),
-            head_center.z + head_rz * 1.035 * math.cos(phi)
+            scalp_center.x + scalp_rx * math.sin(phi) * math.cos(theta),
+            scalp_center.y + scalp_ry * math.sin(phi) * math.sin(theta),
+            scalp_center.z + scalp_rz * math.cos(phi)
         ))
 for segment in range(segments):
     cap_faces.append((0, 1 + segment, 1 + ((segment + 1) % segments)))
