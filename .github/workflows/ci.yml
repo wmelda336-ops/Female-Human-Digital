@@ -37,8 +37,8 @@ jobs:
       - name: Install Blender 4.2.5 and MPFB2 source
         run: |
           mkdir -p build
-          curl -fL --connect-timeout 20 --max-time 300 --retry 1 --retry-delay 2 \
-            https://download.blender.org/release/Blender4.2/blender-4.2.5-linux-x64.tar.xz \
+          curl -fL -A "Mozilla/5.0" -e "https://www.blender.org/" --connect-timeout 20 --max-time 300 --retry 1 --retry-delay 2 \
+            https://mirror.blender.org/release/Blender4.2/blender-4.2.5-linux-x64.tar.xz \
             -o build/blender-4.2.5-linux-x64.tar.xz
           tar -xf build/blender-4.2.5-linux-x64.tar.xz -C build
           git clone --depth 1 https://github.com/makehumancommunity/mpfb2.git build/mpfb2
