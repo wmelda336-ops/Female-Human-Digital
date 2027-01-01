@@ -17,7 +17,9 @@ REQUIRED_SHAPE_KEYS = [
     "Body_ShoulderWidth", "Body_TorsoVolume", "Body_ArmVolume", "Body_LegVolume",
     "Breast_Volume", "Breast_Ptosis", "Abdomen_Protrusion", "Abdomen_Laxity",
     "Abdomen_FoldDepth", "Waist_Width", "Hip_Width", "Buttock_Projection",
-    "Skin_FineWrinkle", "Skin_Laxity",
+    "Skin_FineWrinkle", "Skin_Laxity", "Neck_Width", "Neck_Length",
+    "Back_UpperVolume", "Back_LumbarCurve", "Limb_ArmLength", "Limb_LegLength",
+    "Hand_Size", "Foot_Size",
 ]
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -113,6 +115,15 @@ report["hairGeometry"] = {
 }
 report["hardGates"]["hairGeometryPresent"] = bool(hair_meshes) and report["hairGeometry"]["vertexCount"] > 0
 report["hardGates"]["hairMaterialPresent"] = bool(hair_meshes) and all(len(o.material_slots) > 0 for o in hair_meshes)
+report["hardGates"]["hairHeadSkinningPresent"] = bool(hair_meshes) and all(
+    next((item for item in report["meshes"] if item["object"] == obj.name), {}).get("unweightedVertices", 1) == 0
+    and bool(next((item for item in report["meshes"] if item["object"] == obj.name), {}).get("armatureModifiers"))
+    and next((item for item in report["meshes"] if item["object"] == obj.name), {}).get("nonNormalizedWeightedVertices", 1) == 0
+    and next((item for item in report["meshes"] if item["object"] == obj.name), {}).get("verticesOverFourInfluences", 1) == 0
+    for obj in hair_meshes
+)
+if not report["hardGates"]["hairHeadSkinningPresent"]:
+    report["warnings"].append("Hair meshes must have normalized vertex weights and an armature modifier.")
 report["passed"] = all(report["hardGates"].values())
 if not armatures:
     report["warnings"].append("No armature object found.")
