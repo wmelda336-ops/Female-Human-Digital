@@ -21,6 +21,27 @@ const MPFB_HAND_BONES = {
   ]
 };
 
+const MPFB_DIGIT_ALIASES = {
+  LeftThumb: ["finger1-1.L", "finger1-2.L", "finger1-3.L"],
+  LeftIndex: ["finger2-1.L", "finger2-2.L", "finger2-3.L"],
+  LeftMiddle: ["finger3-1.L", "finger3-2.L", "finger3-3.L"],
+  LeftRing: ["finger4-1.L", "finger4-2.L", "finger4-3.L"],
+  LeftLittle: ["finger5-1.L", "finger5-2.L", "finger5-3.L"],
+  RightThumb: ["finger1-1.R", "finger1-2.R", "finger1-3.R"],
+  RightIndex: ["finger2-1.R", "finger2-2.R", "finger2-3.R"],
+  RightMiddle: ["finger3-1.R", "finger3-2.R", "finger3-3.R"],
+  RightRing: ["finger4-1.R", "finger4-2.R", "finger4-3.R"],
+  RightLittle: ["finger5-1.R", "finger5-2.R", "finger5-3.R"],
+  LeftFinger_1: ["finger2-1.L", "finger2-2.L", "finger2-3.L"],
+  LeftFinger_2: ["finger3-1.L", "finger3-2.L", "finger3-3.L"],
+  LeftFinger_3: ["finger4-1.L", "finger4-2.L", "finger4-3.L"],
+  LeftFinger_4: ["finger5-1.L", "finger5-2.L", "finger5-3.L"],
+  RightFinger_1: ["finger2-1.R", "finger2-2.R", "finger2-3.R"],
+  RightFinger_2: ["finger3-1.R", "finger3-2.R", "finger3-3.R"],
+  RightFinger_3: ["finger4-1.R", "finger4-2.R", "finger4-3.R"],
+  RightFinger_4: ["finger5-1.R", "finger5-2.R", "finger5-3.R"]
+};
+
 export class RigController {
   constructor(root) {
     this.bones = new Map();
@@ -38,15 +59,14 @@ export class RigController {
       return true;
     }
     const toeMatch = /^(Left|Right)Toe_([1-5])$/.exec(boneName);
-    if (!toeMatch) return false;
-    const side = toeMatch[1] === "Left" ? "L" : "R";
-    const digit = toeMatch[2];
-    const names = [`toe${digit}-1.${side}`, `toe${digit}-2.${side}`, `toe${digit}-3.${side}`];
+    const names = MPFB_DIGIT_ALIASES[boneName] ?? (toeMatch
+      ? [`toe${toeMatch[2]}-1.${toeMatch[1] === "Left" ? "L" : "R"}`, `toe${toeMatch[2]}-2.${toeMatch[1] === "Left" ? "L" : "R"}`, `toe${toeMatch[2]}-3.${toeMatch[1] === "Left" ? "L" : "R"}`]
+      : []);
     let applied = 0;
     names.forEach((name, index) => {
-      const toeBone = this.bones.get(name);
-      if (!toeBone) return;
-      toeBone.rotation.x = amount * [0.72, 0.9, 1.0][index];
+      const segment = this.bones.get(name);
+      if (!segment) return;
+      segment.rotation.x = amount * [0.72, 0.9, 1.0][index];
       applied += 1;
     });
     return applied > 0;
