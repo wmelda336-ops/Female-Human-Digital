@@ -28,7 +28,35 @@ if (!morphBlock) {
   console.log("BLENDER SHAPE KEYS:", generatedMorphs.length);
   console.log("MORPH REGISTRY MATCH:", missingFromBlender.length === 0 && unexpectedInBlender.length === 0 ? "PASS" : "FAIL");
 }
-if (!manifest.requirements?.uvMap) errors.push("UV map requirement is missing");
+
+const requiredFunctions = [
+  "face_width", "cheek_volume", "eye_area", "lip_volume",
+  "shoulder_width", "torso_volume", "arm_volume", "leg_volume",
+  "breast_volume", "breast_ptosis", "abdomen_protrusion", "abdomen_laxity",
+  "abdomen_fold", "waist_width", "hip_width", "buttock_projection",
+  "fine_wrinkle", "skin_laxity"
+];
+if (morphBlock) {
+  const missingFunctions = requiredFunctions.filter((name) =>
+    !new RegExp(`function\\s+${name}\\s*\\(`).test(blenderScript)
+  );
+  if (missingFunctions.length) errors.push(`Missing deformation functions: ${missingFunctions.join(", ")}`);
+  if (!blenderScript.includes('body.shape_key_add(name="Basis"')) {
+    errors.push("Basis shape key creation is missing");
+  }
+  if (!blenderScript.includes("body.shape_key_add(name=name, from_mix=False)")) {
+    errors.push("Shape key creation routine is missing");
+  }
+  if (!/export_morph\\s*=\\s*True/.test(blenderScript)) {
+    errors.push("GLB export must enable morph targets");
+  }
+  if (!blenderScript.includes('key.value = 0.0')) {
+    errors.push("Generated shape keys must default to zero influence");
+  }
+  console.log("DEFORMATION FUNCTIONS:", requiredFunctions.length - missingFunctions.length, "/", requiredFunctions.length);
+  console.log("MORPH EXPORT ENABLED:", /export_morph\\s*=\\s*True/.test(blenderScript) ? "YES" : "NO");
+}
+\nif (!manifest.requirements?.uvMap) errors.push("UV map requirement is missing");
 if (!manifest.requirements?.armature) errors.push("Armature requirement is missing");
 if (manifest.requirements?.maximumSkinInfluencesPerVertex !== 4) {
   errors.push("Maximum skin influences must be 4");
