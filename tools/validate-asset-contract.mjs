@@ -49,6 +49,11 @@ const missingBodyHairTypes = requiredBodyHairTypes.filter((name) => !blenderScri
 if (missingBodyHairTypes.length) errors.push(`Missing body hair types: ${missingBodyHairTypes.join(", ")}`);
 console.log("BODY HAIR TYPES:", requiredBodyHairTypes.length - missingBodyHairTypes.length, "/", requiredBodyHairTypes.length);
 
+const requiredBreastDetailMorphs = manifest.breastDetailMorphTargets ?? [];
+const missingBreastDetailMorphs = requiredBreastDetailMorphs.filter((name) => !blenderScript.includes(name));
+if (missingBreastDetailMorphs.length) errors.push(`Missing breast detail morph targets: ${missingBreastDetailMorphs.join(", ")}`);
+console.log("BREAST DETAIL MORPHS:", requiredBreastDetailMorphs.length - missingBreastDetailMorphs.length, "/", requiredBreastDetailMorphs.length);
+
 const requiredIntimateMorphs = manifest.intimateMorphTargets ?? [];
 const missingIntimateMorphs = requiredIntimateMorphs.filter((name) => !blenderScript.includes(name));
 if (missingIntimateMorphs.length) errors.push(`Missing external anatomy morph targets: ${missingIntimateMorphs.join(", ")}`);
