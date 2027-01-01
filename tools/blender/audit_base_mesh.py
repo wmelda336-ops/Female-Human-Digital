@@ -154,8 +154,51 @@ report["handFootDigits"] = {
     "expectedMinimumObjects": 22,
 }
 report["hardGates"]["handFootDigitsPresent"] = len(digit_meshes) >= 22 and report["handFootDigits"]["vertexCount"] > 0
+
+required_digit_bones = []
+for side in ("Left", "Right"):
+    required_digit_bones.extend([side + "Finger_" + str(index) for index in range(1, 6)])
+    required_digit_bones.append(side + "Thumb")
+    required_digit_bones.extend([side + "Toe_" + str(index) for index in range(1, 6)])
+available_bones = {bone.name for armature in armatures for bone in armature.data.bones}
+digit_group_bindings = []
+for digit in digit_meshes:
+    parts = digit.name.split("_")
+    kind = parts[1] if len(parts) > 1 else ""
+    side = "Left" if len(parts) > 2 and parts[2] == "L" else "Right"
+    if kind == "Thumb":
+        expected_bone = side + "Thumb"
+    elif kind in ("Finger", "Toe") and len(parts) > 3:
+        expected_bone = side + kind + "_" + parts[3]
+    else:
+        expected_bone = ""
+    group_names = {group.name for group in digit.vertex_groups}
+    has_armature = any(mod.type == "ARMATURE" and mod.object in armatures for mod in digit.modifiers)
+    digit_group_bindings.append({
+        "object": digit.name,
+        "expectedBone": expected_bone,
+        "bonePresent": expected_bone in available_bones,
+        "vertexGroupPresent": expected_bone in group_names,
+        "armatureModifierPresent": has_armature,
+    })
+report["digitRig"] = {
+    "requiredBoneCount": len(required_digit_bones),
+    "presentBoneCount": sum(name in available_bones for name in required_digit_bones),
+    "fullyBoundDigitObjects": sum(
+        item["bonePresent"] and item["vertexGroupPresent"] and item["armatureModifierPresent"]
+        for item in digit_group_bindings
+    ),
+    "bindings": digit_group_bindings,
+}
+report["hardGates"]["digitRigPresent"] = (
+    all(name in available_bones for name in required_digit_bones)
+    and len(digit_meshes) >= 22
+    and all(item["bonePresent"] and item["vertexGroupPresent"] and item["armatureModifierPresent"] for item in digit_group_bindings)
+)
 if not report["hardGates"]["handFootDigitsPresent"]:
     report["warnings"].append("Separate finger, thumb and toe geometry is incomplete.")
+if not report["hardGates"]["digitRigPresent"]:
+    report["warnings"].append("Finger/thumb/toe meshes are not completely bound to their individual rig bones.")
 
 report["passed"] = all(report["hardGates"].values())
 if not armatures:
