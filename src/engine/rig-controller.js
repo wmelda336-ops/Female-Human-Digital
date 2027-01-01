@@ -31,10 +31,25 @@ export class RigController {
 
   setDigitCurl(boneName, value, multiplier = 1) {
     if (!Number.isFinite(value)) return false;
-    const bone = this.bones.get(boneName);
-    if (!bone) return false;
-    bone.rotation.x = Math.max(0, Math.min(1, value)) * 1.15 * multiplier;
-    return true;
+    const amount = Math.max(0, Math.min(1, value)) * 1.15 * multiplier;
+    const direct = this.bones.get(boneName);
+    if (direct) {
+      direct.rotation.x = amount;
+      return true;
+    }
+    const toeMatch = /^(Left|Right)Toe_([1-5])$/.exec(boneName);
+    if (!toeMatch) return false;
+    const side = toeMatch[1] === "Left" ? "L" : "R";
+    const digit = toeMatch[2];
+    const names = [`toe${digit}-1.${side}`, `toe${digit}-2.${side}`, `toe${digit}-3.${side}`];
+    let applied = 0;
+    names.forEach((name, index) => {
+      const toeBone = this.bones.get(name);
+      if (!toeBone) return;
+      toeBone.rotation.x = amount * [0.72, 0.9, 1.0][index];
+      applied += 1;
+    });
+    return applied > 0;
   }
 
   setFingerCurl(side, value) {
