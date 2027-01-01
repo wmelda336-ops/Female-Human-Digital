@@ -23,7 +23,7 @@ meta = bpy.data.metaballs.new("FHD_ContinuousBody_Meta")
 
 meta.resolution = 0.025
 meta.render_resolution = 0.018
-meta.threshold = 0.60
+meta.threshold = 0.52
 obj = bpy.data.objects.new("FHD_Body_Meta", meta)
 bpy.context.collection.objects.link(obj)
 
@@ -66,10 +66,10 @@ for sign in (-1, 1):
 for sign in (-1, 1):
     # Overlapping limb volumes deliberately extend into the torso so the
     # remeshed result forms continuous shoulder-to-hand geometry.
-    blob("shoulder", (sign*0.335, 0, 1.91), (0.125, 0.135, 0.140))
-    blob("upper_arm", (sign*0.415, 0, 1.66), (0.108, 0.108, 0.335))
-    blob("forearm", (sign*0.47, -0.005, 1.35), (0.086, 0.090, 0.315))
-    blob("hand", (sign*0.49, -0.035, 1.095), (0.102, 0.073, 0.125))
+    blob("shoulder", (sign*0.315, 0, 1.91), (0.145, 0.145, 0.150))
+    blob("upper_arm", (sign*0.395, 0, 1.66), (0.116, 0.112, 0.345))
+    blob("forearm", (sign*0.455, -0.005, 1.35), (0.092, 0.094, 0.325))
+    blob("hand", (sign*0.475, -0.040, 1.085), (0.112, 0.078, 0.132))
     # Five narrower, more clearly spaced finger blockout volumes.
     # The thumb is angled slightly away; detailed joints/nails remain future sculpt work.
     # Finger geometry is added as articulated meshes below; omitting duplicate
@@ -785,14 +785,14 @@ for side, suffix in [(-1, "L"), (1, "R")]:
     for index, (offset, length) in enumerate(zip(finger_offsets, finger_lengths)):
         make_digit(
             "FHD_Finger_{}_{}".format(suffix, index + 1),
-            (side * (0.49 + offset), -0.086, 1.020 - length * 0.18),
+            (side * (0.475 + offset), -0.095, 1.025 - length * 0.18),
             (0.014 if index else 0.016, 0.017, length),
             ("Left" if side < 0 else "Right") + "Finger_" + str(index + 1),
             mat
         )
     make_digit(
         "FHD_Thumb_" + suffix,
-        (side * 0.565, -0.083, 1.075),
+        (side * 0.555, -0.092, 1.075),
         (0.016, 0.016, 0.055),
         ("Left" if side < 0 else "Right") + "Thumb",
         mat
