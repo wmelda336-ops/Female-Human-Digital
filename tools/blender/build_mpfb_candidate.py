@@ -243,8 +243,9 @@ maximum = Vector(tuple(max(p[i] for p in corners) for i in range(3)))
 center = (minimum + maximum) * 0.5
 dims = maximum - minimum
 scene = bpy.context.scene
-scene.render.engine = "BLENDER_EEVEE"
-scene.eevee.taa_render_samples = 48
+scene.render.engine = "BLENDER_EEVEE_NEXT"
+if hasattr(scene, "eevee") and hasattr(scene.eevee, "taa_render_samples"):
+    scene.eevee.taa_render_samples = 48
 scene.render.resolution_x = 900
 scene.render.resolution_y = 1300
 scene.render.resolution_percentage = 100
