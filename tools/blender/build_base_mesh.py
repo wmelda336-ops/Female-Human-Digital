@@ -291,7 +291,7 @@ for vertex in body.data.vertices:
         co = vertex.co
         nearest = min(
             arm_data.bones,
-            key=lambda bone: (Vector(bone.head_local) + Vector(bone.tail_local)) * 0.5 - co
+            key=lambda bone: (((Vector(bone.head_local) + Vector(bone.tail_local)) * 0.5) - co).length_squared
         )
         fallback = next((g for g in groups if g.name == nearest.name), None)
         if fallback is None:
