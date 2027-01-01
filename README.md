@@ -13,7 +13,7 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 | [Status Build dan Pengujian](https://github.com/wmelda336-ops/Female-Human-Digital/actions) | Hasil build, test, audit aset Blender, dan deployment. |
 | [Rencana Proyek](docs/PROJECT_PLAN.md) | Tahapan dan target pengembangan. |
 | [Spesifikasi Anatomi](docs/ANATOMY_SPECIFICATION.md) | Cakupan 14 modul anatomi dan persyaratan sistem. |
-| [Panduan Pipeline Blender](docs/BLENDER_BASE_MESH_PIPELINE.md) | Cara kerja generator dan audit model 3D. |
+| [Panduan Pipeline Blender](docs/BLENDER_BASE_MESH_PIPELINE.md) | Cara kerja generator dan audit model 3D. |\n| [Rancangan Multi-Reference AI](docs/MULTI_REFERENCE_AI.md) | Arsitektur generator gambar AI dengan 6–10 foto referensi. |
 
 > **Catatan preview:** Website adalah versi pengembangan. Jika halaman belum menampilkan versi terbaru, periksa status workflow GitHub Actions dan tunggu deployment selesai.
 
