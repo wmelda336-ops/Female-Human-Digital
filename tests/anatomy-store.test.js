@@ -115,3 +115,14 @@ test("individual finger curl parameters remain independently editable", () => {
   assert.equal(hands.LeftFinger_2_Curl, 0.81);
   assert.equal(hands.RightThumb_Curl, 0.24);
 });
+
+
+test("individual toe pose parameters are stored in the feet module", () => {
+  const store = new AnatomyStore();
+  store.setParameter("feet", "LeftToe_1_Curl", 0.7);
+  store.setParameter("feet", "RightToe_5_Curl", 0.2);
+  store.setAgePreset("51–60");
+  const feet = store.getState().modules.feet.parameters;
+  assert.equal(feet.LeftToe_1_Curl, 0.7);
+  assert.equal(feet.RightToe_5_Curl, 0.2);
+});
