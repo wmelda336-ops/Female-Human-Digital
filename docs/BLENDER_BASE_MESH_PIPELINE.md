@@ -68,3 +68,7 @@ These additions are preview foundations only:
 - the hair meshes are weighted to the `Head` bone for head-following deformation, but still require visual pose testing;
 - final visual quality, collisions, topology, and material response require Blender review.
 \n\n## Head and scalp-cap preview correction\n\nThe first generated front/side preview showed the scalp cap extending too far down over the head and obscuring the face blockout. The generator now raises the cap boundary and shortens the strand distribution range. The preview camera also includes separate hair meshes in its framing. Re-render and inspect both views before treating this correction as visually accepted.\n
+
+## Silhouette and extremity refinement
+
+The January 2027 refinement narrows the prototype's shoulder/arm and lower-leg masses, shortens the neck blockout, softens the breast-volume ellipsoids, and adds separately weighted finger, thumb and toe meshes. The structural audit now checks that the expected digit geometry is present. These are silhouette improvements only: the hands and feet still need sculpted joints, nails, palm creases, arches, and pose/deformation QA; the face and skin still need production sculpting and authored texture maps.
