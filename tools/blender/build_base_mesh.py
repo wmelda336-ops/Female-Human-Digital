@@ -198,6 +198,44 @@ for polygon in strand_object.data.polygons:
 
 print("FHD_HAIR_GEOMETRY_CREATED:", len(scalp.data.vertices), "cap vertices;", len(strand_object.data.vertices), "strand vertices")
 
+# Distinct facial landmark meshes make the face readable in the viewport.
+# These are intentionally simple blockout forms; eyelids, lashes, tear ducts,
+# teeth, tongue and production facial topology remain future sculpt tasks.
+eye_white = bpy.data.materials.new("FHD_Eye_Sclera_Prototype")
+eye_white.diffuse_color = (0.88, 0.82, 0.72, 1.0)
+eye_white.use_nodes = True
+eye_white.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = (0.88, 0.82, 0.72, 1.0)
+iris_mat = bpy.data.materials.new("FHD_Iris_Prototype")
+iris_mat.diffuse_color = (0.20, 0.085, 0.035, 1.0)
+iris_mat.use_nodes = True
+iris_mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = (0.20, 0.085, 0.035, 1.0)
+pupil_mat = bpy.data.materials.new("FHD_Pupil_Prototype")
+pupil_mat.diffuse_color = (0.012, 0.009, 0.008, 1.0)
+pupil_mat.use_nodes = True
+pupil_mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = (0.012, 0.009, 0.008, 1.0)
+
+face_objects = []
+def make_face_sphere(name, location, scale, material):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, location=location)
+    part = bpy.context.object
+    part.name = name
+    part.scale = scale
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    part.data.materials.append(material)
+    for polygon in part.data.polygons:
+        polygon.use_smooth = True
+    face_objects.append(part)
+    return part
+
+for side, suffix in [(-1, "L"), (1, "R")]:
+    cx = side * 0.075
+    make_face_sphere("FHD_Eyeball_" + suffix, (cx, -0.174, 2.475), (0.034, 0.023, 0.021), eye_white)
+    make_face_sphere("FHD_Iris_" + suffix, (cx, -0.195, 2.475), (0.013, 0.006, 0.013), iris_mat)
+    make_face_sphere("FHD_Pupil_" + suffix, (cx, -0.200, 2.475), (0.0055, 0.003, 0.007), pupil_mat)
+
+print("FHD_FACE_LANDMARKS_CREATED:", len(face_objects), "separate eye/iris/pupil meshes")
+
+
 
 # Named shape keys for the first interactive deformation prototype.
 # These are deliberately broad, low-amplitude blockout controls, not anatomical finals.
@@ -403,7 +441,7 @@ bpy.ops.object.mode_set(mode="OBJECT")
 
 # Attach the separate hair meshes to the shared rig object and weight every
 # scalp/strand vertex to Head so the groom follows head motion in the GLB.
-for hair_object in (scalp, strand_object):
+for hair_object in (scalp, strand_object, *face_objects):
     hair_object.parent = rig
     head_group = hair_object.vertex_groups.new(name="Head")
     head_group.add(list(range(len(hair_object.data.vertices))), 1.0, "REPLACE")
@@ -462,7 +500,7 @@ print("FHD_VERTEX_WEIGHTS_NORMALIZED:", len(body.data.vertices))
 
 # Export and save.
 bpy.ops.object.select_all(action="DESELECT")
-for export_object in (body, rig, scalp, strand_object):
+for export_object in (body, rig, scalp, strand_object, *face_objects):
     export_object.select_set(True)
 bpy.context.view_layer.objects.active = body
 blend_path = os.path.join(OUT, "fhd_base_mesh_prototype.blend")
