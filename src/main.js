@@ -27,13 +27,13 @@ app.innerHTML = `
     </aside>
     <section class="main-panel">
       <div class="viewer-toolbar">
-        <div><strong id="active-title">Identity & Base Characteristics</strong><span id="viewer-subtitle">3D preview · asset not connected</span></div>
+        <div><strong id="active-title">Identity & Base Characteristics</strong><span id="viewer-subtitle">3D preview · loading default model</span></div>
         <div class="view-actions">
           <button data-view="front">Front</button><button data-view="back">Back</button><button data-view="left">Left</button><button data-view="right">Right</button><button id="reset-camera" aria-label="Reset camera">Reset view</button>
         </div>
       </div>
       <div id="viewer" class="viewer">
-        <div class="viewer-empty" id="viewer-empty"><div class="model-symbol">FHD</div><strong>3D model belum dimuat</strong><p>Unggah file GLB/GLTF untuk melihat model di ruang 3D.</p><label class="upload-button" for="model-file">Pilih model 3D</label><input id="model-file" type="file" accept=".glb,.gltf" /></div>
+        <div class="viewer-empty" id="viewer-empty"><div class="model-symbol">FHD</div><strong>Memuat model 3D bawaan…</strong><p>Jika model bawaan tidak tersedia, Anda dapat memilih file GLB/GLTF.</p><label class="upload-button" for="model-file">Pilih model 3D</label><input id="model-file" type="file" accept=".glb,.gltf" /></div>
         <div class="viewer-hint">Drag untuk rotasi · Scroll untuk zoom · Geser dua jari untuk pan</div>
       </div>
       <div class="status-line" id="viewer-status">Menunggu aset model 3D. Viewer dan kontrol kamera siap.</div>
@@ -59,6 +59,17 @@ const surfaceProfile = {
 const viewerHost = document.querySelector("#viewer");
 const viewer = new HumanViewer(viewerHost, (message) => {
   document.querySelector("#viewer-status").textContent = message;
+});
+
+const defaultModelUrl = import.meta.env.BASE_URL + "assets/fhd_base_mesh_prototype.glb";
+viewer.loadUrl(defaultModelUrl).then((loaded) => {
+  if (!loaded) return;
+  viewer.setSurfaceProfile(surfaceProfile);
+  const state = store.getState();
+  for (const module of ANATOMY_MODULES) {
+    for (const [name, value] of Object.entries(state.modules[module.id].parameters)) viewer.setMorphTarget(name, value);
+  }
+  document.querySelector("#viewer-subtitle").textContent = "3D preview · prototype model loaded";
 });
 
 const moduleList = document.querySelector("#module-list");
