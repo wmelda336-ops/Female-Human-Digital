@@ -72,3 +72,13 @@ test("reset section restores that section to the active age preset baseline", ()
   assert.equal(module.locked, false);
   assert.equal(module.manualOverride, false);
 });
+
+
+test("hair parameters belong to the hair module and reset with its active baseline", () => {
+  const store = new AnatomyStore();
+  store.setParameter("hair", "Hair_Length", 0.8);
+  store.setParameter("hair", "Hair_Volume", 0.6);
+  store.resetModule("hair");
+  assert.equal(store.getState().modules.hair.parameters.Hair_Length, 0);
+  assert.equal(store.getState().modules.hair.parameters.Hair_Volume, 0);
+});
