@@ -89,5 +89,9 @@
     "morph-targets-complete",
     "pbr-materials-present",
     "visual-deformation-qa-passed"
+  ],
+  "hairMorphTargets": [
+    "Hair_Length",
+    "Hair_Volume"
   ]
 }
