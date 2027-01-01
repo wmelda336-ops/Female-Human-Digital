@@ -104,3 +104,14 @@ test("manual finger pose is preserved when changing age presets", () => {
   assert.equal(hands.LeftFingerCurl, 0.65);
   assert.equal(hands.RightFingerCurl, 0.35);
 });
+
+
+test("individual finger curl parameters remain independently editable", () => {
+  const store = new AnatomyStore();
+  store.setParameter("hands", "LeftFinger_2_Curl", 0.81);
+  store.setParameter("hands", "RightThumb_Curl", 0.24);
+  store.setAgePreset("40–50");
+  const hands = store.getState().modules.hands.parameters;
+  assert.equal(hands.LeftFinger_2_Curl, 0.81);
+  assert.equal(hands.RightThumb_Curl, 0.24);
+});
