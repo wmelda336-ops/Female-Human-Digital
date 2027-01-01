@@ -448,7 +448,6 @@ hair_group = hair_obj.vertex_groups.new(name="head")
 hair_group.add(list(range(len(hair_obj.data.vertices))), 1.0, "REPLACE")
 hair_modifier = hair_obj.modifiers.new("FHD_Head_Armature", "ARMATURE")
 hair_modifier.object = rig
-hair_obj.parent = rig
 
 # Place sclera, irises and pupils inside the sculpted eye sockets.
 eye_band = [
@@ -490,7 +489,6 @@ def add_rigged_eye_sphere(name, location, scale, material):
     group.add(list(range(len(obj.data.vertices))), 1.0, "REPLACE")
     modifier = obj.modifiers.new("FHD_Head_Armature", "ARMATURE")
     modifier.object = rig
-    obj.parent = rig
     eye_objects.append(obj)
     return obj
 
