@@ -67,12 +67,13 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 | Shape key/morph target prototype | 26 target terdaftar; perlu pemeriksaan deformasi visual |
 | Build dan deployment terbaru | Periksa [GitHub Actions](https://github.com/wmelda336-ops/Female-Human-Digital/actions) |
 | Editor material kulit/rambut dasar | Diimplementasikan; perlu QA pada GLB bertekstur |
+| Kontrol panjang/volume rambut kepala | Morph target nyata tersedia pada mesh strand prototype; perlu QA deformasi |
 | Shader mikro kulit prototype | Tersedia; bukan tekstur UV final |
-| Geometri scalp dan strand rambut prototype | Tersedia sebagai blockout; scalp cap sedang diperbaiki agar wajah terlihat pada preview |
+| Geometri scalp dan strand rambut prototype | Tersedia; rambut sisi/belakang diperpanjang, masih perlu peningkatan kualitas groom |
 | Model anatomi fotorealistis produksi | Belum selesai |
 | Validasi anatomi dan kualitas deformasi | Belum selesai |
 
-**Penting:** preset usia berisi nilai awal ilustratif, bukan aturan biologis atau prediksi perubahan tubuh setiap orang. Morph target hanya menghasilkan perubahan visual jika model GLB yang dimuat memiliki nama target yang sesuai. Rambut dan detail anatomi eksternal tetap membutuhkan geometri, material, dan tekstur khusus; belum dinyatakan selesai hanya karena modulnya sudah ada. Prototype saat ini belum merupakan model fotorealistis atau model yang tervalidasi secara medis.
+**Penting:** preset usia berisi nilai awal ilustratif, bukan aturan biologis atau prediksi perubahan tubuh setiap orang. Morph target hanya menghasilkan perubahan visual jika model GLB yang dimuat memiliki nama target yang sesuai. Rambut tubuh, kepadatan/ketebalan rambut, dan detail anatomi eksternal tetap membutuhkan geometri, material, dan tekstur khusus; belum dinyatakan selesai hanya karena modulnya sudah ada. Prototype saat ini belum merupakan model fotorealistis atau model yang tervalidasi secara medis.
 
 ## Model bawaan website\n\nPada deployment GitHub Pages, workflow mengambil GLB yang dihasilkan oleh job Blender dan menyalinnya ke `dist/assets/fhd_base_mesh_prototype.glb`. Viewer memuat aset tersebut secara otomatis. Untuk preview lokal, jalankan generator Blender terlebih dahulu dan salin GLB hasilnya ke `public/assets/fhd_base_mesh_prototype.glb`; jika aset lokal belum dibuat, gunakan tombol pemilih model untuk memuat GLB/GLTF. Model ini masih blockout prototype, bukan anatomi fotorealistis atau aset tervalidasi medis.\n\n## Cara menjalankan secara lokal
 
