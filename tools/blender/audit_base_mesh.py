@@ -1,0 +1,114 @@
+"""Audit a generated Female Human Digital Blender asset without modifying it.
+
+Run:
+  blender -b build/fhd_base_mesh_prototype.blend --python tools/blender/audit_base_mesh.py
+
+Writes build/fhd_blender_asset_audit.json and exits non-zero when hard gates fail.
+The audit is structural; it cannot replace visual deformation/anatomy QA.
+"""
+import bpy
+import json
+import os
+import sys
+from collections import Counter
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+OUT_DIR = os.path.join(ROOT, "build")
+os.makedirs(OUT_DIR, exist_ok=True)
+
+meshes = [o for o in bpy.data.objects if o.type == "MESH"]
+armatures = [o for o in bpy.data.objects if o.type == "ARMATURE"]
+report = {
+    "schemaVersion": 1,
+    "blendFile": bpy.data.filepath,
+    "meshObjectCount": len(meshes),
+    "armatureCount": len(armatures),
+    "meshes": [],
+    "hardGates": {},
+    "warnings": [],
+}
+
+for obj in meshes:
+    mesh = obj.data
+    group_names = {g.index: g.name for g in obj.vertex_groups}
+    unweighted = 0
+    over_influenced = 0
+    non_normalized = 0
+    influence_histogram = Counter()
+    for vertex in mesh.vertices:
+        weights = [g.weight for g in vertex.groups if g.weight > 1e-8]
+        count = len(weights)
+        influence_histogram[str(count)] += 1
+        if count == 0:
+            unweighted += 1
+        if count > 4:
+            over_influenced += 1
+        total = sum(weights)
+        if count and abs(total - 1.0) > 1e-3:
+            non_normalized += 1
+
+    armature_modifiers = [
+        m.name for m in obj.modifiers
+        if m.type == "ARMATURE" and m.object and m.object.type == "ARMATURE"
+    ]
+    shape_keys = []
+    if mesh.shape_keys:
+        shape_keys = [key.name for key in mesh.shape_keys.key_blocks]
+    report["meshes"].append({
+        "object": obj.name,
+        "vertices": len(mesh.vertices),
+        "edges": len(mesh.edges),
+        "faces": len(mesh.polygons),
+        "uvLayers": [layer.name for layer in mesh.uv_layers],
+        "materialSlots": len(obj.material_slots),
+        "armatureModifiers": armature_modifiers,
+        "shapeKeys": shape_keys,
+        "unweightedVertices": unweighted,
+        "verticesOverFourInfluences": over_influenced,
+        "nonNormalizedWeightedVertices": non_normalized,
+        "influenceHistogram": dict(influence_histogram),
+    })
+
+primary = max(meshes, key=lambda o: len(o.data.vertices), default=None)
+if primary:
+    data = next(item for item in report["meshes"] if item["object"] == primary.name)
+    report["primaryMesh"] = primary.name
+    report["hardGates"] = {
+        "meshPresent": True,
+        "uvPresent": len(primary.data.uv_layers) > 0,
+        "armatureModifierPresent": bool(data["armatureModifiers"]),
+        "weightsPresent": data["unweightedVertices"] == 0,
+        "weightsNormalized": data["nonNormalizedWeightedVertices"] == 0,
+        "maxFourInfluences": data["verticesOverFourInfluences"] == 0,
+        "shapeKeysPresent": len(data["shapeKeys"]) > 1,
+        "materialPresent": data["materialSlots"] > 0,
+    }
+else:
+    report["hardGates"] = {
+        "meshPresent": False,
+        "uvPresent": False,
+        "armatureModifierPresent": False,
+        "weightsPresent": False,
+        "weightsNormalized": False,
+        "maxFourInfluences": False,
+        "shapeKeysPresent": False,
+        "materialPresent": False,
+    }
+
+report["passed"] = all(report["hardGates"].values())
+if not armatures:
+    report["warnings"].append("No armature object found.")
+if not report["hardGates"].get("shapeKeysPresent"):
+    report["warnings"].append("Morph/shape keys are absent; this is expected for the current blockout prototype.")
+report["warnings"].append("Structural checks do not prove anatomical accuracy or deformation quality.")
+
+path = os.path.join(OUT_DIR, "fhd_blender_asset_audit.json")
+with open(path, "w", encoding="utf-8") as handle:
+    json.dump(report, handle, indent=2)
+print("===== FHD BLENDER ASSET AUDIT =====")
+print(json.dumps(report, indent=2))
+print("AUDIT_JSON:", path)
+if not report["passed"]:
+    print("FHD_ASSET_AUDIT_FAILED")
+    sys.exit(1)
+print("FHD_ASSET_AUDIT_PASSED")
