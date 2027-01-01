@@ -207,6 +207,44 @@ def skin_laxity(p):
     w = gaussian(p.z, 1.20, 0.38) * gaussian(p.x, 0, 0.31)
     return vec(0, -0.008 * w, -0.012 * w)
 
+def neck_width(p):
+    w = gaussian(p.z, 2.16, 0.17) * gaussian(abs(p.x), 0.075, 0.10)
+    return vec((1 if p.x >= 0 else -1) * 0.025 * w, 0, 0)
+
+def neck_length(p):
+    w = gaussian(p.z, 2.17, 0.19) * gaussian(p.x, 0, 0.14)
+    return vec(0, 0, (p.z - 2.17) * 0.08 * w)
+
+def back_upper_volume(p):
+    w = gaussian(p.z, 1.72, 0.34) * gaussian(abs(p.x), 0.20, 0.24) * gaussian(p.y, 0.16, 0.16)
+    return vec(0, 0.025 * w, 0)
+
+def back_lumbar_curve(p):
+    w = gaussian(p.z, 1.28, 0.22) * gaussian(p.x, 0, 0.22) * gaussian(p.y, 0.16, 0.16)
+    return vec(0, 0.035 * w, 0)
+
+def arm_length(p):
+    w = gaussian(abs(p.x), 0.45, 0.16) * gaussian(p.z, 1.48, 0.48)
+    return vec(0, 0, (p.z - 1.55) * 0.07 * w)
+
+def leg_length(p):
+    w = gaussian(abs(p.x), 0.20, 0.17) * gaussian(p.z, 0.32, 0.62)
+    return vec(0, 0, (p.z - 0.55) * 0.07 * w)
+
+def hand_size(p):
+    total = vec()
+    for side in (-1, 1):
+        w = gaussian(p.x, side * 0.49, 0.12) * gaussian(p.z, 1.06, 0.18)
+        total += vec((p.x - side * 0.49) * 0.10 * w, (p.y + 0.025) * 0.10 * w, (p.z - 1.06) * 0.10 * w)
+    return total
+
+def foot_size(p):
+    total = vec()
+    for side in (-1, 1):
+        w = gaussian(p.x, side * 0.20, 0.15) * gaussian(p.z, -0.23, 0.12) * gaussian(p.y, -0.12, 0.24)
+        total += vec((p.x - side * 0.20) * 0.10 * w, (p.y + 0.12) * 0.12 * w, (p.z + 0.23) * 0.08 * w)
+    return total
+
 SHAPE_KEY_DEFORMERS = [
     ("Face_JawWidth", face_width),
     ("Face_CheekVolume", cheek_volume),
@@ -226,6 +264,14 @@ SHAPE_KEY_DEFORMERS = [
     ("Buttock_Projection", buttock_projection),
     ("Skin_FineWrinkle", fine_wrinkle),
     ("Skin_Laxity", skin_laxity),
+    ("Neck_Width", neck_width),
+    ("Neck_Length", neck_length),
+    ("Back_UpperVolume", back_upper_volume),
+    ("Back_LumbarCurve", back_lumbar_curve),
+    ("Limb_ArmLength", arm_length),
+    ("Limb_LegLength", leg_length),
+    ("Hand_Size", hand_size),
+    ("Foot_Size", foot_size),
 ]
 for key_name, deformer in SHAPE_KEY_DEFORMERS:
     add_shape_key(key_name, deformer)
