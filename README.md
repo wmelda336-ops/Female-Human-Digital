@@ -55,7 +55,7 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 - Modul Breast memiliki geometri areola dan nipple terpisah dengan morph target ukuran areola, proyeksi nipple, dan ukuran nipple.
 - Mesh strand scalp memiliki dua morph target untuk panjang dan volume; detail tekstur helai rambut belum tersedia.
 
-**Batasan:** peta kulit masih dibuat secara prosedural, bukan hasil pemindaian/foto kulit. AO map belum tersedia. Groom rambut masih prototype; kepadatan, ketebalan, tekstur helai, garis rambut, dan distribusi rambut tubuh belum menjadi sistem produksi.
+**Batasan:** peta kulit masih dibuat secara prosedural, bukan hasil pemindaian/foto kulit. AO map belum tersedia. Scalp groom masih prototype; density scalp, tekstur helai, garis rambut, dan distribusi rambut tubuh lengkap belum menjadi sistem produksi.
 
 ### Model 3D dan pipeline
 - Generator model dasar tersedia untuk Blender 4.x.
@@ -77,10 +77,11 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 | 14 modul anatomi pada antarmuka | Tersedia |
 | State store, preset usia, lock dan override | Diimplementasikan; pengujian integrasi berlanjut |
 | Generator model dasar Blender | Tersedia sebagai prototype |
-| Shape key/morph target prototype | 26 target tubuh + 2 target rambut terdaftar; perlu pemeriksaan deformasi visual |
+| Shape key/morph target prototype | 26 target tubuh + 2 rambut scalp + 3 detail breast + 5 anatomi eksternal; perlu pemeriksaan deformasi visual |
 | Build dan deployment terbaru | Periksa [GitHub Actions](https://github.com/wmelda336-ops/Female-Human-Digital/actions) |
 | Editor material kulit/rambut dasar | Diimplementasikan; perlu QA pada GLB bertekstur |
 | Kontrol panjang/volume rambut kepala | Morph target nyata tersedia pada mesh strand prototype; perlu QA deformasi |
+| Kontrol body hair | Density, thickness, length, warna/roughness, dan visibilitas per jenis tersedia melalui varian mesh |
 | Peta tekstur kulit PBR | Base color, normal, roughness tertanam di GLB; belum peta hasil pemindaian dan belum ada AO |
 | Geometri scalp dan strand rambut prototype | Tersedia; panjang/volume dapat diedit, kualitas groom masih prototype |
 | Geometri body hair vellus/terminal | Blockout tersedia dan dirig; density Low/Medium/High, thickness Fine/Thick, length Short/Long, visibilitas terpisah |
@@ -89,7 +90,7 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 | Model anatomi fotorealistis produksi | Belum selesai |
 | Validasi anatomi dan kualitas deformasi | Belum selesai |
 
-**Penting:** preset usia berisi nilai awal ilustratif, bukan aturan biologis atau prediksi perubahan tubuh setiap orang. Morph target hanya menghasilkan perubahan visual jika model GLB yang dimuat memiliki nama target yang sesuai. Distribusi rambut tubuh yang lebih lengkap, dan penyempurnaan anatomi eksternal masih membutuhkan geometri, material, tekstur, serta tinjauan anatomi khusus; blockout saat ini belum tervalidasi secara medis. Prototype saat ini belum merupakan model fotorealistis atau model yang tervalidasi secara medis.
+**Penting:** preset usia berisi nilai awal ilustratif, bukan aturan biologis atau prediksi perubahan tubuh setiap orang. Morph target hanya menghasilkan perubahan visual jika model GLB yang dimuat memiliki nama target yang sesuai. Distribusi rambut tubuh yang lebih lengkap dan penyempurnaan anatomi eksternal masih membutuhkan geometri, material, tekstur, serta tinjauan anatomi khusus; blockout saat ini belum tervalidasi secara medis. Prototype saat ini belum merupakan model fotorealistis atau model yang tervalidasi secara medis.
 
 ## Model bawaan website
 
