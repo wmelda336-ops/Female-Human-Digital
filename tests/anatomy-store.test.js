@@ -137,3 +137,14 @@ test("external anatomy morph parameters persist independently across age presets
   assert.equal(intimate.Intimate_LabiaVolume, 0.52);
   assert.equal(intimate.Intimate_AnalContour, 0.31);
 });
+
+
+test("manual areola and nipple settings persist across age presets", () => {
+  const store = new AnatomyStore();
+  store.setParameter("breast", "Breast_AreolaSize", 0.44);
+  store.setParameter("breast", "Breast_NippleProjection", 0.62);
+  store.setAgePreset("61–70");
+  const breast = store.getState().modules.breast.parameters;
+  assert.equal(breast.Breast_AreolaSize, 0.44);
+  assert.equal(breast.Breast_NippleProjection, 0.62);
+});
