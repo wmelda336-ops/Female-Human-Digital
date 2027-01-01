@@ -13,7 +13,7 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 | [Status Build dan Pengujian](https://github.com/wmelda336-ops/Female-Human-Digital/actions) | Hasil build, test, audit aset Blender, dan deployment. |
 | [Rencana Proyek](docs/PROJECT_PLAN.md) | Tahapan dan target pengembangan. |
 | [Spesifikasi Anatomi](docs/ANATOMY_SPECIFICATION.md) | Cakupan 14 modul anatomi dan persyaratan sistem. |
-| [Panduan Pipeline Blender](docs/BLENDER_BASE_MESH_PIPELINE.md) | Cara kerja generator dan audit model 3D. |
+| [Panduan Pipeline Blender](docs/BLENDER_BASE_MESH_PIPELINE.md) | Cara kerja generator dan audit model 3D. |\n| [Integrasi AI](docs/AI_INTEGRATION.md) | Panel perintah AI, backend aman, konfigurasi, dan batas integrasi. |
 
 > **Catatan preview:** Website adalah versi pengembangan. Jika halaman belum menampilkan versi terbaru, periksa status workflow GitHub Actions dan tunggu deployment selesai.
 
@@ -87,7 +87,7 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 | Geometri body hair vellus/terminal | Blockout tersedia dan dirig; density Low/Medium/High, thickness Fine/Thick, length Short/Long, visibilitas terpisah |
 | Geometri anatomi eksternal | Blockout dengan 5 morph target; wajib ditinjau dan disempurnakan secara anatomi |
 | Detail areola dan nipple | Geometri terpisah dengan 3 morph target; perlu QA anatomi dan visual |
-| Model anatomi fotorealistis produksi | Belum selesai |
+| Panel AI dan endpoint backend | Fondasi kode tersedia; perlu API key dan hosting backend |\n| Analisis gambar referensi oleh AI | Belum diaktifkan |\n| Model anatomi fotorealistis produksi | Belum selesai |
 | Validasi anatomi dan kualitas deformasi | Belum selesai |
 
 **Penting:** preset usia berisi nilai awal ilustratif, bukan aturan biologis atau prediksi perubahan tubuh setiap orang. Morph target hanya menghasilkan perubahan visual jika model GLB yang dimuat memiliki nama target yang sesuai. Distribusi rambut tubuh yang lebih lengkap dan penyempurnaan anatomi eksternal masih membutuhkan geometri, material, tekstur, serta tinjauan anatomi khusus; blockout saat ini belum tervalidasi secara medis. Prototype saat ini belum merupakan model fotorealistis atau model yang tervalidasi secara medis.
