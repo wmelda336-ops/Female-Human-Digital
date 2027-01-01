@@ -42,6 +42,13 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 
 **Batasan material:** pengaturan warna kulit masih berupa tint material, bukan sistem pigmentasi berbasis tekstur/UV yang lengkap. Peta tekstur GLB, pencahayaan, dan color management tetap memengaruhi hasil. Kontrol rambut hanya mengubah mesh rambut yang sudah tersedia; belum menghasilkan helai rambut, distribusi rambut tubuh, density, panjang, atau grooming.
 
+### Permukaan kulit dan geometri rambut prototype
+- Material kulit Blender memakai Noise Texture dan Bump berintensitas rendah untuk menguji detail mikro permukaan.
+- Generator membuat scalp cap dan strand rambut sederhana sebagai mesh terpisah, lalu memasukkannya ke GLB.
+- Audit struktur memeriksa keberadaan mesh rambut dan materialnya.
+
+**Batasan:** shader mikro bukan paket tekstur UV base-color/normal/roughness final. Groom rambut masih jarang, belum mencakup rambut tubuh, belum diikat ke tulang kepala secara independen, dan belum lolos QA visual.
+
 ### Model 3D dan pipeline
 - Generator model dasar tersedia untuk Blender 4.x.
 - Prototype memiliki shape key/morph target untuk wajah, tubuh, payudara, abdomen, pinggang, pinggul, bokong, kerutan/kelenturan kulit, leher, punggung, panjang lengan/tungkai, ukuran tangan, dan ukuran kaki.
@@ -60,6 +67,8 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 | Shape key/morph target prototype | 26 target terdaftar; perlu pemeriksaan deformasi visual |
 | Build dan deployment terbaru | Periksa [GitHub Actions](https://github.com/wmelda336-ops/Female-Human-Digital/actions) |
 | Editor material kulit/rambut dasar | Diimplementasikan; perlu QA pada GLB bertekstur |
+| Shader mikro kulit prototype | Tersedia; bukan tekstur UV final |
+| Geometri scalp dan strand rambut prototype | Tersedia sebagai blockout; QA visual belum selesai |
 | Model anatomi fotorealistis produksi | Belum selesai |
 | Validasi anatomi dan kualitas deformasi | Belum selesai |
 
