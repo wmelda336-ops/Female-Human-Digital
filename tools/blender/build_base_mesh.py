@@ -140,7 +140,7 @@ hair_vertices = []
 hair_faces = []
 ring_count, segment_count = 12, 48
 for ring in range(ring_count + 1):
-    phi = 0.035 + (1.82 * ring / ring_count)
+    phi = 0.035 + (1.25 * ring / ring_count)
     for segment in range(segment_count):
         theta = 2.0 * math.pi * segment / segment_count
         hair_vertices.append((
@@ -171,7 +171,7 @@ hair_curve.bevel_depth = 0.0017
 hair_curve.bevel_resolution = 1
 rng = __import__("random").Random(20270101)
 for strand_index in range(260):
-    phi = rng.uniform(0.18, 1.68)
+    phi = rng.uniform(0.18, 1.25)
     theta = rng.uniform(0.0, 2.0 * math.pi)
     spline = hair_curve.splines.new("POLY")
     spline.points.add(3)
