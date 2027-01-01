@@ -8,8 +8,7 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test",
-    "audit": "node tools/validate-asset-contract.mjs",
-    "start": "node api/server.mjs"
+    "audit": "node tools/validate-asset-contract.mjs"
   },
   "dependencies": {
     "three": "^0.171.0"
