@@ -125,7 +125,11 @@ export class HumanViewer {
     });
     for (const mesh of [...this.surfaceMeshes.skin, ...this.surfaceMeshes.hair]) {
       const source = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-      const copies = source.map((material) => material?.clone() ?? material);
+      const copies = source.map((material) => {
+        const copy = material?.clone() ?? material;
+        if (copy?.color) copy.userData.fhdBaseColor = copy.color.clone();
+        return copy;
+      });
       mesh.material = Array.isArray(mesh.material) ? copies : copies[0];
     }
     this.surfaceProfile = {
@@ -192,8 +196,14 @@ export class HumanViewer {
         const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
         for (const material of materials) {
           if (!material) continue;
-          if (material.color && color !== "#ffffff") material.color.set(color);
-          if ("roughness" in material && !material.roughnessMap) material.roughness = roughness;
+          if (material.color) {
+            if (color === "#ffffff" && material.userData.fhdBaseColor) {
+              material.color.copy(material.userData.fhdBaseColor);
+            } else {
+              material.color.set(color);
+            }
+          }
+          if ("roughness" in material) material.roughness = roughness;
           material.needsUpdate = true;
         }
       }
