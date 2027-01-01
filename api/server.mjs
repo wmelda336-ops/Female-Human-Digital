@@ -19,7 +19,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method !== "POST" || req.url !== "/api/anatomy-command") { res.writeHead(404, { "Content-Type": "application/json" }).end(JSON.stringify({ error: "Not found" })); return; }
   if (!apiKey) { res.writeHead(503, { "Content-Type": "application/json" }).end(JSON.stringify({ error: "OPENAI_API_KEY belum diatur pada backend." })); return; }
   let raw = "";
-  for await (const chunk of req) { raw += chunk; if (raw.length > 12000) { res.writeHead(413).end(); return; } }
+  for await (const chunk of req) { raw += chunk; if (raw.length > 18 * 1024 * 1024) { res.writeHead(413, { "Content-Type": "application/json" }).end(JSON.stringify({ error: "Ukuran total permintaan melebihi batas 18 MB." })); return; } }
   try {
     const body = JSON.parse(raw || "{}");
     if (typeof body.instruction !== "string" || !body.instruction.trim() || body.instruction.length > 1600) { res.writeHead(400, { "Content-Type": "application/json" }).end(JSON.stringify({ error: "Instruksi wajib diisi dan maksimal 1600 karakter." })); return; }
