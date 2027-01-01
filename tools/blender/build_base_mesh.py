@@ -299,6 +299,54 @@ for index, vertex in enumerate(strand_object.data.vertices):
     hair_volume_key.data[index].co.x = co.x * 1.18
     hair_volume_key.data[index].co.y = co.y * 1.12
 
+# Fine vellus hair on the torso and short terminal hair on the mons pubis.
+# These are subtle geometry prototypes, separate from scalp grooming.
+body_hair_objects = []
+def make_body_hair_object(name, filter_fn, strand_count, strand_length, seed):
+    candidates = [vertex for vertex in body.data.vertices if filter_fn(vertex.co)]
+    if not candidates:
+        return None
+    local_rng = __import__("random").Random(seed)
+    curve_data = bpy.data.curves.new(name + "_Curve", type="CURVE")
+    curve_data.dimensions = "3D"
+    curve_data.resolution_u = 1
+    curve_data.bevel_depth = 0.00045
+    curve_data.bevel_resolution = 1
+    for strand_index in range(min(strand_count, len(candidates))):
+        vertex = local_rng.choice(candidates)
+        root = vertex.co.copy()
+        normal = vertex.normal.normalized()
+        spline = curve_data.splines.new("POLY")
+        spline.points.add(1)
+        start = root + normal * 0.001
+        end = root + normal * strand_length
+        spline.points[0].co = (start.x, start.y, start.z, 1.0)
+        spline.points[1].co = (end.x, end.y, end.z, 1.0)
+    curve_object = bpy.data.objects.new(name, curve_data)
+    bpy.context.collection.objects.link(curve_object)
+    curve_object.data.materials.append(hair_mat)
+    bpy.ops.object.select_all(action="DESELECT")
+    curve_object.select_set(True)
+    bpy.context.view_layer.objects.active = curve_object
+    bpy.ops.object.convert(target="MESH")
+    mesh_object = bpy.context.object
+    mesh_object.name = name
+    for polygon in mesh_object.data.polygons:
+        polygon.use_smooth = True
+    body_hair_objects.append(mesh_object)
+    return mesh_object
+
+vellus_hair = make_body_hair_object(
+    "FHD_BodyHair_Vellus",
+    lambda p: 1.15 < p.z < 1.90 and abs(p.x) < 0.27 and abs(p.y) > 0.12,
+    360, 0.014, 20270102
+)
+terminal_hair = make_body_hair_object(
+    "FHD_BodyHair_Terminal",
+    lambda p: 0.68 < p.z < 0.90 and abs(p.x) < 0.13 and p.y < -0.15,
+    110, 0.022, 20270103
+)
+
 print("FHD_HAIR_GEOMETRY_CREATED:", len(scalp.data.vertices), "cap vertices;", len(strand_object.data.vertices), "strand vertices; 2 hair morphs")
 
 # Distinct facial landmark meshes make the face readable in the viewport.
@@ -650,6 +698,16 @@ for intimate_object in intimate_objects:
     hips_armature = intimate_object.modifiers.new("FHD_Intimate_Hips_Armature", "ARMATURE")
     hips_armature.object = rig
 
+for body_hair in body_hair_objects:
+    body_hair.parent = rig
+    hips_group = body_hair.vertex_groups.new(name="Hips")
+    spine_group = body_hair.vertex_groups.new(name="Spine1")
+    for vertex in body_hair.data.vertices:
+        group = hips_group if vertex.co.z < 1.42 else spine_group
+        group.add([vertex.index], 1.0, "REPLACE")
+    body_hair_armature = body_hair.modifiers.new("FHD_BodyHair_Armature", "ARMATURE")
+    body_hair_armature.object = rig
+
 # Separate, articulated-looking digit meshes improve the hand and foot silhouette.
 # They are deliberately separate from the remeshed body so fingers and toes remain readable.
 digit_objects = []
@@ -755,7 +813,7 @@ print("FHD_VERTEX_WEIGHTS_NORMALIZED:", len(body.data.vertices))
 
 # Export and save.
 bpy.ops.object.select_all(action="DESELECT")
-for export_object in (body, rig, scalp, strand_object, *face_objects, *intimate_objects, *digit_objects):
+for export_object in (body, rig, scalp, strand_object, *body_hair_objects, *face_objects, *intimate_objects, *digit_objects):
     export_object.select_set(True)
 bpy.context.view_layer.objects.active = body
 blend_path = os.path.join(OUT, "fhd_base_mesh_prototype.blend")
