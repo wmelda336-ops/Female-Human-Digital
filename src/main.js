@@ -1,6 +1,7 @@
 import { ANATOMY_MODULES, AGE_PRESETS } from "./data/anatomy-modules.js";
 import { AnatomyStore } from "./engine/anatomy-store.js";
 import { HumanViewer } from "./engine/viewer.js";
+import { MORPH_TARGETS } from "./engine/morph-target-controller.js";
 import "./styles.css";
 
 const app = document.querySelector("#app");
@@ -43,7 +44,7 @@ app.innerHTML = `
           <label class="toggle-row"><input type="checkbox" id="manual-override" /> Manual override</label>
           <button id="reset-section" class="secondary">Reset section</button>
         </div>
-        <p class="editor-note" id="editor-note">Parameter anatomi akan dihubungkan ke morph target, rig, dan material setelah aset produksi tersedia.</p>
+        <div id="morph-controls" class="morph-controls"></div><p class="editor-note" id="editor-note">Parameter anatomi akan dihubungkan ke morph target, rig, dan material setelah aset produksi tersedia.</p>
       </section>
     </section>
   </main>
@@ -68,9 +69,15 @@ function renderModules(state) {
   document.querySelector("#lock-module").checked = state.modules[selected.id].locked;
   document.querySelector("#manual-override").checked = state.modules[selected.id].manualOverride;
   document.querySelector("#age-preset").value = state.activeAgePreset;
+  const controls = document.querySelector("#morph-controls");
+  const targets = MORPH_TARGETS[selected.id] ?? [];
+  controls.innerHTML = targets.length ? targets.map((name) => {
+    const value = state.modules[selected.id].parameters[name] ?? 0;
+    return `<label class="morph-control"><span>${name.replaceAll("_", " ")}</span><input type="range" min="0" max="1" step="0.01" value="${value}" data-morph="${name}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}><output>${Math.round(value * 100)}%</output></label>`;
+  }).join("") : `<p class="editor-note">Belum ada morph target yang ditetapkan untuk modul ini.</p>`;
   document.querySelector("#editor-note").textContent = state.modules[selected.id].locked
     ? "Bagian terkunci. Aktifkan Manual Override untuk mengizinkan perubahan manual."
-    : "Kontrol status tersimpan. Deformasi mesh nyata memerlukan aset produksi dengan morph target, rig, dan material.";
+    : "Slider akan mengubah model hanya jika GLB yang dimuat memiliki morph target dengan nama yang cocok.";
 }
 
 store.subscribe(renderModules);
@@ -84,7 +91,23 @@ moduleList.addEventListener("click", (event) => {
 document.querySelector("#age-preset").addEventListener("change", (event) => store.setAgePreset(event.target.value));
 document.querySelector("#lock-module").addEventListener("change", (event) => store.setLocked(store.getState().selectedModule, event.target.checked));
 document.querySelector("#manual-override").addEventListener("change", (event) => store.setManualOverride(store.getState().selectedModule, event.target.checked));
-document.querySelector("#reset-section").addEventListener("click", () => store.resetModule(store.getState().selectedModule));
+document.querySelector("#morph-controls").addEventListener("input", (event) => {
+  const input = event.target.closest("[data-morph]");
+  if (!input) return;
+  const moduleId = store.getState().selectedModule;
+  const value = Number(input.value);
+  const appliedToState = store.setParameter(moduleId, input.dataset.morph, value);
+  const appliedToModel = viewer.setMorphTarget(input.dataset.morph, value);
+  const output = input.parentElement.querySelector("output");
+  if (output) output.textContent = `${Math.round(value * 100)}%`;
+  if (!appliedToModel && appliedToState) document.querySelector("#viewer-status").textContent = `Morph target ${input.dataset.morph} belum ditemukan pada GLB yang dimuat.`;
+});
+document.querySelector("#reset-section").addEventListener("click", () => {
+  const state = store.getState();
+  const moduleId = state.selectedModule;
+  for (const name of (MORPH_TARGETS[moduleId] ?? [])) viewer.setMorphTarget(name, 0);
+  store.resetModule(moduleId);
+});
 document.querySelector("#reset-age").addEventListener("click", () => store.resetAge());
 document.querySelector("#reset-all").addEventListener("click", () => store.resetAll());
 document.querySelector("#reset-camera").addEventListener("click", () => viewer.resetCamera());
