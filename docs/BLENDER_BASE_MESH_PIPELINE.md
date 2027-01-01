@@ -38,7 +38,7 @@ The audit writes `build/fhd_blender_asset_audit.json` and reports:
 - UV layers, material slots, armature modifiers, and shape keys;
 - vertices with no weights, vertices with more than four influences, and non-normalized weights.
 
-The audit exits with a non-zero status if any hard gate fails. The current blockout generator creates 18 prototype shape keys. A failed morph/shape-key gate indicates that generation or export needs investigation. A passing structural audit still does not certify anatomy, topology suitability, or deformation quality; those require visual review and pose tests.
+The audit exits with a non-zero status if any hard gate fails. The current blockout generator creates 26 prototype shape keys. A failed morph/shape-key gate indicates that generation or export needs investigation. A passing structural audit still does not certify anatomy, topology suitability, or deformation quality; those require visual review and pose tests.
 
 ## Rig naming contract
 
@@ -50,7 +50,7 @@ The generator now creates the 18 named shape keys declared in `src/data/producti
 
 These are **not finished anatomical morphs**. The current blockout has a simplified head and body silhouette; the keys need visual inspection, sculpt refinement, bilateral symmetry review and deformation tests. `Skin_FineWrinkle` and `Skin_Laxity` are only placeholder geometry tests; final skin aging should primarily use authored PBR texture maps and carefully controlled displacement where appropriate.
 
-After running the generator, inspect the Shape Keys panel and test each key at 0, 0.5 and 1.0. Then run the structural audit. The generator and audit have not been executed in this repository environment yet, so no generated asset or passing audit is being claimed.
+After running the generator, inspect the Shape Keys panel and test each key at 0, 0.5 and 1.0. Then run the structural audit. GitHub Actions has executed the generator and structural audit successfully. This verifies file generation and the declared structural gates only; it does not approve the visual result.
 
 
 ## GitHub Actions Blender run
@@ -60,10 +60,11 @@ The GitHub Actions workflow now installs Blender on an Ubuntu runner, executes t
 
 ## Procedural surface prototype update
 
-The generator now assigns a named skin material with a subtle procedural Noise-to-Bump shader and creates a separate scalp-cap mesh plus a low-density set of curved strand meshes. Both hair objects are parented to the starter rig object and exported with the GLB. The structural audit checks that hair geometry and material slots exist.
+The generator now assigns a named skin material with a subtle procedural Noise-to-Bump shader and creates a separate scalp-cap mesh plus a low-density set of curved strand meshes. Both hair objects are weighted fully to the `Head` vertex group, have armature modifiers, and are exported with the GLB. The audit checks for normalized hair weights and an armature modifier. The structural audit checks that hair geometry and material slots exist.
 
 These additions are preview foundations only:
 - the skin microtexture is shader-generated, not a baked UV base-color/normal/roughness texture set;
-- the scalp groom is a sparse prototype and does not represent realistic strand density, hairline refinement, or body-hair distribution;
-- the hair meshes are parented to the rig object, not yet weighted to the head bone for independent head animation;
+- the scalp groom is a sparse prototype and does not represent realistic strand density, hairline refinement, or body-hair distribution; a render review also found that the initial scalp-cap boundary obscured the face, so its coverage is being raised and must be re-rendered;
+- the hair meshes are weighted to the `Head` bone for head-following deformation, but still require visual pose testing;
 - final visual quality, collisions, topology, and material response require Blender review.
+\n\n## Head and scalp-cap preview correction\n\nThe first generated front/side preview showed the scalp cap extending too far down over the head and obscuring the face blockout. The generator now raises the cap boundary and shortens the strand distribution range. The preview camera also includes separate hair meshes in its framing. Re-render and inspect both views before treating this correction as visually accepted.\n
