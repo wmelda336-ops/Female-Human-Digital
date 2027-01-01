@@ -124,6 +124,24 @@ else:
         "materialPresent": False,
     }
 
+body_hair_meshes = [o for o in meshes if o.name.startswith("FHD_BodyHair_")]
+report["bodyHair"] = {
+    "meshObjects": [o.name for o in body_hair_meshes],
+    "vertexCount": sum(len(o.data.vertices) for o in body_hair_meshes),
+    "typesPresent": sorted(o.name.replace("FHD_BodyHair_", "") for o in body_hair_meshes),
+}
+report["hardGates"]["bodyHairGeometryPresent"] = (
+    {"Vellus", "Terminal"}.issubset(set(report["bodyHair"]["typesPresent"]))
+    and report["bodyHair"]["vertexCount"] > 0
+)
+report["hardGates"]["bodyHairRigPresent"] = bool(body_hair_meshes) and all(
+    bool({group.name for group in obj.vertex_groups}.intersection({"Hips", "Spine1"}))
+    and any(mod.type == "ARMATURE" and mod.object in armatures for mod in obj.modifiers)
+    for obj in body_hair_meshes
+)
+if not report["hardGates"]["bodyHairGeometryPresent"] or not report["hardGates"]["bodyHairRigPresent"]:
+    report["warnings"].append("Vellus/terminal body hair geometry or rig binding is incomplete.")
+
 hair_meshes = [o for o in meshes if "hair" in o.name.lower()]
 report["hairGeometry"] = {
     "meshObjects": [o.name for o in hair_meshes],
