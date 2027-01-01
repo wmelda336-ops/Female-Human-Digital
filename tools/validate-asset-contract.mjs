@@ -29,6 +29,13 @@ if (!morphBlock) {
   console.log("MORPH REGISTRY MATCH:", missingFromBlender.length === 0 && unexpectedInBlender.length === 0 ? "PASS" : "FAIL");
 }
 
+const requiredHairMorphs = manifest.hairMorphTargets ?? [];
+const missingHairMorphs = requiredHairMorphs.filter((name) =>
+  !blenderScript.includes(`strand_object.shape_key_add(name="${name}"`)
+);
+if (missingHairMorphs.length) errors.push(`Missing generated hair morph targets: ${missingHairMorphs.join(", ")}`);
+console.log("HAIR MORPH TARGETS:", requiredHairMorphs.length - missingHairMorphs.length, "/", requiredHairMorphs.length);
+
 const requiredFunctions = [
   "face_width", "cheek_volume", "eye_area", "lip_volume",
   "shoulder_width", "torso_volume", "arm_volume", "leg_volume",
