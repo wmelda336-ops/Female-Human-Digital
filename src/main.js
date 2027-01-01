@@ -61,13 +61,19 @@ const viewer = new HumanViewer(viewerHost, (message) => {
   document.querySelector("#viewer-status").textContent = message;
 });
 
+function applyParameter(name, value) {
+  if (name === "LeftFingerCurl") return viewer.setFingerCurl("Left", value) === 6;
+  if (name === "RightFingerCurl") return viewer.setFingerCurl("Right", value) === 6;
+  return applyParameter(name, value);
+}
+
 const defaultModelUrl = import.meta.env.BASE_URL + "assets/fhd_base_mesh_prototype.glb";
 viewer.loadUrl(defaultModelUrl).then((loaded) => {
   if (!loaded) return;
   viewer.setSurfaceProfile(surfaceProfile);
   const state = store.getState();
   for (const module of ANATOMY_MODULES) {
-    for (const [name, value] of Object.entries(state.modules[module.id].parameters)) viewer.setMorphTarget(name, value);
+    for (const [name, value] of Object.entries(state.modules[module.id].parameters)) applyParameter(name, value);
   }
   document.querySelector("#viewer-subtitle").textContent = "3D preview · prototype model loaded";
 });
@@ -87,7 +93,7 @@ function renderModules(state) {
   document.querySelector("#age-preset").value = state.activeAgePreset;
   // Reapply all stored values so presets, resets and loaded models stay synchronized.
   for (const module of ANATOMY_MODULES) {
-    for (const [name, value] of Object.entries(state.modules[module.id].parameters)) viewer.setMorphTarget(name, value);
+    for (const [name, value] of Object.entries(state.modules[module.id].parameters)) applyParameter(name, value);
   }
   const surfaceControls = document.querySelector("#surface-controls");
   if (selected.id === "identity") {
@@ -108,10 +114,16 @@ function renderModules(state) {
   }
   const controls = document.querySelector("#morph-controls");
   const targets = MORPH_TARGETS[selected.id] ?? [];
-  controls.innerHTML = targets.length ? targets.map((name) => {
+  const morphMarkup = targets.length ? targets.map((name) => {
     const value = state.modules[selected.id].parameters[name] ?? 0;
     return `<label class="morph-control"><span>${name.replaceAll("_", " ")}</span><input type="range" min="0" max="1" step="0.01" value="${value}" data-morph="${name}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}><output>${Math.round(value * 100)}%</output></label>`;
   }).join("") : `<p class="editor-note">Belum ada morph target yang ditetapkan untuk modul ini.</p>`;
+  const rigMarkup = selected.id === "hands" ? ["LeftFingerCurl", "RightFingerCurl"].map((name) => {
+    const value = state.modules.hands.parameters[name] ?? 0;
+    const label = name === "LeftFingerCurl" ? "Left finger curl" : "Right finger curl";
+    return `<label class="morph-control"><span>${label}</span><input type="range" min="0" max="1" step="0.01" value="${value}" data-rig="${name}" ${state.modules.hands.locked && !state.modules.hands.manualOverride ? "disabled" : ""}><output>${Math.round(value * 100)}%</output></label>`;
+  }).join("") : "";
+  controls.innerHTML = morphMarkup + rigMarkup;
   document.querySelector("#editor-note").textContent = state.modules[selected.id].locked
     ? "Bagian terkunci. Aktifkan Manual Override untuk mengizinkan perubahan manual."
     : "Slider akan mengubah model hanya jika GLB yang dimuat memiliki morph target dengan nama yang cocok.";
@@ -151,6 +163,15 @@ document.querySelector("#surface-controls").addEventListener("change", (event) =
   document.querySelector("#viewer-status").textContent = `Material diterapkan. Mesh kulit dikenali: ${counts.skinMeshes}; mesh rambut dikenali: ${counts.hairMeshes}.`;
 });
 document.querySelector("#morph-controls").addEventListener("input", (event) => {
+  const rigInput = event.target.closest("[data-rig]");
+  if (rigInput) {
+    const side = rigInput.dataset.rig.startsWith("Left") ? "Left" : "Right";
+    const applied = viewer.setFingerCurl(side, Number(rigInput.value));
+    const output = rigInput.parentElement.querySelector("output");
+    if (output) output.textContent = `${Math.round(Number(rigInput.value) * 100)}%`;
+    if (applied !== 6) document.querySelector("#viewer-status").textContent = `Rig jari ${side} belum lengkap pada GLB.`;
+    return;
+  }
   const input = event.target.closest("[data-morph]");
   if (!input) return;
   const moduleId = store.getState().selectedModule;
@@ -161,6 +182,11 @@ document.querySelector("#morph-controls").addEventListener("input", (event) => {
   if (!appliedToModel) document.querySelector("#viewer-status").textContent = `Morph target ${input.dataset.morph} belum ditemukan pada GLB yang dimuat.`;
 });
 document.querySelector("#morph-controls").addEventListener("change", (event) => {
+  const rigInput = event.target.closest("[data-rig]");
+  if (rigInput) {
+    store.setParameter("hands", rigInput.dataset.rig, Number(rigInput.value));
+    return;
+  }
   const input = event.target.closest("[data-morph]");
   if (!input) return;
   store.setParameter(store.getState().selectedModule, input.dataset.morph, Number(input.value));
@@ -182,7 +208,7 @@ document.querySelector("#model-file").addEventListener("change", async (event) =
     viewer.setSurfaceProfile(surfaceProfile);
     const state = store.getState();
     for (const module of ANATOMY_MODULES) {
-      for (const [name, value] of Object.entries(state.modules[module.id].parameters)) viewer.setMorphTarget(name, value);
+      for (const [name, value] of Object.entries(state.modules[module.id].parameters)) applyParameter(name, value);
     }
   }
 });
