@@ -77,14 +77,6 @@ jobs:
             -o build/blender-4.2.5-linux-x64.tar.xz
           tar -xf build/blender-4.2.5-linux-x64.tar.xz -C build
           git clone --depth 1 https://github.com/makehumancommunity/mpfb2.git build/mpfb2
-          mkdir -p build/skins01
-          if curl -fL -A "Mozilla/5.0" -e "https://static.makehumancommunity.org/assets/assetpacks/skins01.html" --connect-timeout 15 --max-time 90 --retry 1 --retry-delay 2 \
-            https://files1.makehumancommunity.org/asset_packs/skins01/skins01_cc0.zip \
-            -o build/skins01_cc0.zip; then
-            unzip -q build/skins01_cc0.zip -d build/skins01
-          else
-            echo "CC0 skin pack unavailable; using built-in PBR fallback."
-          fi
           build/blender-4.2.5-linux-x64/blender --command extension build \
             --source-dir build/mpfb2/src/mpfb \
             --output-filepath build/mpfb2.zip
