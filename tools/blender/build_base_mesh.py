@@ -43,10 +43,12 @@ blob("neck", (0, 0, 2.18), (0.115, 0.12, 0.20))
 blob("head", (0, -0.005, 2.43), (0.19, 0.18, 0.27))
 # arms, shoulders, elbows, wrists
 for sign in (-1, 1):
-    blob("shoulder", (sign*0.40, 0, 1.96), (0.19, 0.18, 0.18))
-    blob("upper_arm", (sign*0.53, 0, 1.68), (0.13, 0.13, 0.34))
-    blob("forearm", (sign*0.62, -0.005, 1.34), (0.105, 0.11, 0.31))
-    blob("hand", (sign*0.65, -0.025, 1.08), (0.09, 0.065, 0.16))
+    # Overlapping limb volumes deliberately extend into the torso so the
+    # remeshed result forms continuous shoulder-to-hand geometry.
+    blob("shoulder", (sign*0.34, 0, 1.91), (0.22, 0.19, 0.22))
+    blob("upper_arm", (sign*0.42, 0, 1.65), (0.145, 0.14, 0.34))
+    blob("forearm", (sign*0.47, -0.005, 1.34), (0.12, 0.12, 0.31))
+    blob("hand", (sign*0.49, -0.025, 1.08), (0.095, 0.075, 0.16))
     # legs with overlap into pelvis
     blob("thigh", (sign*0.20, 0.015, 0.60), (0.18, 0.18, 0.52))
     blob("calf", (sign*0.20, 0.025, 0.08), (0.115, 0.13, 0.42))
@@ -230,10 +232,10 @@ for sign, side in [(-1,"L"),(1,"R")]:
       (("Left" if side == "L" else "Right")+"Leg",(sign*.20,0,.43),(sign*.20,0,-.12),(("Left" if side == "L" else "Right")+"UpLeg")),
       (("Left" if side == "L" else "Right")+"Foot",(sign*.20,0,-.12),(sign*.20,-.24,-.22),(("Left" if side == "L" else "Right")+"Leg")),
       (("Left" if side == "L" else "Right")+"ToeBase",(sign*.20,-.20,-.22),(sign*.20,-.34,-.22),(("Left" if side == "L" else "Right")+"Foot")),
-      (("Left" if side == "L" else "Right")+"Shoulder",(sign*.34,0,1.98),(sign*.47,0,1.88),"Spine2"),
-      (("Left" if side == "L" else "Right")+"Arm",(sign*.47,0,1.88),(sign*.54,0,1.62),(("Left" if side == "L" else "Right")+"Shoulder")),
-      (("Left" if side == "L" else "Right")+"ForeArm",(sign*.54,0,1.62),(sign*.63,0,1.25),(("Left" if side == "L" else "Right")+"Arm")),
-      (("Left" if side == "L" else "Right")+"Hand",(sign*.63,0,1.25),(sign*.66,-.10,1.05),(("Left" if side == "L" else "Right")+"ForeArm"))
+      (("Left" if side == "L" else "Right")+"Shoulder",(sign*.27,0,1.98),(sign*.38,0,1.84),"Spine2"),
+      (("Left" if side == "L" else "Right")+"Arm",(sign*.38,0,1.84),(sign*.43,0,1.55),(("Left" if side == "L" else "Right")+"Shoulder")),
+      (("Left" if side == "L" else "Right")+"ForeArm",(sign*.43,0,1.55),(sign*.48,0,1.22),(("Left" if side == "L" else "Right")+"Arm")),
+      (("Left" if side == "L" else "Right")+"Hand",(sign*.48,0,1.22),(sign*.50,-.10,1.05),(("Left" if side == "L" else "Right")+"ForeArm"))
     ]
 edit = {}
 for name, head, tail, parent in bones:
