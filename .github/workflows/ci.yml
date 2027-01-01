@@ -60,34 +60,33 @@ jobs:
             build/fhd_preview_side.png
           if-no-files-found: warn
 
-  cc0-human-candidate:
+  mpfb-human-candidate:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Install Blender and download CC0 candidate
+      - name: Install Blender 4.2.5 and MPFB2 source
         run: |
-          sudo apt-get update
-          sudo apt-get install -y blender python3-numpy libegl1 libgl1
           mkdir -p build
           curl -fL --retry 3 --retry-delay 2 \
-            https://www.innerscene.com/api/library/female-base-mesh-3d-person-rigged-a-pose-dba97ed5/download \
-            -o build/female_base_mesh_cc0.glb
-          test -s build/female_base_mesh_cc0.glb
-          ls -lh build/female_base_mesh_cc0.glb
-      - name: Inspect and render CC0 human base mesh candidate
-        run: PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python tools/blender/inspect_cc0_base_mesh.py
-      - name: Upload CC0 candidate QA
+            https://download.blender.org/release/Blender4.2/blender-4.2.5-linux-x64.tar.xz \
+            -o build/blender-4.2.5-linux-x64.tar.xz
+          tar -xf build/blender-4.2.5-linux-x64.tar.xz -C build
+          git clone --depth 1 https://github.com/makehumancommunity/mpfb2.git build/mpfb2
+          build/blender-4.2.5-linux-x64/blender --version
+      - name: Generate and visually audit MPFB human candidate
+        run: build/blender-4.2.5-linux-x64/blender --background --python tools/blender/build_mpfb_candidate.py
+      - name: Upload MPFB candidate QA
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: fhd-cc0-human-candidate
+          name: fhd-mpfb-human-candidate
           path: |
-            build/female_base_mesh_cc0_report.json
-            build/female_base_mesh_cc0_front.png
-            build/female_base_mesh_cc0_side.png
-            build/female_base_mesh_cc0_candidate.blend
-            build/female_base_mesh_cc0.glb
+            build/fhd_mpfb_candidate_report.json
+            build/fhd_mpfb_candidate_front.png
+            build/fhd_mpfb_candidate_side.png
+            build/fhd_mpfb_candidate.blend
+            build/fhd_mpfb_candidate.glb
           if-no-files-found: warn
 
   deploy-preview:
