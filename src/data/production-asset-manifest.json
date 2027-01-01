@@ -111,5 +111,9 @@
     "Low",
     "Medium",
     "High"
+  ],
+  "bodyHairThicknessLevels": [
+    "Fine",
+    "Thick"
   ]
 }
