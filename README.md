@@ -34,6 +34,14 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 - Nilai parameter dibatasi pada rentang 0 sampai 1.
 - Perubahan parameter dapat disimpan pada state modul dan diterapkan ke viewer ketika target tersedia.
 
+### Editor material kulit dan rambut
+- Panel Identity menyediakan pemilih warna kulit dan kontrol roughness material.
+- Panel Hair menyediakan warna rambut, roughness, dan visibilitas mesh rambut yang sudah dikenali.
+- Material di-clone sekali ketika model dimuat agar perubahan editor tidak menimpa material sumber GLB.
+- Penerapan material bergantung pada penamaan mesh/material GLB. Mesh yang tidak memiliki nama yang dikenali tidak akan otomatis diubah.
+
+**Batasan material:** pengaturan warna kulit masih berupa tint material, bukan sistem pigmentasi berbasis tekstur/UV yang lengkap. Peta tekstur GLB, pencahayaan, dan color management tetap memengaruhi hasil. Kontrol rambut hanya mengubah mesh rambut yang sudah tersedia; belum menghasilkan helai rambut, distribusi rambut tubuh, density, panjang, atau grooming.
+
 ### Model 3D dan pipeline
 - Generator model dasar tersedia untuk Blender 4.x.
 - Prototype memiliki shape key/morph target untuk wajah, tubuh, payudara, abdomen, pinggang, pinggul, bokong, kerutan/kelenturan kulit, leher, punggung, panjang lengan/tungkai, ukuran tangan, dan ukuran kaki.
@@ -51,6 +59,7 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 | Generator model dasar Blender | Tersedia sebagai prototype |
 | Shape key/morph target prototype | 26 target terdaftar; perlu pemeriksaan deformasi visual |
 | Build dan deployment terbaru | Periksa [GitHub Actions](https://github.com/wmelda336-ops/Female-Human-Digital/actions) |
+| Editor material kulit/rambut dasar | Diimplementasikan; perlu QA pada GLB bertekstur |
 | Model anatomi fotorealistis produksi | Belum selesai |
 | Validasi anatomi dan kualitas deformasi | Belum selesai |
 
