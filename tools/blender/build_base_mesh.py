@@ -370,12 +370,12 @@ def make_intimate_sphere(name, location, scale, morph_name, strength=0.18, mater
     intimate_objects.append(part)
     return part
 
-make_intimate_sphere("FHD_Mons_Pubis", (0.0, -0.232, 0.815), (0.092, 0.036, 0.060), "Intimate_PubicMound", 0.22)
+make_intimate_sphere("FHD_Mons_Pubis", (0.0, -0.222, 0.815), (0.088, 0.030, 0.058), "Intimate_PubicMound", 0.22)
 for side, suffix in [(-1, "L"), (1, "R")]:
-    make_intimate_sphere("FHD_Labia_Majora_" + suffix, (side * 0.040, -0.246, 0.735), (0.034, 0.026, 0.088), "Intimate_LabiaVolume", 0.24)
-    make_intimate_sphere("FHD_Labia_Minora_" + suffix, (side * 0.019, -0.266, 0.742), (0.016, 0.013, 0.073), "Intimate_LabiaVolume", 0.24)
-make_intimate_sphere("FHD_Clitoral_Hood", (0.0, -0.273, 0.822), (0.019, 0.012, 0.020), "Intimate_ClitoralContour", 0.20)
-make_intimate_sphere("FHD_Perineum", (0.0, -0.230, 0.625), (0.036, 0.016, 0.032), "Intimate_PerinealContour", 0.18)
+    make_intimate_sphere("FHD_Labia_Majora_" + suffix, (side * 0.040, -0.205, 0.735), (0.030, 0.018, 0.078), "Intimate_LabiaVolume", 0.24)
+    make_intimate_sphere("FHD_Labia_Minora_" + suffix, (side * 0.019, -0.222, 0.742), (0.014, 0.010, 0.066), "Intimate_LabiaVolume", 0.24)
+make_intimate_sphere("FHD_Clitoral_Hood", (0.0, -0.225, 0.822), (0.018, 0.010, 0.018), "Intimate_ClitoralContour", 0.20)
+make_intimate_sphere("FHD_Perineum", (0.0, -0.115, 0.625), (0.030, 0.012, 0.028), "Intimate_PerinealContour", 0.18)
 
 perianal_mat = bpy.data.materials.new("FHD_Perianal_Tone_Prototype")
 perianal_mat.diffuse_color = (0.34, 0.20, 0.17, 1.0)
