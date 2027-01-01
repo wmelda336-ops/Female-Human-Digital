@@ -82,3 +82,14 @@ test("hair parameters belong to the hair module and reset with its active baseli
   assert.equal(store.getState().modules.hair.parameters.Hair_Length, 0);
   assert.equal(store.getState().modules.hair.parameters.Hair_Volume, 0);
 });
+
+
+test("age presets do not overwrite independently edited hair grooming", () => {
+  const store = new AnatomyStore();
+  store.setParameter("hair", "Hair_Length", 0.73);
+  store.setParameter("hair", "Hair_Volume", 0.42);
+  store.setAgePreset("61–70");
+  const hair = store.getState().modules.hair.parameters;
+  assert.equal(hair.Hair_Length, 0.73);
+  assert.equal(hair.Hair_Volume, 0.42);
+});
