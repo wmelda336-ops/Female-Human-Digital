@@ -14,7 +14,11 @@ const TARGET_MODULE = {
   Hair_Length: "hair", Hair_Volume: "hair"
 };
 
-constructor() {
+export class AnatomyStore {
+  #state = createInitialState();
+  #listeners = new Set();
+
+  constructor() {
     this.#applyAgePreset("20–30");
   }
 
