@@ -60,6 +60,36 @@ jobs:
             build/fhd_preview_side.png
           if-no-files-found: warn
 
+  cc0-human-candidate:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Blender and download CC0 candidate
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender libegl1 libgl1
+          mkdir -p build
+          curl -fL --retry 3 --retry-delay 2 \
+            https://www.innerscene.com/api/library/female-base-mesh-3d-person-rigged-a-pose-dba97ed5/download \
+            -o build/female_base_mesh_cc0.glb
+          test -s build/female_base_mesh_cc0.glb
+          ls -lh build/female_base_mesh_cc0.glb
+      - name: Inspect and render CC0 human base mesh candidate
+        run: blender --background --python tools/blender/inspect_cc0_base_mesh.py
+      - name: Upload CC0 candidate QA
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fhd-cc0-human-candidate
+          path: |
+            build/female_base_mesh_cc0_report.json
+            build/female_base_mesh_cc0_front.png
+            build/female_base_mesh_cc0_side.png
+            build/female_base_mesh_cc0_candidate.blend
+            build/female_base_mesh_cc0.glb
+          if-no-files-found: warn
+
   deploy-preview:
     concurrency:
       group: female-human-digital-pages
