@@ -5,10 +5,10 @@ const allowed = new Map(Object.entries(MORPH_TARGETS).flatMap(([moduleId, names]
 const endpoint = import.meta.env.VITE_AI_API_URL || "/api/anatomy-command";
 const roles = ["Wajah", "Tubuh", "Pakaian", "Outfit", "Pose", "Referensi umum"];
 
-function readImage(file) {
+function readImage(file, role) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve({ role: file._fhdRole, name: file.name, dataUrl: reader.result });
+    reader.onload = () => resolve({ role, name: file.name, dataUrl: reader.result });
     reader.onerror = () => reject(new Error(`Gagal membaca gambar ${file.name}`));
     reader.readAsDataURL(file);
   });
@@ -63,7 +63,7 @@ export function mountAiAssistant({ store, viewer, onApplied = () => {} }) {
     result.textContent = "Mengirim instruksi dan referensi ke backend AI…";
     try {
       const imageReferences = await Promise.all(files.map(async (file, index) => {
-        const loaded = await readImage(Object.assign(file, { _fhdRole: selectedRoles.get(index) || roles[0] }));
+        const loaded = await readImage(file, selectedRoles.get(index) || roles[0]);
         return { role: loaded.role, name: loaded.name, dataUrl: loaded.dataUrl };
       }));
       const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ instruction, agePreset: store.getState().activeAgePreset, imageReferences }) });
