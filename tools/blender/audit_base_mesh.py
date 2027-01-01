@@ -88,6 +88,15 @@ if primary is None or primary.type != "MESH":
 if primary:
     data = next(item for item in report["meshes"] if item["object"] == primary.name)
     report["primaryMesh"] = primary.name
+    texture_nodes = set()
+    for slot in primary.material_slots:
+        material = slot.material
+        if not material or not material.use_nodes:
+            continue
+        for node in material.node_tree.nodes:
+            if node.type == "TEX_IMAGE" and node.image:
+                texture_nodes.add(node.name)
+    report["skinTextureNodes"] = sorted(texture_nodes)
     report["hardGates"] = {
         "meshPresent": True,
         "armatureObjectPresent": len(armatures) > 0,
@@ -98,6 +107,9 @@ if primary:
         "maxFourInfluences": data["verticesOverFourInfluences"] == 0,
         "shapeKeysPresent": all(name in data["shapeKeys"] for name in REQUIRED_SHAPE_KEYS),
         "materialPresent": data["materialSlots"] > 0,
+        "skinBaseColorTexturePresent": "FHD_BaseColor_Texture" in texture_nodes,
+        "skinNormalTexturePresent": "FHD_Normal_Texture" in texture_nodes,
+        "skinRoughnessTexturePresent": "FHD_Roughness_Texture" in texture_nodes,
     }
 else:
     report["hardGates"] = {
