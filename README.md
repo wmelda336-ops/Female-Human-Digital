@@ -21,7 +21,7 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 
 ### Fondasi website
 - Aplikasi berbasis Vite dan Three.js.
-- Viewer 3D dengan rotasi, zoom, pan, reset kamera, dan sudut pandang depan, belakang, kiri, serta kanan.
+- Viewer 3D dengan rotasi, zoom, pan, reset kamera, dan sudut pandang depan, belakang, kiri, serta kanan.\n- Model Blender prototype otomatis dimuat sebagai model bawaan website; pengguna tetap dapat menggantinya dengan file GLB/GLTF lokal.
 - Unggah model lokal berformat GLB/GLTF.
 - Panel pemilihan modul anatomi dan editor parameter.
 - Kontrol Lock/Unlock, Manual Override, Reset Section, Reset Age, dan Reset All.
@@ -60,7 +60,7 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 
 | Komponen | Status |
 |---|---|
-| Fondasi website dan viewer 3D | Tersedia |
+| Fondasi website dan viewer 3D | Tersedia; model prototype dimuat otomatis saat deployment |
 | 14 modul anatomi pada antarmuka | Tersedia |
 | State store, preset usia, lock dan override | Diimplementasikan; pengujian integrasi berlanjut |
 | Generator model dasar Blender | Tersedia sebagai prototype |
@@ -74,7 +74,7 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 
 **Penting:** preset usia berisi nilai awal ilustratif, bukan aturan biologis atau prediksi perubahan tubuh setiap orang. Morph target hanya menghasilkan perubahan visual jika model GLB yang dimuat memiliki nama target yang sesuai. Rambut dan detail anatomi eksternal tetap membutuhkan geometri, material, dan tekstur khusus; belum dinyatakan selesai hanya karena modulnya sudah ada. Prototype saat ini belum merupakan model fotorealistis atau model yang tervalidasi secara medis.
 
-## Cara menjalankan secara lokal
+## Model bawaan website\n\nPada deployment GitHub Pages, workflow mengambil GLB yang dihasilkan oleh job Blender dan menyalinnya ke `dist/assets/fhd_base_mesh_prototype.glb`. Viewer memuat aset tersebut secara otomatis. Untuk preview lokal, jalankan generator Blender terlebih dahulu dan salin GLB hasilnya ke `public/assets/fhd_base_mesh_prototype.glb`; jika aset lokal belum dibuat, gunakan tombol pemilih model untuk memuat GLB/GLTF. Model ini masih blockout prototype, bukan anatomi fotorealistis atau aset tervalidasi medis.\n\n## Cara menjalankan secara lokal
 
 Persyaratan: Node.js versi yang kompatibel dengan Vite dan npm.
 
