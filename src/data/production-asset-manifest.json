@@ -95,5 +95,12 @@
   "hairMorphTargets": [
     "Hair_Length",
     "Hair_Volume"
+  ],
+  "intimateMorphTargets": [
+    "Intimate_PubicMound",
+    "Intimate_LabiaVolume",
+    "Intimate_ClitoralContour",
+    "Intimate_PerinealContour",
+    "Intimate_AnalContour"
   ]
 }
