@@ -23,3 +23,19 @@ The script writes outputs to `build/`.
 
 ## Limitations
 The generator is a blockout/prototype, not a finished anatomical model. It does not create detailed facial features, hands, feet, breasts, genital anatomy, hair grooming, age-related skin details, or a validated morph-target library. It must not be represented as photorealistic or medically validated.
+
+
+## Automated structural audit
+
+After generating or opening a Blender asset, run:
+
+```bash
+blender -b build/fhd_base_mesh_prototype.blend --python tools/blender/audit_base_mesh.py
+```
+
+The audit writes `build/fhd_blender_asset_audit.json` and reports:
+- mesh, vertex, edge, and face counts;
+- UV layers, material slots, armature modifiers, and shape keys;
+- vertices with no weights, vertices with more than four influences, and non-normalized weights.
+
+The audit exits with a non-zero status if any hard gate fails. The current blockout generator does not yet create shape keys, so a failed morph/shape-key gate is expected until the production morph library is authored. A passing structural audit still does not certify anatomy, topology suitability, or deformation quality; those require visual review and pose tests.
