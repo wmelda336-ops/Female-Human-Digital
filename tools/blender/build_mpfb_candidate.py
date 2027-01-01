@@ -4,6 +4,7 @@ import json
 import math
 import os
 import random
+import struct
 import sys
 import numpy as np
 from mathutils import Vector
@@ -257,9 +258,9 @@ def create_packed_texture(name, rgba, color_space):
     image.pack()
     return image
 
-base_image = create_packed_texture("FHD_Skin_BaseColor_2K", base_rgba, "sRGB")
-normal_image = create_packed_texture("FHD_Skin_Normal_2K", normal_rgba, "Non-Color")
-roughness_image = create_packed_texture("FHD_Skin_Roughness_2K", rough_rgba, "Non-Color")
+base_image = create_packed_texture("FHD_Skin_BaseColor_1K", base_rgba, "sRGB")
+normal_image = create_packed_texture("FHD_Skin_Normal_1K", normal_rgba, "Non-Color")
+roughness_image = create_packed_texture("FHD_Skin_Roughness_1K", rough_rgba, "Non-Color")
 
 skin = bpy.data.materials.new("FHD_Skin_Surface_MPFB_Candidate")
 skin.use_nodes = True
@@ -598,7 +599,60 @@ export_objects = [body, rig, hair_obj] + eye_objects + face_hair_objects
 for obj in export_objects:
     obj.select_set(True)
 bpy.context.view_layer.objects.active = body
-bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "fhd_mpfb_candidate.glb"), export_format="GLB", export_skins=True, export_morph=True, use_selection=True)
+glb_path = os.path.join(OUT, "fhd_mpfb_candidate.glb")
+bpy.ops.export_scene.gltf(filepath=glb_path, export_format="GLB", export_skins=True, export_morph=True, use_selection=True)
+
+# Inspect the actual exported GLB, not just the Blender source scene.
+with open(glb_path, "rb") as glb_file:
+    glb_data = glb_file.read()
+magic, glb_version, glb_length = struct.unpack_from("<4sII", glb_data, 0)
+if magic != b"glTF" or glb_version != 2 or glb_length != len(glb_data):
+    raise RuntimeError("Invalid GLB header or length")
+offset = 12
+gltf_json = None
+while offset < len(glb_data):
+    chunk_length, chunk_type = struct.unpack_from("<II", glb_data, offset)
+    offset += 8
+    chunk_data = glb_data[offset:offset + chunk_length]
+    if chunk_type == 0x4E4F534A:
+        gltf_json = json.loads(chunk_data.decode("utf-8"))
+        break
+    offset += chunk_length
+if gltf_json is None:
+    raise RuntimeError("GLB JSON chunk missing")
+image_count = len(gltf_json.get("images", []))
+texture_count = len(gltf_json.get("textures", []))
+joint_count = max((len(skin_data.get("joints", [])) for skin_data in gltf_json.get("skins", [])), default=0)
+morph_counts = [
+    len(primitive.get("targets", []))
+    for mesh_data in gltf_json.get("meshes", [])
+    for primitive in mesh_data.get("primitives", [])
+]
+max_morph_count = max(morph_counts, default=0)
+skin_materials = [
+    material for material in gltf_json.get("materials", [])
+    if "skin" in material.get("name", "").lower()
+]
+if image_count < 3 or texture_count < 3 or joint_count < 150 or max_morph_count < 50:
+    raise RuntimeError(
+        f"GLB audit failed: images={image_count}, textures={texture_count}, "
+        f"joints={joint_count}, maxMorphTargets={max_morph_count}"
+    )
+if not any(
+    material.get("pbrMetallicRoughness", {}).get("baseColorTexture")
+    and material.get("normalTexture")
+    for material in skin_materials
+):
+    raise RuntimeError("Exported skin material is missing base-color or normal texture maps")
+report["glbAudit"] = {
+    "bytes": len(glb_data),
+    "images": image_count,
+    "textures": texture_count,
+    "joints": joint_count,
+    "maxMorphTargetsOnMesh": max_morph_count
+}
+with open(os.path.join(OUT, "fhd_mpfb_candidate_report.json"), "w") as handle:
+    json.dump(report, handle, indent=2)
 
 # Studio preview, fitted to the complete rigged body.
 corners = []
