@@ -351,6 +351,51 @@ mouth_mat.diffuse_color = (0.16, 0.055, 0.045, 1.0)
 mouth_mat.use_nodes = True
 mouth_mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = (0.16, 0.055, 0.045, 1.0)
 
+# Non-sexual external anatomy blockout for educational visualization.
+# Separate objects carry their own morph keys and are weighted to the shared Hips bone.
+intimate_objects = []
+def make_intimate_sphere(name, location, scale, morph_name, strength=0.18, material=mat):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=20, location=location)
+    part = bpy.context.object
+    part.name = name
+    part.scale = scale
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    part.data.materials.append(material)
+    for polygon in part.data.polygons:
+        polygon.use_smooth = True
+    part.shape_key_add(name="Basis", from_mix=False)
+    key = part.shape_key_add(name=morph_name, from_mix=False)
+    for index, vertex in enumerate(part.data.vertices):
+        key.data[index].co = vertex.co * (1.0 + strength)
+    intimate_objects.append(part)
+    return part
+
+make_intimate_sphere("FHD_Mons_Pubis", (0.0, -0.232, 0.815), (0.092, 0.036, 0.060), "Intimate_PubicMound", 0.22)
+for side, suffix in [(-1, "L"), (1, "R")]:
+    make_intimate_sphere("FHD_Labia_Majora_" + suffix, (side * 0.040, -0.246, 0.735), (0.034, 0.026, 0.088), "Intimate_LabiaVolume", 0.24)
+    make_intimate_sphere("FHD_Labia_Minora_" + suffix, (side * 0.019, -0.266, 0.742), (0.016, 0.013, 0.073), "Intimate_LabiaVolume", 0.24)
+make_intimate_sphere("FHD_Clitoral_Hood", (0.0, -0.273, 0.822), (0.019, 0.012, 0.020), "Intimate_ClitoralContour", 0.20)
+make_intimate_sphere("FHD_Perineum", (0.0, -0.230, 0.625), (0.036, 0.016, 0.032), "Intimate_PerinealContour", 0.18)
+
+perianal_mat = bpy.data.materials.new("FHD_Perianal_Tone_Prototype")
+perianal_mat.diffuse_color = (0.34, 0.20, 0.17, 1.0)
+perianal_mat.use_nodes = True
+perianal_mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = (0.34, 0.20, 0.17, 1.0)
+bpy.ops.mesh.primitive_torus_add(
+    major_radius=0.020, minor_radius=0.004, major_segments=32, minor_segments=10,
+    location=(0.0, 0.235, 0.785), rotation=(-math.pi / 2.0, 0.0, 0.0)
+)
+anal_ring = bpy.context.object
+anal_ring.name = "FHD_Anal_Perianal_Ring"
+anal_ring.data.materials.append(perianal_mat)
+for polygon in anal_ring.data.polygons:
+    polygon.use_smooth = True
+anal_ring.shape_key_add(name="Basis", from_mix=False)
+anal_key = anal_ring.shape_key_add(name="Intimate_AnalContour", from_mix=False)
+for index, vertex in enumerate(anal_ring.data.vertices):
+    anal_key.data[index].co = vertex.co * 1.18
+intimate_objects.append(anal_ring)
+
 facial_detail_objects = []
 def make_facial_detail(name, location, scale, material):
     part = make_face_sphere(name, location, scale, material)
@@ -598,6 +643,13 @@ for hair_object in (scalp, strand_object, *face_objects):
     hair_armature = hair_object.modifiers.new("FHD_Hair_Head_Armature", "ARMATURE")
     hair_armature.object = rig
 
+for intimate_object in intimate_objects:
+    intimate_object.parent = rig
+    hips_group = intimate_object.vertex_groups.new(name="Hips")
+    hips_group.add(list(range(len(intimate_object.data.vertices))), 1.0, "REPLACE")
+    hips_armature = intimate_object.modifiers.new("FHD_Intimate_Hips_Armature", "ARMATURE")
+    hips_armature.object = rig
+
 # Separate, articulated-looking digit meshes improve the hand and foot silhouette.
 # They are deliberately separate from the remeshed body so fingers and toes remain readable.
 digit_objects = []
@@ -703,7 +755,7 @@ print("FHD_VERTEX_WEIGHTS_NORMALIZED:", len(body.data.vertices))
 
 # Export and save.
 bpy.ops.object.select_all(action="DESELECT")
-for export_object in (body, rig, scalp, strand_object, *face_objects, *digit_objects):
+for export_object in (body, rig, scalp, strand_object, *face_objects, *intimate_objects, *digit_objects):
     export_object.select_set(True)
 bpy.context.view_layer.objects.active = body
 blend_path = os.path.join(OUT, "fhd_base_mesh_prototype.blend")
