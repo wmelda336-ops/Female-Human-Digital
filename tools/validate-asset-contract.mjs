@@ -34,7 +34,7 @@ const requiredFunctions = [
   "shoulder_width", "torso_volume", "arm_volume", "leg_volume",
   "breast_volume", "breast_ptosis", "abdomen_protrusion", "abdomen_laxity",
   "abdomen_fold", "waist_width", "hip_width", "buttock_projection",
-  "fine_wrinkle", "skin_laxity"
+  "fine_wrinkle", "skin_laxity", "neck_width", "neck_length", "back_upper_volume", "back_lumbar_curve", "arm_length", "leg_length", "hand_size", "foot_size"
 ];
 if (morphBlock) {
   const missingFunctions = requiredFunctions.filter((name) =>
