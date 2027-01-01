@@ -51,7 +51,7 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 - Audit aset memeriksa ketiga node tekstur PBR tersebut pada material kulit.
 - Scalp cap dan strand rambut menjadi mesh terpisah; strand sisi/belakang dibuat lebih panjang.
 - Generator menambahkan geometri rambut vellus pada torso dan terminal hair prototype pada area mons pubis.
-- Body hair memiliki varian geometri density Low/Medium/High, thickness Fine/Thick, dan toggle visibilitas terpisah untuk vellus serta terminal hair.
+- Body hair memiliki varian geometri density Low/Medium/High, thickness Fine/Thick, length Short/Long, dan toggle visibilitas terpisah untuk vellus serta terminal hair.
 - Mesh strand scalp memiliki dua morph target untuk panjang dan volume; panjang body hair dan detail tekstur helai belum tersedia.
 
 **Batasan:** peta kulit masih dibuat secara prosedural, bukan hasil pemindaian/foto kulit. AO map belum tersedia. Groom rambut masih prototype; kepadatan, ketebalan, tekstur helai, garis rambut, dan distribusi rambut tubuh belum menjadi sistem produksi.
@@ -81,12 +81,12 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 | Kontrol panjang/volume rambut kepala | Morph target nyata tersedia pada mesh strand prototype; perlu QA deformasi |
 | Peta tekstur kulit PBR | Base color, normal, roughness tertanam di GLB; belum peta hasil pemindaian dan belum ada AO |
 | Geometri scalp dan strand rambut prototype | Tersedia; panjang/volume dapat diedit, kualitas groom masih prototype |
-| Geometri body hair vellus/terminal | Blockout tersedia dan dirig; density Low/Medium/High, thickness Fine/Thick, visibilitas terpisah |
+| Geometri body hair vellus/terminal | Blockout tersedia dan dirig; density Low/Medium/High, thickness Fine/Thick, length Short/Long, visibilitas terpisah |
 | Geometri anatomi eksternal | Blockout dengan 5 morph target; wajib ditinjau dan disempurnakan secara anatomi |
 | Model anatomi fotorealistis produksi | Belum selesai |
 | Validasi anatomi dan kualitas deformasi | Belum selesai |
 
-**Penting:** preset usia berisi nilai awal ilustratif, bukan aturan biologis atau prediksi perubahan tubuh setiap orang. Morph target hanya menghasilkan perubahan visual jika model GLB yang dimuat memiliki nama target yang sesuai. Panjang body hair, distribusi rambut tubuh yang lebih lengkap, dan penyempurnaan anatomi eksternal masih membutuhkan kontrol, geometri, material, tekstur, serta tinjauan anatomi khusus; blockout saat ini belum tervalidasi secara medis. Prototype saat ini belum merupakan model fotorealistis atau model yang tervalidasi secara medis.
+**Penting:** preset usia berisi nilai awal ilustratif, bukan aturan biologis atau prediksi perubahan tubuh setiap orang. Morph target hanya menghasilkan perubahan visual jika model GLB yang dimuat memiliki nama target yang sesuai. Distribusi rambut tubuh yang lebih lengkap, dan penyempurnaan anatomi eksternal masih membutuhkan geometri, material, tekstur, serta tinjauan anatomi khusus; blockout saat ini belum tervalidasi secara medis. Prototype saat ini belum merupakan model fotorealistis atau model yang tervalidasi secara medis.
 
 ## Model bawaan website
 
