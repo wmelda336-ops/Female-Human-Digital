@@ -565,6 +565,20 @@ for sign, side in [(-1,"L"),(1,"R")]:
       (("Left" if side == "L" else "Right")+"ForeArm",(sign*.43,0,1.55),(sign*.48,0,1.22),(("Left" if side == "L" else "Right")+"Arm")),
       (("Left" if side == "L" else "Right")+"Hand",(sign*.48,0,1.22),(sign*.50,-.10,1.05),(("Left" if side == "L" else "Right")+"ForeArm"))
     ]
+# Add articulated finger and toe bones so digit meshes are not rigidly tied to the palm/foot.
+for sign, side in [(-1, "L"), (1, "R")]:
+    prefix = "Left" if side == "L" else "Right"
+    for index, offset in enumerate([-0.060, -0.030, 0.0, 0.030, 0.060]):
+        bone_name = prefix + "Finger_" + str(index + 1)
+        x = sign * (0.49 + offset)
+        bones.append((bone_name, (x, -0.075, 1.065), (x, -0.085, 0.925), prefix + "Hand"))
+    bones.append((prefix + "Thumb", (sign * 0.565, -0.075, 1.105), (sign * 0.565, -0.090, 1.005), prefix + "Hand"))
+    for index in range(5):
+        medial_offset = (0.035 - index * 0.018) * sign
+        x = sign * 0.20 + medial_offset
+        bone_name = prefix + "Toe_" + str(index + 1)
+        bones.append((bone_name, (x, -0.315, -0.225), (x, -0.445, -0.225), prefix + "Foot"))
+
 edit = {}
 for name, head, tail, parent in bones:
     b = arm_data.edit_bones.new(name)
@@ -613,14 +627,14 @@ for side, suffix in [(-1, "L"), (1, "R")]:
             "FHD_Finger_{}_{}".format(suffix, index + 1),
             (side * (0.49 + offset), -0.085, 1.015 - length * 0.18),
             (0.016, 0.018, length),
-            "LeftHand" if side < 0 else "RightHand",
+            ("Left" if side < 0 else "Right") + "Finger_" + str(index + 1),
             mat
         )
     make_digit(
         "FHD_Thumb_" + suffix,
         (side * 0.565, -0.080, 1.075),
         (0.020, 0.018, 0.060),
-        "LeftHand" if side < 0 else "RightHand",
+        ("Left" if side < 0 else "Right") + "Thumb",
         mat
     )
     # Toe forms follow the foot's forward (-Y) direction; big toe sits medially.
@@ -631,7 +645,7 @@ for side, suffix in [(-1, "L"), (1, "R")]:
             "FHD_Toe_{}_{}".format(suffix, index + 1),
             (side * 0.20 + medial_offset, -0.365 - (0.012 if index == 0 else 0.0), -0.225),
             (0.020 if index == 0 else 0.014, toe_length * 0.82, 0.022),
-            "LeftFoot" if side < 0 else "RightFoot",
+            ("Left" if side < 0 else "Right") + "Toe_" + str(index + 1),
             mat
         )
 
