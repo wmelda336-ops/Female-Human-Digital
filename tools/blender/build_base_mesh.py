@@ -43,7 +43,7 @@ blob("chest", (0, -0.015, 1.91), (0.365, 0.215, 0.225))
 # Paired breast volumes blend into the chest wall to establish a readable
 # adult female torso silhouette without imposing a single ideal shape.
 for sign in (-1, 1):
-    blob("breast_volume", (sign*0.165, -0.165, 1.865), (0.148, 0.098, 0.118))
+    blob("breast_volume", (sign*0.165, -0.155, 1.865), (0.142, 0.082, 0.108))
 # Gluteal volumes add posterior pelvic contour and connect into the thighs.
 for sign in (-1, 1):
     blob("gluteal_volume", (sign*0.19, 0.145, 0.99), (0.215, 0.175, 0.22))
@@ -52,23 +52,23 @@ blob("neck_base", (0, 0.005, 2.075), (0.215, 0.165, 0.105))
 blob("head", (0, -0.005, 2.445), (0.285, 0.232, 0.325))
 # Facial blockout: integrated nose, cheeks, chin, ears, eye forms and lips.
 # Eye and mouth forms remain simplified landmarks pending detailed sculpt/texture work.
-blob("nose_bridge", (0, -0.165, 2.43), (0.040, 0.060, 0.095))
-blob("nose_tip", (0, -0.205, 2.385), (0.048, 0.050, 0.038))
+blob("nose_bridge", (0, -0.145, 2.43), (0.034, 0.048, 0.080))
+blob("nose_tip", (0, -0.180, 2.385), (0.040, 0.040, 0.032))
 blob("chin", (0, -0.125, 2.265), (0.105, 0.082, 0.060))
 blob("upper_lip", (0, -0.166, 2.325), (0.065, 0.035, 0.018))
 blob("lower_lip", (0, -0.164, 2.305), (0.060, 0.035, 0.018))
 for sign in (-1, 1):
-    blob("cheek", (sign*0.112, -0.105, 2.385), (0.072, 0.065, 0.065))
+    blob("cheek", (sign*0.108, -0.128, 2.385), (0.055, 0.044, 0.050))
     blob("ear", (sign*0.158, -0.005, 2.405), (0.034, 0.040, 0.060))
-    blob("eye", (sign*0.075, -0.157, 2.475), (0.038, 0.032, 0.028))
+    blob("eye", (sign*0.075, -0.150, 2.475), (0.032, 0.026, 0.023))
     blob("brow", (sign*0.075, -0.145, 2.515), (0.052, 0.028, 0.014))
 # arms, shoulders, elbows, wrists
 for sign in (-1, 1):
     # Overlapping limb volumes deliberately extend into the torso so the
     # remeshed result forms continuous shoulder-to-hand geometry.
-    blob("shoulder", (sign*0.34, 0, 1.91), (0.19, 0.17, 0.19))
-    blob("upper_arm", (sign*0.42, 0, 1.65), (0.122, 0.118, 0.34))
-    blob("forearm", (sign*0.47, -0.005, 1.34), (0.102, 0.102, 0.31))
+    blob("shoulder", (sign*0.34, 0, 1.91), (0.16, 0.15, 0.16))
+    blob("upper_arm", (sign*0.42, 0, 1.65), (0.108, 0.108, 0.34))
+    blob("forearm", (sign*0.47, -0.005, 1.34), (0.092, 0.094, 0.31))
     blob("hand", (sign*0.49, -0.025, 1.085), (0.098, 0.074, 0.145))
     # Five narrower, more clearly spaced finger blockout volumes.
     # The thumb is angled slightly away; detailed joints/nails remain future sculpt work.
