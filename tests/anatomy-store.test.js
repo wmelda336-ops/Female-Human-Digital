@@ -49,3 +49,26 @@ test("locked anatomy is preserved when an age preset changes", () => {
   store.setAgePreset("40–50");
   assert.equal(store.getState().modules.abdomen.parameters.Abdomen_Laxity, 0.10);
 });
+
+
+test("reset age reapplies the selected preset instead of switching to the youngest preset", () => {
+  const store = new AnatomyStore();
+  store.setAgePreset("61–70");
+  store.setParameter("abdomen", "Abdomen_Laxity", 0.02);
+  store.resetAge();
+  const state = store.getState();
+  assert.equal(state.activeAgePreset, "61–70");
+  assert.equal(state.modules.abdomen.parameters.Abdomen_Laxity, 0.34);
+});
+
+test("reset section restores that section to the active age preset baseline", () => {
+  const store = new AnatomyStore();
+  store.setAgePreset("51–60");
+  store.setParameter("abdomen", "Abdomen_Laxity", 0.91);
+  store.setLocked("abdomen", true);
+  store.resetModule("abdomen");
+  const module = store.getState().modules.abdomen;
+  assert.equal(module.parameters.Abdomen_Laxity, 0.22);
+  assert.equal(module.locked, false);
+  assert.equal(module.manualOverride, false);
+});
