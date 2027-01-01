@@ -30,3 +30,15 @@ test("finger curl clamps values and reports missing hands", () => {
   assert.ok(bones.filter((bone) => bone.name.startsWith("Right")).every((bone) => Math.abs(bone.rotation.x - 1.15) < 1e-9));
   assert.equal(controller.setFingerCurl("Unknown", 0.5), 0);
 });
+
+
+test("individual thumb and finger curl changes only the selected bone", () => {
+  const { bones, root } = createRig();
+  const controller = new RigController(root);
+  assert.equal(controller.setDigitCurl("LeftFinger_3", 0.4), true);
+  const selected = bones.find((bone) => bone.name === "LeftFinger_3");
+  const other = bones.find((bone) => bone.name === "LeftFinger_2");
+  assert.ok(Math.abs(selected.rotation.x - 0.46) < 1e-9);
+  assert.equal(other.rotation.x, 0);
+  assert.equal(controller.setDigitCurl("MissingBone", 0.5), false);
+});
