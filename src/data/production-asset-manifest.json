@@ -77,8 +77,7 @@
   "textureMaps": [
     "baseColor",
     "normal",
-    "roughness",
-    "ao"
+    "roughness"
   ],
   "qualityGates": [
     "glb-valid",
@@ -88,7 +87,10 @@
     "weights-normalized",
     "morph-targets-complete",
     "pbr-materials-present",
-    "visual-deformation-qa-passed"
+    "visual-deformation-qa-passed",
+    "skin-basecolor-map-present",
+    "skin-normal-map-present",
+    "skin-roughness-map-present"
   ],
   "hairMorphTargets": [
     "Hair_Length",
