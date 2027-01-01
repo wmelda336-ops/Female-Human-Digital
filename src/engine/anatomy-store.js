@@ -9,7 +9,11 @@ const TARGET_MODULE = {
   Breast_Volume: "breast", Breast_Ptosis: "breast",
   Abdomen_Protrusion: "abdomen", Abdomen_Laxity: "abdomen", Abdomen_FoldDepth: "abdomen",
   Waist_Width: "waist-hip", Hip_Width: "waist-hip", Buttock_Projection: "buttock",
-  Skin_FineWrinkle: "identity", Skin_Laxity: "identity"
+  Skin_FineWrinkle: "identity", Skin_Laxity: "identity",
+  Neck_Width: "neck", Neck_Length: "neck",
+  Back_UpperVolume: "back", Back_LumbarCurve: "back",
+  Limb_ArmLength: "limbs", Limb_LegLength: "limbs",
+  Hand_Size: "hands", Foot_Size: "feet"
 };
 
 export class AnatomyStore {
