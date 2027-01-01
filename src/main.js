@@ -46,6 +46,19 @@ app.innerHTML = `
         </div>
         <div id="morph-controls" class="morph-controls"></div><div id="surface-controls" class="surface-controls"></div><p class="editor-note" id="editor-note">Parameter anatomi akan dihubungkan ke morph target, rig, dan material setelah aset produksi tersedia.</p>
       </section>
+
+      <section class="ai-panel" aria-labelledby="ai-heading">
+        <div class="editor-title"><div><span class="eyebrow">AI ASSISTANT</span><h2 id="ai-heading">Perintah anatomi dengan AI</h2></div><span class="prototype-tag">OpenAI API</span></div>
+        <label class="ai-label" for="ai-endpoint">Alamat backend AI</label>
+        <input id="ai-endpoint" class="ai-text-input" type="url" inputmode="url" placeholder="https://nama-layanan.onrender.com" autocomplete="url">
+        <p class="ai-help">Masukkan alamat backend setelah layanan Node.js berhasil di-deploy. Jangan masukkan API key di sini.</p>
+        <label class="ai-label" for="ai-instruction">Instruksi</label>
+        <textarea id="ai-instruction" class="ai-textarea" rows="4" maxlength="1600" placeholder="Contoh: Jelaskan perubahan proporsi torso yang saya minta."></textarea>
+        <label class="ai-label" for="ai-images">Gambar referensi (maksimal 4, JPG/PNG/WebP, 3 MB per gambar)</label>
+        <input id="ai-images" class="ai-file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+        <div class="ai-actions"><button id="ai-submit" class="ai-submit">Kirim ke AI</button><span id="ai-status" role="status" aria-live="polite">Backend belum dikonfigurasi.</span></div>
+        <div id="ai-result" class="ai-result" aria-live="polite"></div>
+      </section>
     </section>
   </main>
   <footer>Female Human Digital · Development foundation · Production anatomy asset pending</footer>
@@ -284,5 +297,113 @@ document.querySelector("#model-file").addEventListener("change", async (event) =
     for (const module of ANATOMY_MODULES) {
       for (const [name, value] of Object.entries(state.modules[module.id].parameters)) applyParameter(name, value);
     }
+  }
+});
+
+
+// AI assistant: the endpoint URL is public configuration, never an API secret.
+const aiEndpointInput = document.querySelector("#ai-endpoint");
+const aiInstructionInput = document.querySelector("#ai-instruction");
+const aiImagesInput = document.querySelector("#ai-images");
+const aiSubmitButton = document.querySelector("#ai-submit");
+const aiStatus = document.querySelector("#ai-status");
+const aiResult = document.querySelector("#ai-result");
+try {
+  aiEndpointInput.value = localStorage.getItem("fhd-ai-endpoint") || "";
+} catch {
+  aiEndpointInput.value = "";
+}
+aiEndpointInput.addEventListener("change", () => {
+  const value = aiEndpointInput.value.trim().replace(/\\/+$/, "");
+  aiEndpointInput.value = value;
+  try { localStorage.setItem("fhd-ai-endpoint", value); } catch { /* storage is optional */ }
+});
+
+function readImageAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("Gagal membaca salah satu gambar."));
+    reader.readAsDataURL(file);
+  });
+}
+
+aiSubmitButton.addEventListener("click", async () => {
+  const endpoint = aiEndpointInput.value.trim().replace(/\\/+$/, "");
+  const instruction = aiInstructionInput.value.trim();
+  const files = Array.from(aiImagesInput.files || []);
+  aiResult.textContent = "";
+  if (!endpoint) {
+    aiStatus.textContent = "Masukkan alamat backend AI terlebih dahulu.";
+    aiEndpointInput.focus();
+    return;
+  }
+  try {
+    const parsedUrl = new URL(endpoint);
+    if (parsedUrl.protocol !== "https:" && parsedUrl.hostname !== "localhost") {
+      throw new Error("Alamat backend harus menggunakan HTTPS.");
+    }
+  } catch (error) {
+    aiStatus.textContent = error.message || "Alamat backend tidak valid.";
+    return;
+  }
+  if (!instruction) {
+    aiStatus.textContent = "Tulis instruksi terlebih dahulu.";
+    aiInstructionInput.focus();
+    return;
+  }
+  if (files.length > 4) {
+    aiStatus.textContent = "Pilih maksimal 4 gambar.";
+    return;
+  }
+  const validFiles = files.every(file =>
+    ["image/jpeg", "image/png", "image/webp"].includes(file.type) &&
+    file.size <= 3 * 1024 * 1024
+  );
+  if (!validFiles) {
+    aiStatus.textContent = "Gunakan JPG, PNG, atau WebP maksimal 3 MB per gambar.";
+    return;
+  }
+
+  aiSubmitButton.disabled = true;
+  aiStatus.textContent = "Mengirim instruksi ke AI…";
+  try {
+    const images = await Promise.all(files.map(readImageAsDataUrl));
+    const response = await fetch(endpoint + "/api/anatomy-command", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ instruction, images }),
+      signal: AbortSignal.timeout(90000)
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || `Backend merespons ${response.status}.`);
+    const changes = Array.isArray(payload.changes) ? payload.changes : [];
+    let applied = 0;
+    let skipped = 0;
+    const unavailable = [];
+    for (const change of changes) {
+      const moduleEntry = Object.entries(MORPH_TARGETS).find(([, targets]) => targets.includes(change.target));
+      if (!moduleEntry || !Number.isFinite(change.value)) { skipped += 1; continue; }
+      const [moduleId] = moduleEntry;
+      const current = store.getState().modules[moduleId];
+      if (current.locked && !current.manualOverride) { skipped += 1; continue; }
+      const value = Math.max(0, Math.min(1, Number(change.value)));
+      if (!store.setParameter(moduleId, change.target, value)) { skipped += 1; continue; }
+      if (viewer.setMorphTarget(change.target, value)) applied += 1;
+      else { unavailable.push(change.target); skipped += 1; }
+    }
+    aiResult.textContent = [
+      payload.explanation || "AI selesai memproses instruksi.",
+      `Perubahan diterapkan pada model: ${applied}.`,
+      skipped ? `Dilewati: ${skipped} (bagian terkunci atau target tidak tersedia).` : "",
+      unavailable.length ? `Morph target tidak ada pada model: ${unavailable.join(", ")}.` : ""
+    ].filter(Boolean).join("\\n");
+    aiStatus.textContent = "Permintaan AI selesai.";
+  } catch (error) {
+    aiStatus.textContent = error.name === "TimeoutError"
+      ? "Permintaan melewati batas waktu. Coba lagi."
+      : error.message || "Tidak dapat menghubungi backend AI.";
+  } finally {
+    aiSubmitButton.disabled = false;
   }
 });
