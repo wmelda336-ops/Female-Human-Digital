@@ -25,41 +25,6 @@ jobs:
       - name: Build application
         run: npm run build
 
-  blender-prototype:
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Install Blender and Python export dependency
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y blender python3-numpy libegl1 libgl1
-          blender --version
-          python3 -c "import numpy; print('System NumPy:', numpy.__version__)"
-      - name: Generate prototype mesh, rig and morph targets
-        run: PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python tools/blender/build_base_mesh.py
-      - name: Verify generated GLB exists
-        run: |
-          test -s build/fhd_base_mesh_prototype.blend
-          test -s build/fhd_base_mesh_prototype.glb
-          ls -lh build/fhd_base_mesh_prototype.blend build/fhd_base_mesh_prototype.glb
-      - name: Run structural Blender audit (required)
-        run: PYTHONPATH=/usr/lib/python3/dist-packages blender --background build/fhd_base_mesh_prototype.blend --python tools/blender/audit_base_mesh.py
-      - name: Render front and side visual QA previews
-        run: PYTHONPATH=/usr/lib/python3/dist-packages blender --background build/fhd_base_mesh_prototype.blend --python tools/blender/render_preview.py
-      - name: Upload prototype and audit report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: fhd-blender-prototype
-          path: |
-            build/fhd_base_mesh_prototype.blend
-            build/fhd_base_mesh_prototype.glb
-            build/fhd_blender_asset_audit.json
-            build/fhd_preview_front.png
-            build/fhd_preview_side.png
-          if-no-files-found: warn
-
   mpfb-human-candidate:
     runs-on: ubuntu-24.04
     steps:
@@ -103,7 +68,7 @@ jobs:
       group: female-human-digital-pages
       cancel-in-progress: false
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [validate, blender-prototype]
+    needs: [validate, mpfb-human-candidate]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -123,16 +88,16 @@ jobs:
         run: npm install
       - name: Build preview website
         run: npm run build
-      - name: Download generated Blender model
+      - name: Download generated rigged human model
         uses: actions/download-artifact@v4
         with:
-          name: fhd-blender-prototype
+          name: fhd-mpfb-human-candidate
           path: build
       - name: Install the default 3D model into the website
         run: |
           mkdir -p dist/assets
-          test -s build/fhd_base_mesh_prototype.glb
-          cp build/fhd_base_mesh_prototype.glb dist/assets/fhd_base_mesh_prototype.glb
+          test -s build/fhd_mpfb_candidate.glb
+          cp build/fhd_mpfb_candidate.glb dist/assets/fhd_base_mesh_prototype.glb
           ls -lh dist/assets/fhd_base_mesh_prototype.glb
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
