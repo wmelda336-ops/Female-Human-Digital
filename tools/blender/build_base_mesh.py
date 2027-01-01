@@ -343,7 +343,7 @@ vellus_hair = make_body_hair_object(
 )
 terminal_hair = make_body_hair_object(
     "FHD_BodyHair_Terminal",
-    lambda p: 0.68 < p.z < 0.90 and abs(p.x) < 0.13 and p.y < -0.15,
+    lambda p: 0.60 < p.z < 0.95 and abs(p.x) < 0.22 and p.y < -0.05,
     110, 0.022, 20270103
 )
 
