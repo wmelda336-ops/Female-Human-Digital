@@ -135,6 +135,7 @@ report["hardGates"]["bodyHairGeometryPresent"] = (
     {"Vellus", "Terminal"}.issubset(set(report["bodyHair"]["typesPresent"]))
     and report["bodyHair"]["vertexCount"] > 0
 )
+report["hardGates"]["bodyHairDensityLevelsPresent"] = {"Low", "Medium", "High"}.issubset(set(report["bodyHair"]["densityLevels"]))
 report["hardGates"]["bodyHairRigPresent"] = bool(body_hair_meshes) and all(
     bool({group.name for group in obj.vertex_groups}.intersection({"Hips", "Spine1"}))
     and any(mod.type == "ARMATURE" and mod.object in armatures for mod in obj.modifiers)
