@@ -210,20 +210,25 @@ hair_curve.resolution_u = 1
 hair_curve.bevel_depth = 0.0014
 hair_curve.bevel_resolution = 1
 rng = __import__("random").Random(20270101)
-for strand_index in range(1050):
+for strand_index in range(1350):
     theta = rng.uniform(0.0, 2.0 * math.pi)
     front = max(0.0, -math.sin(theta))
-    phi = rng.uniform(0.12, 1.46 - 0.46 * front)
+    back = max(0.0, math.sin(theta))
+    side = abs(math.cos(theta))
+    phi = rng.uniform(0.12, 1.42 - 0.42 * front)
+    # Shorter fringe at the forehead, longer fall at the sides and back.
+    strand_length = 0.10 + 0.54 * back + 0.20 * side * (1.0 - front)
     spline = hair_curve.splines.new("POLY")
-    spline.points.add(3)
-    for point_index in range(4):
-        t = point_index / 3.0
-        p = phi + 0.075 * t
-        a = theta + 0.10 * t
-        radius = 1.0 + 0.008 * t
-        x = 0.196 * radius * math.sin(p) * math.cos(a)
-        y = -0.005 + 0.186 * radius * math.sin(p) * math.sin(a) + 0.018 * t
-        z = 2.43 + 0.273 * radius * math.cos(p) - 0.022 * t
+    spline.points.add(6)
+    for point_index in range(7):
+        t = point_index / 6.0
+        p = phi + 0.12 * t
+        a = theta + 0.055 * t
+        radius = 1.0 + 0.14 * t
+        wave = math.sin(t * math.pi * 2.0 + strand_index * 0.17) * 0.008 * t
+        x = 0.196 * radius * math.sin(p) * math.cos(a) + wave
+        y = -0.005 + 0.186 * radius * math.sin(p) * math.sin(a) + 0.035 * t + 0.20 * back * t
+        z = 2.43 + 0.273 * radius * math.cos(p) - strand_length * t
         spline.points[point_index].co = (x, y, z, 1.0)
 strand_object = bpy.data.objects.new("FHD_Hair_Strands_Prototype", hair_curve)
 bpy.context.collection.objects.link(strand_object)
