@@ -126,3 +126,14 @@ test("individual toe pose parameters are stored in the feet module", () => {
   assert.equal(feet.LeftToe_1_Curl, 0.7);
   assert.equal(feet.RightToe_5_Curl, 0.2);
 });
+
+
+test("external anatomy morph parameters persist independently across age presets", () => {
+  const store = new AnatomyStore();
+  store.setParameter("intimate", "Intimate_LabiaVolume", 0.52);
+  store.setParameter("intimate", "Intimate_AnalContour", 0.31);
+  store.setAgePreset("61–70");
+  const intimate = store.getState().modules.intimate.parameters;
+  assert.equal(intimate.Intimate_LabiaVolume, 0.52);
+  assert.equal(intimate.Intimate_AnalContour, 0.31);
+});
