@@ -163,7 +163,7 @@ if not armatures:
 if not report["hardGates"].get("shapeKeysPresent"):
     report["warnings"].append("One or more required morph targets are missing from the primary body mesh.")
 report["warnings"].append("Procedural scalp and strand geometry is a low-density groom prototype, not production hair.")
-report["warnings"].append("Procedural skin shader microtexture is not a baked UV texture map.")
+report["warnings"].append("Skin base-color, normal and roughness maps are procedural, not scanned photographic maps; an AO map is not included.")
 report["warnings"].append("Structural checks do not prove anatomical accuracy or deformation quality.")
 
 path = os.path.join(OUT_DIR, "fhd_blender_asset_audit.json")
