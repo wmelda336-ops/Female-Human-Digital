@@ -336,19 +336,20 @@ def make_body_hair_object(name, filter_fn, strand_count, strand_length, seed, st
     body_hair_objects.append(mesh_object)
     return mesh_object
 
-for thickness_name, thickness_value in (("Fine", 0.00030), ("Thick", 0.00065)):
-    for density_name, strand_count in (("Low", 120), ("Medium", 240), ("High", 360)):
-        make_body_hair_object(
-            "FHD_BodyHair_Vellus_" + density_name + "_" + thickness_name,
-            lambda p: 1.15 < p.z < 1.90 and abs(p.x) < 0.27 and abs(p.y) > 0.12,
-            strand_count, 0.014, 20270102 + strand_count, thickness_value
-        )
-    for density_name, strand_count in (("Low", 35), ("Medium", 70), ("High", 110)):
-        make_body_hair_object(
-            "FHD_BodyHair_Terminal_" + density_name + "_" + thickness_name,
-            lambda p: 0.60 < p.z < 0.95 and abs(p.x) < 0.22 and p.y < -0.05,
-            strand_count, 0.022, 20270103 + strand_count, thickness_value * 1.25
-        )
+for length_name, vellus_length, terminal_length in (("Short", 0.010, 0.016), ("Long", 0.018, 0.028)):
+    for thickness_name, thickness_value in (("Fine", 0.00030), ("Thick", 0.00065)):
+        for density_name, strand_count in (("Low", 120), ("Medium", 240), ("High", 360)):
+            make_body_hair_object(
+                "FHD_BodyHair_Vellus_" + density_name + "_" + thickness_name + "_" + length_name,
+                lambda p: 1.15 < p.z < 1.90 and abs(p.x) < 0.27 and abs(p.y) > 0.12,
+                strand_count, vellus_length, 20270102 + strand_count, thickness_value
+            )
+        for density_name, strand_count in (("Low", 35), ("Medium", 70), ("High", 110)):
+            make_body_hair_object(
+                "FHD_BodyHair_Terminal_" + density_name + "_" + thickness_name + "_" + length_name,
+                lambda p: 0.60 < p.z < 0.95 and abs(p.x) < 0.22 and p.y < -0.05,
+                strand_count, terminal_length, 20270103 + strand_count, thickness_value * 1.25
+            )
 
 print("FHD_HAIR_GEOMETRY_CREATED:", len(scalp.data.vertices), "cap vertices;", len(strand_object.data.vertices), "strand vertices; 2 hair morphs")
 
