@@ -8,6 +8,7 @@ This is a neutral topology/rigging prototype, not a photorealistic or medically 
 import bpy
 import math
 import os
+import numpy as np
 from mathutils import Vector
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -110,54 +111,94 @@ bpy.ops.mesh.select_all(action="SELECT")
 bpy.ops.uv.smart_project(island_margin=0.02)
 bpy.ops.object.mode_set(mode="OBJECT")
 
-mat = bpy.data.materials.new("FHD_Neutral_Prototype_Material")
+# Generate packed UV PBR maps so skin detail survives GLB export.
+# These maps are a neutral procedural base, not a scanned/photographic skin atlas.
+texture_size = 1024
+rng_texture = np.random.default_rng(20270101)
+
+def tiled_noise(grid_size):
+    grid = rng_texture.random((grid_size, grid_size), dtype=np.float32)
+    repeat = texture_size // grid_size
+    return np.repeat(np.repeat(grid, repeat, axis=0), repeat, axis=1)
+
+coarse_noise = tiled_noise(32)
+medium_noise = tiled_noise(128)
+fine_noise = rng_texture.random((texture_size, texture_size), dtype=np.float32)
+tone = 0.58 * coarse_noise + 0.29 * medium_noise + 0.13 * fine_noise
+
+base_pixels = np.ones((texture_size, texture_size, 4), dtype=np.float32)
+base_pixels[:, :, 0] = np.clip(0.52 + (tone - 0.5) * 0.10, 0.0, 1.0)
+base_pixels[:, :, 1] = np.clip(0.32 + (tone - 0.5) * 0.075, 0.0, 1.0)
+base_pixels[:, :, 2] = np.clip(0.24 + (tone - 0.5) * 0.055, 0.0, 1.0)
+
+rough_value = np.clip(0.68 + (medium_noise - 0.5) * 0.12 + (fine_noise - 0.5) * 0.025, 0.35, 0.95)
+rough_pixels = np.ones_like(base_pixels)
+rough_pixels[:, :, :3] = rough_value[:, :, None]
+
+height_field = (fine_noise - 0.5) * 0.00035
+gradient_y, gradient_x = np.gradient(height_field)
+normal_x = -gradient_x * 90.0
+normal_y = -gradient_y * 90.0
+normal_z = np.ones_like(normal_x)
+normal_length = np.sqrt(normal_x * normal_x + normal_y * normal_y + normal_z * normal_z)
+normal_pixels = np.ones_like(base_pixels)
+normal_pixels[:, :, 0] = normal_x / normal_length * 0.5 + 0.5
+normal_pixels[:, :, 1] = normal_y / normal_length * 0.5 + 0.5
+normal_pixels[:, :, 2] = normal_z / normal_length * 0.5 + 0.5
+
+def make_packed_texture(name, filename, pixels, color_space):
+    image = bpy.data.images.new(name, width=texture_size, height=texture_size, alpha=True, float_buffer=False)
+    image.colorspace_settings.name = color_space
+    image.pixels.foreach_set(pixels.astype(np.float32, copy=False).ravel())
+    image.filepath_raw = os.path.join(OUT, filename)
+    image.file_format = "PNG"
+    image.save()
+    image.pack()
+    return image
+
+skin_base_image = make_packed_texture("FHD_Skin_BaseColor_Image", "fhd_skin_basecolor.png", base_pixels, "sRGB")
+skin_rough_image = make_packed_texture("FHD_Skin_Roughness_Image", "fhd_skin_roughness.png", rough_pixels, "Non-Color")
+skin_normal_image = make_packed_texture("FHD_Skin_Normal_Image", "fhd_skin_normal.png", normal_pixels, "Non-Color")
+
+mat = bpy.data.materials.new("FHD_Skin_Surface_Procedural")
 mat.diffuse_color = (0.52, 0.32, 0.24, 1.0)
 mat.use_nodes = True
-principled = mat.node_tree.nodes.get("Principled BSDF")
-if principled:
-    principled.inputs["Base Color"].default_value = (0.52, 0.32, 0.24, 1.0)
-    principled.inputs["Roughness"].default_value = 0.62
-    # Layered procedural skin shading: broad, low-contrast tone variation plus
-    # fine pore-scale relief. This remains a shader prototype, not a baked skin map.
-    principled.inputs["Subsurface Weight"].default_value = 0.075
-    principled.inputs["Subsurface Radius"].default_value = (1.0, 0.42, 0.22)
-    nodes = mat.node_tree.nodes
-    links = mat.node_tree.links
-    tone_noise = nodes.new("ShaderNodeTexNoise")
-    tone_noise.name = "FHD_Skin_Tone_Variation"
-    tone_noise.inputs["Scale"].default_value = 7.5
-    tone_noise.inputs["Detail"].default_value = 3.0
-    tone_noise.inputs["Roughness"].default_value = 0.68
-    tone_ramp = nodes.new("ShaderNodeValToRGB")
-    tone_ramp.name = "FHD_Skin_Natural_Tone_Range"
-    tone_ramp.color_ramp.elements[0].position = 0.18
-    tone_ramp.color_ramp.elements[0].color = (0.43, 0.255, 0.195, 1.0)
-    tone_ramp.color_ramp.elements[1].position = 0.82
-    tone_ramp.color_ramp.elements[1].color = (0.56, 0.365, 0.285, 1.0)
-    links.new(tone_noise.outputs["Fac"], tone_ramp.inputs["Fac"])
-    links.new(tone_ramp.outputs["Color"], principled.inputs["Base Color"])
-    pore_noise = nodes.new("ShaderNodeTexNoise")
-    pore_noise.name = "FHD_Skin_Pore_Microtexture"
-    pore_noise.inputs["Scale"].default_value = 185.0
-    pore_noise.inputs["Detail"].default_value = 2.0
-    pore_noise.inputs["Roughness"].default_value = 0.58
-    bump = nodes.new("ShaderNodeBump")
-    bump.name = "FHD_Skin_Pore_Relief"
-    bump.inputs["Strength"].default_value = 0.045
-    bump.inputs["Distance"].default_value = 0.0018
-    links.new(pore_noise.outputs["Fac"], bump.inputs["Height"])
-    links.new(bump.outputs["Normal"], principled.inputs["Normal"])
-    roughness_noise = nodes.new("ShaderNodeTexNoise")
-    roughness_noise.name = "FHD_Skin_Roughness_Variation"
-    roughness_noise.inputs["Scale"].default_value = 22.0
-    roughness_noise.inputs["Detail"].default_value = 2.0
-    rough_ramp = nodes.new("ShaderNodeValToRGB")
-    rough_ramp.name = "FHD_Skin_Roughness_Range"
-    rough_ramp.color_ramp.elements[0].color = (0.48, 0.48, 0.48, 1.0)
-    rough_ramp.color_ramp.elements[1].color = (0.72, 0.72, 0.72, 1.0)
-    links.new(roughness_noise.outputs["Fac"], rough_ramp.inputs["Fac"])
-    links.new(rough_ramp.outputs["Color"], principled.inputs["Roughness"])
-mat.name = "FHD_Skin_Surface_Procedural"
+nodes = mat.node_tree.nodes
+links = mat.node_tree.links
+nodes.clear()
+principled = nodes.new("ShaderNodeBsdfPrincipled")
+principled.location = (0, 0)
+principled.inputs["Roughness"].default_value = 0.68
+principled.inputs["Subsurface Weight"].default_value = 0.075
+principled.inputs["Subsurface Radius"].default_value = (1.0, 0.42, 0.22)
+output = nodes.new("ShaderNodeOutputMaterial")
+output.location = (420, 0)
+links.new(principled.outputs["BSDF"], output.inputs["Surface"])
+
+base_texture = nodes.new("ShaderNodeTexImage")
+base_texture.name = "FHD_BaseColor_Texture"
+base_texture.label = "FHD Base Color"
+base_texture.image = skin_base_image
+base_texture.location = (-620, 180)
+links.new(base_texture.outputs["Color"], principled.inputs["Base Color"])
+
+rough_texture = nodes.new("ShaderNodeTexImage")
+rough_texture.name = "FHD_Roughness_Texture"
+rough_texture.label = "FHD Roughness"
+rough_texture.image = skin_rough_image
+rough_texture.location = (-620, -40)
+links.new(rough_texture.outputs["Color"], principled.inputs["Roughness"])
+
+normal_texture = nodes.new("ShaderNodeTexImage")
+normal_texture.name = "FHD_Normal_Texture"
+normal_texture.label = "FHD Normal"
+normal_texture.image = skin_normal_image
+normal_texture.location = (-620, -260)
+normal_map = nodes.new("ShaderNodeNormalMap")
+normal_map.location = (-280, -260)
+links.new(normal_texture.outputs["Color"], normal_map.inputs["Color"])
+links.new(normal_map.outputs["Normal"], principled.inputs["Normal"])
+
 body.data.materials.append(mat)
 
 # Procedural scalp cap and short strand groom. This is a geometry prototype,
