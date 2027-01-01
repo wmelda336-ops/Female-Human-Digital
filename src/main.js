@@ -135,17 +135,15 @@ function renderModules(state) {
   }).join("") : `<p class="editor-note">Belum ada morph target yang ditetapkan untuk modul ini.</p>`;
   const digitControls = [
     { bone: "LeftThumb", label: "Left thumb" },
-    { bone: "LeftFinger_1", label: "Left finger 1" },
-    { bone: "LeftFinger_2", label: "Left finger 2" },
-    { bone: "LeftFinger_3", label: "Left finger 3" },
-    { bone: "LeftFinger_4", label: "Left finger 4" },
-    { bone: "LeftFinger_5", label: "Left finger 5" },
+    { bone: "LeftIndex", label: "Left index finger" },
+    { bone: "LeftMiddle", label: "Left middle finger" },
+    { bone: "LeftRing", label: "Left ring finger" },
+    { bone: "LeftLittle", label: "Left little finger" },
     { bone: "RightThumb", label: "Right thumb" },
-    { bone: "RightFinger_1", label: "Right finger 1" },
-    { bone: "RightFinger_2", label: "Right finger 2" },
-    { bone: "RightFinger_3", label: "Right finger 3" },
-    { bone: "RightFinger_4", label: "Right finger 4" },
-    { bone: "RightFinger_5", label: "Right finger 5" }
+    { bone: "RightIndex", label: "Right index finger" },
+    { bone: "RightMiddle", label: "Right middle finger" },
+    { bone: "RightRing", label: "Right ring finger" },
+    { bone: "RightLittle", label: "Right little finger" }
   ];
   const toeControls = [
     { bone: "LeftToe_1", label: "Left big toe" },
