@@ -210,6 +210,10 @@ export class HumanViewer {
     return this.rigController?.setFingerCurl(side, value) ?? 0;
   }
 
+  setDigitCurl(boneName, value) {
+    return this.rigController?.setDigitCurl(boneName, value) ?? false;
+  }
+
   resetCamera() {
     if (this.cameraHome) {
       this.camera.position.copy(this.cameraHome.position);
