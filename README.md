@@ -17,3 +17,6 @@ See docs/PROJECT_PLAN.md and docs/ANATOMY_SPECIFICATION.md.
 
 ## Asset policy
 Large .blend and .glb files should be stored using Git LFS or GitHub Releases rather than committed as ordinary source files.
+
+## Blender prototype pipeline
+A Blender 4.x prototype generator is available at `tools/blender/build_base_mesh.py`. Run it locally in Blender to create a preliminary continuous-surface mesh, starter armature, and GLB export under `build/`. This generated asset is a technical prototype only: inspect topology, silhouette, automatic weights, and deformations before any production use. It is not photorealistic or medically validated.
