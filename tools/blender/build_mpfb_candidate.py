@@ -254,7 +254,14 @@ rough_rgba = np.stack((roughness, roughness, roughness, alpha), axis=-1).astype(
 def create_packed_texture(name, rgba, color_space):
     image = bpy.data.images.new(name, width=texture_size, height=texture_size, alpha=False, float_buffer=False)
     image.pixels.foreach_set(rgba.ravel())
+    image.update()
+    sample = tuple(image.pixels[:4])
+    if max(sample[:3]) < 0.05:
+        raise RuntimeError("Generated skin texture pixel buffer was not populated: " + name)
     image.colorspace_settings.name = color_space
+    image.filepath_raw = os.path.join(OUT, name + ".png")
+    image.file_format = "PNG"
+    image.save()
     image.pack()
     return image
 
