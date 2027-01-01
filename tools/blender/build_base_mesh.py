@@ -448,6 +448,49 @@ for index, vertex in enumerate(anal_ring.data.vertices):
     anal_key.data[index].co = vertex.co * 1.18
 intimate_objects.append(anal_ring)
 
+# Nipple and areola details for the Breast Anatomy submodule.
+breast_detail_objects = []
+areola_mat = bpy.data.materials.new("FHD_Areola_Surface_Prototype")
+areola_mat.diffuse_color = (0.40, 0.24, 0.19, 1.0)
+areola_mat.use_nodes = True
+areola_mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = (0.40, 0.24, 0.19, 1.0)
+
+def make_breast_detail(name, location, scale, material, morph_specs):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=28, ring_count=16, location=location)
+    part = bpy.context.object
+    part.name = name
+    part.scale = scale
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    part.data.materials.append(material)
+    for polygon in part.data.polygons:
+        polygon.use_smooth = True
+    part.shape_key_add(name="Basis", from_mix=False)
+    for morph_name, morph_fn in morph_specs:
+        key = part.shape_key_add(name=morph_name, from_mix=False)
+        for index, vertex in enumerate(part.data.vertices):
+            key.data[index].co = morph_fn(vertex.co.copy())
+    breast_detail_objects.append(part)
+    return part
+
+for side, suffix in [(-1, "L"), (1, "R")]:
+    make_breast_detail(
+        "FHD_Areola_" + suffix,
+        (side * 0.165, -0.232, 1.865),
+        (0.033, 0.006, 0.028),
+        areola_mat,
+        [("Breast_AreolaSize", lambda co: co * 1.25)]
+    )
+    make_breast_detail(
+        "FHD_Nipple_" + suffix,
+        (side * 0.165, -0.241, 1.865),
+        (0.011, 0.010, 0.011),
+        mat,
+        [
+            ("Breast_NippleProjection", lambda co: Vector((co.x, co.y * 1.55, co.z))),
+            ("Breast_NippleSize", lambda co: co * 1.25)
+        ]
+    )
+
 facial_detail_objects = []
 def make_facial_detail(name, location, scale, material):
     part = make_face_sphere(name, location, scale, material)
@@ -695,6 +738,13 @@ for hair_object in (scalp, strand_object, *face_objects):
     hair_armature = hair_object.modifiers.new("FHD_Hair_Head_Armature", "ARMATURE")
     hair_armature.object = rig
 
+for breast_detail in breast_detail_objects:
+    breast_detail.parent = rig
+    chest_group = breast_detail.vertex_groups.new(name="Spine2")
+    chest_group.add(list(range(len(breast_detail.data.vertices))), 1.0, "REPLACE")
+    chest_armature = breast_detail.modifiers.new("FHD_Breast_Detail_Armature", "ARMATURE")
+    chest_armature.object = rig
+
 for intimate_object in intimate_objects:
     intimate_object.parent = rig
     hips_group = intimate_object.vertex_groups.new(name="Hips")
@@ -817,7 +867,7 @@ print("FHD_VERTEX_WEIGHTS_NORMALIZED:", len(body.data.vertices))
 
 # Export and save.
 bpy.ops.object.select_all(action="DESELECT")
-for export_object in (body, rig, scalp, strand_object, *body_hair_objects, *face_objects, *intimate_objects, *digit_objects):
+for export_object in (body, rig, scalp, strand_object, *body_hair_objects, *face_objects, *breast_detail_objects, *intimate_objects, *digit_objects):
     export_object.select_set(True)
 bpy.context.view_layer.objects.active = body
 blend_path = os.path.join(OUT, "fhd_base_mesh_prototype.blend")
