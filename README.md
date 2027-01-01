@@ -10,7 +10,7 @@ A browser-based, single-model 3D human anatomy project. This README is the publi
 |---|---|
 | [Repository source](https://github.com/wmelda336-ops/Female-Human-Digital) | Project code and documentation |
 | [Latest automated checks](https://github.com/wmelda336-ops/Female-Human-Digital/actions) | Test, build, Blender generation and audit logs |
-| [Latest Blender prototype run](https://github.com/wmelda336-ops/Female-Human-Digital/actions/runs/53117545249) | Generation logs and downloadable prototype artifact |
+| [Latest Blender prototype run](https://github.com/wmelda336-ops/Female-Human-Digital/actions/runs/53118907375) | Generation logs and downloadable prototype artifact |
 | [Project plan](docs/PROJECT_PLAN.md) | Development roadmap |
 | [Anatomy specification](docs/ANATOMY_SPECIFICATION.md) | Scope and anatomy requirements |
 
@@ -18,21 +18,21 @@ A browser-based, single-model 3D human anatomy project. This README is the publi
 
 ## Latest generated prototype
 
-The GitHub Actions run on 1 January 2027 successfully generated and uploaded these files:
+The latest verified GitHub Actions run (1 January 2027) successfully generated and uploaded these files:
 
 - `fhd_base_mesh_prototype.blend` — editable Blender project.
 - `fhd_base_mesh_prototype.glb` — browser-oriented 3D export.
 - `fhd_blender_asset_audit.json` — structural audit report.
 
-Download them from the [fhd-blender-prototype artifact](https://github.com/wmelda336-ops/Female-Human-Digital/actions/runs/53117545249).
+Download them from the [fhd-blender-prototype artifact](https://github.com/wmelda336-ops/Female-Human-Digital/actions/runs/53118907375).
 
 ### Structural audit snapshot
 
 | Check | Result |
 |---|---:|
 | Mesh objects | 1 |
-| Vertices | 7,832 |
-| Faces | 7,820 |
+| Vertices | 8,136 |
+| Faces | 8,126 |
 | UV map | Present |
 | Armature | Present |
 | Armature modifier | Present |
@@ -63,7 +63,7 @@ The prototype is a technical milestone, not a finished photorealistic or medical
 | Required 18 morph targets | Present in Blender prototype |
 | Armature and UV map | Present |
 | Normalized skin weights | Passed structural audit |
-| Visual/anatomical quality review | Pending |
+| Visual/anatomical quality review | In progress |
 | Production model integration | Not complete |
 | Public live website | Not deployed |
 
