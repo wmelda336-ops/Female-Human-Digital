@@ -619,7 +619,7 @@ for sign, side in [(-1, "L"), (1, "R")]:
         bones.append((bone_name, (x, -0.075, 1.065), (x, -0.085, 0.925), prefix + "Hand"))
     bones.append((prefix + "Thumb", (sign * 0.565, -0.075, 1.105), (sign * 0.565, -0.090, 1.005), prefix + "Hand"))
     for index in range(5):
-        medial_offset = (0.035 - index * 0.018) * sign
+        medial_offset = -(0.035 - index * 0.018) * sign
         x = sign * 0.20 + medial_offset
         bone_name = prefix + "Toe_" + str(index + 1)
         bones.append((bone_name, (x, -0.315, -0.225), (x, -0.445, -0.225), prefix + "Foot"))
@@ -691,7 +691,7 @@ for side, suffix in [(-1, "L"), (1, "R")]:
     )
     # Toe forms follow the foot's forward (-Y) direction; big toe sits medially.
     for index in range(5):
-        medial_offset = (0.035 - index * 0.018) * side
+        medial_offset = -(0.035 - index * 0.018) * side
         toe_length = 0.070 if index == 0 else 0.052 - index * 0.003
         make_digit(
             "FHD_Toe_{}_{}".format(suffix, index + 1),
