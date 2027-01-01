@@ -6,9 +6,7 @@ Outputs: build/fhd_base_mesh_prototype.blend and .glb
 This is a neutral topology/rigging prototype, not a photorealistic or medically validated asset.
 """
 import bpy
-import math
 import os
-from mathutils import Vector
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "build")
@@ -94,18 +92,21 @@ bpy.ops.object.mode_set(mode="EDIT")
 bones = [
     ("Hips", (0,0,0.82), (0,0,1.10), None),
     ("Spine", (0,0,1.10), (0,0,1.48), "Hips"),
-    ("Spine1", (0,0,1.48), (0,0,1.82), "Spine"),
-    ("Neck", (0,0,1.82), (0,0,2.22), "Spine1"),
+    ("Spine1", (0,0,1.48), (0,0,1.72), "Spine"),
+    ("Spine2", (0,0,1.72), (0,0,1.92), "Spine1"),
+    ("Neck", (0,0,1.92), (0,0,2.22), "Spine2"),
     ("Head", (0,0,2.22), (0,0,2.65), "Neck"),
 ]
 for sign, side in [(-1,"L"),(1,"R")]:
     bones += [
-      ("Thigh."+side,(sign*.20,0,.98),(sign*.20,0,.43),"Hips"),
-      ("Shin."+side,(sign*.20,0,.43),(sign*.20,0,-.12),"Thigh."+side),
-      ("Foot."+side,(sign*.20,0,-.12),(sign*.20,-.24,-.22),"Shin."+side),
-      ("UpperArm."+side,(sign*.34,0,1.98),(sign*.54,0,1.62),"Spine1"),
-      ("ForeArm."+side,(sign*.54,0,1.62),(sign*.63,0,1.25),"UpperArm."+side),
-      ("Hand."+side,(sign*.63,0,1.25),(sign*.66,-.10,1.05),"ForeArm."+side)
+      (("Left" if side == "L" else "Right")+"UpLeg",(sign*.20,0,.98),(sign*.20,0,.43),"Hips"),
+      (("Left" if side == "L" else "Right")+"Leg",(sign*.20,0,.43),(sign*.20,0,-.12),(("Left" if side == "L" else "Right")+"UpLeg")),
+      (("Left" if side == "L" else "Right")+"Foot",(sign*.20,0,-.12),(sign*.20,-.24,-.22),(("Left" if side == "L" else "Right")+"Leg")),
+      (("Left" if side == "L" else "Right")+"ToeBase",(sign*.20,-.20,-.22),(sign*.20,-.34,-.22),(("Left" if side == "L" else "Right")+"Foot")),
+      (("Left" if side == "L" else "Right")+"Shoulder",(sign*.34,0,1.98),(sign*.47,0,1.88),"Spine2"),
+      (("Left" if side == "L" else "Right")+"Arm",(sign*.47,0,1.88),(sign*.54,0,1.62),(("Left" if side == "L" else "Right")+"Shoulder")),
+      (("Left" if side == "L" else "Right")+"ForeArm",(sign*.54,0,1.62),(sign*.63,0,1.25),(("Left" if side == "L" else "Right")+"Arm")),
+      (("Left" if side == "L" else "Right")+"Hand",(sign*.63,0,1.25),(sign*.66,-.10,1.05),(("Left" if side == "L" else "Right")+"ForeArm"))
     ]
 edit = {}
 for name, head, tail, parent in bones:
