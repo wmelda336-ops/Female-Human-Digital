@@ -116,14 +116,19 @@ bpy.ops.object.mode_set(mode="OBJECT")
 texture_size = 1024
 rng_texture = np.random.default_rng(20270101)
 
-def tiled_noise(grid_size):
+def smooth_noise(grid_size):
     grid = rng_texture.random((grid_size, grid_size), dtype=np.float32)
-    repeat = texture_size // grid_size
-    return np.repeat(np.repeat(grid, repeat, axis=0), repeat, axis=1)
+    coordinates = np.linspace(0, grid_size - 1, texture_size, dtype=np.float32)
+    lower = np.floor(coordinates).astype(np.int32)
+    upper = np.minimum(lower + 1, grid_size - 1)
+    blend = (coordinates - lower)[None, :]
+    horizontal = grid[:, lower] * (1.0 - blend) + grid[:, upper] * blend
+    vertical_blend = (coordinates - lower)[:, None]
+    return horizontal[lower, :] * (1.0 - vertical_blend) + horizontal[upper, :] * vertical_blend
 
-coarse_noise = tiled_noise(32)
-medium_noise = tiled_noise(128)
-fine_noise = rng_texture.random((texture_size, texture_size), dtype=np.float32)
+coarse_noise = smooth_noise(32)
+medium_noise = smooth_noise(128)
+fine_noise = smooth_noise(512)
 tone = 0.58 * coarse_noise + 0.29 * medium_noise + 0.13 * fine_noise
 
 base_pixels = np.ones((texture_size, texture_size, 4), dtype=np.float32)
