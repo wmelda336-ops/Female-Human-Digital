@@ -47,7 +47,7 @@ if (morphBlock) {
   if (!blenderScript.includes("body.shape_key_add(name=name, from_mix=False)")) {
     errors.push("Shape key creation routine is missing");
   }
-  if (!/export_morph\\s*=\\s*True/.test(blenderScript)) {
+  if (!/export_morph\s*=\s*True/.test(blenderScript)) {
     errors.push("GLB export must enable morph targets");
   }
   if (!blenderScript.includes('key.value = 0.0')) {
