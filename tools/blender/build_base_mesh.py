@@ -108,7 +108,98 @@ principled = mat.node_tree.nodes.get("Principled BSDF")
 if principled:
     principled.inputs["Base Color"].default_value = (0.52, 0.32, 0.24, 1.0)
     principled.inputs["Roughness"].default_value = 0.78
+    # Subtle procedural microtexture for shader-level preview only.
+    nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
+    noise = nodes.new("ShaderNodeTexNoise")
+    noise.name = "FHD_Skin_Microtexture"
+    noise.inputs["Scale"].default_value = 115.0
+    noise.inputs["Detail"].default_value = 2.0
+    noise.inputs["Roughness"].default_value = 0.62
+    bump = nodes.new("ShaderNodeBump")
+    bump.name = "FHD_Skin_Subtle_Bump"
+    bump.inputs["Strength"].default_value = 0.075
+    bump.inputs["Distance"].default_value = 0.008
+    links.new(noise.outputs["Fac"], bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], principled.inputs["Normal"])
+mat.name = "FHD_Skin_Surface_Procedural"
 body.data.materials.append(mat)
+
+# Procedural scalp cap and short strand groom. This is a geometry prototype,
+# not a production hair system; strands are intentionally low density.
+hair_mat = bpy.data.materials.new("FHD_Hair_Surface_Prototype")
+hair_mat.diffuse_color = (0.035, 0.022, 0.016, 1.0)
+hair_mat.use_nodes = True
+hair_bsdf = hair_mat.node_tree.nodes.get("Principled BSDF")
+if hair_bsdf:
+    hair_bsdf.inputs["Base Color"].default_value = (0.035, 0.022, 0.016, 1.0)
+    hair_bsdf.inputs["Roughness"].default_value = 0.68
+
+hair_mesh = bpy.data.meshes.new("FHD_Scalp_Cap_Mesh")
+hair_vertices = []
+hair_faces = []
+ring_count, segment_count = 12, 48
+for ring in range(ring_count + 1):
+    phi = 0.035 + (1.82 * ring / ring_count)
+    for segment in range(segment_count):
+        theta = 2.0 * math.pi * segment / segment_count
+        hair_vertices.append((
+            0.196 * math.sin(phi) * math.cos(theta),
+            -0.005 + 0.186 * math.sin(phi) * math.sin(theta),
+            2.43 + 0.273 * math.cos(phi)
+        ))
+for ring in range(ring_count):
+    for segment in range(segment_count):
+        a = ring * segment_count + segment
+        b = ring * segment_count + (segment + 1) % segment_count
+        c = (ring + 1) * segment_count + (segment + 1) % segment_count
+        d = (ring + 1) * segment_count + segment
+        hair_faces.append((a, b, c, d))
+hair_mesh.from_pydata(hair_vertices, [], hair_faces)
+hair_mesh.update()
+scalp = bpy.data.objects.new("FHD_Hair_Scalp_Cap", hair_mesh)
+bpy.context.collection.objects.link(scalp)
+scalp.data.materials.append(hair_mat)
+for polygon in scalp.data.polygons:
+    polygon.use_smooth = True
+
+# Curved, tapered-looking low-poly strands following the scalp toward the back.
+hair_curve = bpy.data.curves.new("FHD_Hair_Strands_Curve", type="CURVE")
+hair_curve.dimensions = "3D"
+hair_curve.resolution_u = 1
+hair_curve.bevel_depth = 0.0017
+hair_curve.bevel_resolution = 1
+rng = __import__("random").Random(20270101)
+for strand_index in range(260):
+    phi = rng.uniform(0.18, 1.68)
+    theta = rng.uniform(0.0, 2.0 * math.pi)
+    spline = hair_curve.splines.new("POLY")
+    spline.points.add(3)
+    for point_index in range(4):
+        t = point_index / 3.0
+        p = phi + 0.16 * t
+        a = theta + 0.10 * t
+        radius = 1.0 + 0.012 * t
+        x = 0.196 * radius * math.sin(p) * math.cos(a)
+        y = -0.005 + 0.186 * radius * math.sin(p) * math.sin(a) + 0.018 * t
+        z = 2.43 + 0.273 * radius * math.cos(p) - 0.022 * t
+        spline.points[point_index].co = (x, y, z, 1.0)
+strand_object = bpy.data.objects.new("FHD_Hair_Strands_Prototype", hair_curve)
+bpy.context.collection.objects.link(strand_object)
+strand_object.data.materials.append(hair_mat)
+bpy.ops.object.select_all(action="DESELECT")
+strand_object.select_set(True)
+bpy.context.view_layer.objects.active = strand_object
+bpy.ops.object.convert(target="MESH")
+strand_object = bpy.context.object
+strand_object.name = "FHD_Hair_Strands_Prototype"
+for polygon in strand_object.data.polygons:
+    polygon.use_smooth = True
+
+# Keep the cap and strands attached to the same single rig object.
+scalp.parent = rig
+strand_object.parent = rig
+print("FHD_HAIR_GEOMETRY_CREATED:", len(scalp.data.vertices), "cap vertices;", len(strand_object.data.vertices), "strand vertices")
 
 
 # Named shape keys for the first interactive deformation prototype.
