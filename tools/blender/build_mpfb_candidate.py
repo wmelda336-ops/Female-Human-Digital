@@ -13,24 +13,9 @@ os.makedirs(OUT, exist_ok=True)
 if not os.path.isdir(os.path.join(MPFB_SRC, "mpfb")):
     raise RuntimeError("MPFB source tree was not downloaded")
 
-# Load MPFB under Blender's extension namespace so its user-data path
-# resolver sees a valid extension identifier even in a headless build.
+# MPFB is installed and enabled as a real Blender extension by the CI bootstrap.
 import importlib
-import types
-bl_ext = sys.modules.get("bl_ext")
-if bl_ext is None:
-    bl_ext = types.ModuleType("bl_ext")
-    bl_ext.__path__ = []
-    sys.modules["bl_ext"] = bl_ext
-user_default = sys.modules.get("bl_ext.user_default")
-if user_default is None:
-    user_default = types.ModuleType("bl_ext.user_default")
-    user_default.__path__ = [MPFB_SRC]
-    sys.modules["bl_ext.user_default"] = user_default
-else:
-    user_default.__path__ = [MPFB_SRC]
 mpfb = importlib.import_module("bl_ext.user_default.mpfb")
-mpfb.register()
 from bl_ext.user_default.mpfb.services.humanservice import HumanService
 from bl_ext.user_default.mpfb.services.targetservice import TargetService
 
