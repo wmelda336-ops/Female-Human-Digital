@@ -523,14 +523,14 @@ for side, suffix in [(-1, "L"), (1, "R")]:
     for index, (offset, length) in enumerate(zip(finger_offsets, finger_lengths)):
         make_digit(
             "FHD_Finger_{}_{}".format(suffix, index + 1),
-            (side * (0.49 + offset), -0.085, 0.990 - length * 0.18),
+            (side * (0.49 + offset), -0.095, 1.035 - length * 0.18),
             (0.014, 0.016, length),
             "LeftHand" if side < 0 else "RightHand",
             mat
         )
     make_digit(
         "FHD_Thumb_" + suffix,
-        (side * 0.575, -0.078, 1.055),
+        (side * 0.565, -0.090, 1.075),
         (0.018, 0.016, 0.050),
         "LeftHand" if side < 0 else "RightHand",
         mat
@@ -541,7 +541,7 @@ for side, suffix in [(-1, "L"), (1, "R")]:
         toe_length = 0.070 if index == 0 else 0.052 - index * 0.003
         make_digit(
             "FHD_Toe_{}_{}".format(suffix, index + 1),
-            (side * 0.20 + medial_offset, -0.245 - (0.008 if index == 0 else 0.0), -0.225),
+            (side * 0.20 + medial_offset, -0.165 - (0.008 if index == 0 else 0.0), -0.225),
             (0.020 if index == 0 else 0.014, toe_length * 0.82, 0.022),
             "LeftFoot" if side < 0 else "RightFoot",
             mat
