@@ -43,3 +43,11 @@ The audit exits with a non-zero status if any hard gate fails. The current block
 ## Rig naming contract
 
 The starter armature now uses the runtime contract names for the main chains: `Hips`, `Spine`, `Spine1`, `Spine2`, `Neck`, `Head`, plus `LeftShoulder`, `LeftArm`, `LeftForeArm`, `LeftHand`, `LeftUpLeg`, `LeftLeg`, `LeftFoot`, `LeftToeBase` and the corresponding `Right...` bones. This aligns naming for later pose-controller binding; it does not establish that the rig is production-ready. Bone placement, roll, joint deformation, and weight painting still require Blender review.
+
+## Prototype shape-key library
+
+The generator now creates the 18 named shape keys declared in `src/data/production-asset-manifest.json`: face jaw/cheek/eye/lip blockout controls; shoulder, torso, arm and leg volume; breast volume and ptosis; abdominal protrusion, laxity and fold depth; waist and hip width; buttock projection; and two subtle skin-surface test controls. They are broad Gaussian-based coordinate deformations intended to verify end-to-end morph binding and editor wiring.
+
+These are **not finished anatomical morphs**. The current blockout has a simplified head and body silhouette; the keys need visual inspection, sculpt refinement, bilateral symmetry review and deformation tests. `Skin_FineWrinkle` and `Skin_Laxity` are only placeholder geometry tests; final skin aging should primarily use authored PBR texture maps and carefully controlled displacement where appropriate.
+
+After running the generator, inspect the Shape Keys panel and test each key at 0, 0.5 and 1.0. Then run the structural audit. The generator and audit have not been executed in this repository environment yet, so no generated asset or passing audit is being claimed.
