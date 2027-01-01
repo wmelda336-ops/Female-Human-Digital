@@ -340,31 +340,25 @@ hair_curve.dimensions = "3D"
 hair_curve.resolution_u = 5
 hair_curve.bevel_depth = 0.00095
 hair_curve.bevel_resolution = 2
-for strand_index in range(1800):
+for strand_index in range(1200):
     theta = random.uniform(0.0, math.tau)
     phi = random.uniform(0.10, 1.43)
-    x = scalp_center.x + scalp_rx * math.sin(phi) * math.cos(theta)
-    y = scalp_center.y + scalp_ry * math.sin(phi) * math.sin(theta)
-    z = scalp_center.z + scalp_rz * math.cos(phi)
     dx = math.cos(theta)
     dy = math.sin(theta)
+    # Keep the front hairline open so the eyes and face remain visible.
     if dy < -0.35:
-        # Front strands turn outward and backward, ending above the eyes.
-        points = [
-            (x, y, z),
-            (x + dx * 0.008, y + 0.020, z - 0.025),
-            (x + dx * 0.020, y + 0.045, z - 0.060),
-            (x + dx * 0.034, y + 0.072, z - 0.105),
-        ]
-    else:
-        # Side and rear strands follow the head and fall toward the shoulders.
-        back_flow = 0.035 + max(0.0, dy) * 0.035
-        points = [
-            (x, y, z),
-            (x + dx * 0.008, y + dy * 0.018 + back_flow * 0.35, z - 0.045),
-            (x + dx * 0.022, y + dy * 0.040 + back_flow * 0.70, z - 0.16),
-            (x + dx * 0.040, y + dy * 0.068 + back_flow, z - 0.33),
-        ]
+        continue
+    x = scalp_center.x + scalp_rx * math.sin(phi) * dx
+    y = scalp_center.y + scalp_ry * math.sin(phi) * dy
+    z = scalp_center.z + scalp_rz * math.cos(phi)
+    back_flow = 0.035 + max(0.0, dy) * 0.035
+    side_wave = random.uniform(-0.010, 0.010)
+    points = [
+        (x, y, z),
+        (x + dx * 0.006 + side_wave * 0.2, y + dy * 0.018 + back_flow * 0.35, z - 0.045),
+        (x + dx * 0.016 + side_wave, y + dy * 0.040 + back_flow * 0.70, z - 0.16),
+        (x + dx * 0.030 + side_wave * 0.6, y + dy * 0.068 + back_flow, z - 0.33),
+    ]
     spline = hair_curve.splines.new("BEZIER")
     spline.bezier_points.add(len(points) - 1)
     for point_index, point in enumerate(points):
