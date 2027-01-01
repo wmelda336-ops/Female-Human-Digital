@@ -51,3 +51,25 @@ test("skin morph controls bind and update loaded meshes", () => {
   assert.equal(controller.set("Skin_Laxity", 0.6), true);
   assert.deepEqual(mesh.morphTargetInfluences, [0.3, 0.6]);
 });
+
+
+test("neck, back, limbs, hands and feet expose prototype deformation controls", () => {
+  assert.deepEqual(MORPH_TARGETS.neck, ["Neck_Width", "Neck_Length"]);
+  assert.deepEqual(MORPH_TARGETS.back, ["Back_UpperVolume", "Back_LumbarCurve"]);
+  assert.deepEqual(MORPH_TARGETS.limbs, ["Limb_ArmLength", "Limb_LegLength"]);
+  assert.deepEqual(MORPH_TARGETS.hands, ["Hand_Size"]);
+  assert.deepEqual(MORPH_TARGETS.feet, ["Foot_Size"]);
+});
+
+test("controller binds new extremity and torso targets", () => {
+  const names = [
+    "Neck_Width", "Neck_Length", "Back_UpperVolume", "Back_LumbarCurve",
+    "Limb_ArmLength", "Limb_LegLength", "Hand_Size", "Foot_Size"
+  ];
+  const dictionary = Object.fromEntries(names.map((name, index) => [name, index]));
+  const mesh = { isMesh: true, morphTargetDictionary: dictionary, morphTargetInfluences: names.map(() => 0) };
+  const root = { traverse(callback) { callback(mesh); } };
+  const controller = new MorphTargetController(root);
+  names.forEach((name, index) => assert.equal(controller.set(name, (index + 1) / 10), true));
+  assert.deepEqual(mesh.morphTargetInfluences, names.map((_, index) => (index + 1) / 10));
+});
