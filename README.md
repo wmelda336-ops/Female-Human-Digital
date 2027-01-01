@@ -2,7 +2,7 @@
 
 [![Project checks](https://github.com/wmelda336-ops/Female-Human-Digital/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wmelda336-ops/Female-Human-Digital/actions/workflows/ci.yml)
 
-Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dikembangkan melalui preset usia dan editor anatomi manual. Repository kini juga menyertakan source backend Node.js untuk integrasi AI; layanan backend belum dideploy dan antarmuka website belum dinyatakan terhubung sampai pengujian API berhasil.
+Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dikembangkan melalui preset usia dan editor anatomi manual.
 
 ## Lihat hasil pengerjaan
 
