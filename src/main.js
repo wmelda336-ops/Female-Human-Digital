@@ -1,0 +1,95 @@
+import { ANATOMY_MODULES, AGE_PRESETS } from "./data/anatomy-modules.js";
+import { AnatomyStore } from "./engine/anatomy-store.js";
+import { HumanViewer } from "./engine/viewer.js";
+import "./styles.css";
+
+const app = document.querySelector("#app");
+const store = new AnatomyStore();
+
+app.innerHTML = `
+  <header class="topbar">
+    <div class="brand-mark">FHD</div>
+    <div class="brand-copy"><strong>Female Human Digital</strong><span>3D Anatomy Workspace</span></div>
+    <div class="top-status"><i></i> Single-model project</div>
+  </header>
+  <main class="workspace">
+    <aside class="sidebar">
+      <div class="section-heading"><span>WORKSPACE</span><span class="muted">v0.1</span></div>
+      <label class="field-label" for="age-preset">Age preset</label>
+      <select id="age-preset">${AGE_PRESETS.map((age) => `<option value="${age}">${age} tahun</option>`).join("")}</select>
+      <div class="section-heading module-heading"><span>ANATOMY MODULES</span><span class="muted">14</span></div>
+      <nav id="module-list" class="module-list"></nav>
+      <div class="sidebar-actions">
+        <button id="reset-age" class="secondary">Reset age</button>
+        <button id="reset-all" class="danger-quiet">Reset all</button>
+      </div>
+    </aside>
+    <section class="main-panel">
+      <div class="viewer-toolbar">
+        <div><strong id="active-title">Identity & Base Characteristics</strong><span id="viewer-subtitle">3D preview · asset not connected</span></div>
+        <div class="view-actions">
+          <button data-view="front">Front</button><button data-view="back">Back</button><button data-view="left">Left</button><button data-view="right">Right</button><button id="reset-camera" aria-label="Reset camera">Reset view</button>
+        </div>
+      </div>
+      <div id="viewer" class="viewer">
+        <div class="viewer-empty" id="viewer-empty"><div class="model-symbol">FHD</div><strong>3D model belum dimuat</strong><p>Unggah file GLB/GLTF untuk melihat model di ruang 3D.</p><label class="upload-button" for="model-file">Pilih model 3D</label><input id="model-file" type="file" accept=".glb,.gltf" /></div>
+        <div class="viewer-hint">Drag untuk rotasi · Scroll untuk zoom · Geser dua jari untuk pan</div>
+      </div>
+      <div class="status-line" id="viewer-status">Menunggu aset model 3D. Viewer dan kontrol kamera siap.</div>
+      <section class="editor-panel">
+        <div class="editor-title"><div><span class="eyebrow">ANATOMY EDITOR</span><h2 id="editor-heading">Identity & Base Characteristics</h2></div><span class="prototype-tag">Control foundation</span></div>
+        <div class="editor-controls">
+          <label class="toggle-row"><input type="checkbox" id="lock-module" /> Lock section</label>
+          <label class="toggle-row"><input type="checkbox" id="manual-override" /> Manual override</label>
+          <button id="reset-section" class="secondary">Reset section</button>
+        </div>
+        <p class="editor-note" id="editor-note">Parameter anatomi akan dihubungkan ke morph target, rig, dan material setelah aset produksi tersedia.</p>
+      </section>
+    </section>
+  </main>
+  <footer>Female Human Digital · Development foundation · Production anatomy asset pending</footer>
+`;
+
+const viewerHost = document.querySelector("#viewer");
+const viewer = new HumanViewer(viewerHost, (message) => {
+  document.querySelector("#viewer-status").textContent = message;
+});
+
+const moduleList = document.querySelector("#module-list");
+function renderModules(state) {
+  moduleList.innerHTML = ANATOMY_MODULES.map((module) => {
+    const active = module.id === state.selectedModule;
+    const locked = state.modules[module.id].locked;
+    return `<button class="module-item ${active ? "active" : ""}" data-module="${module.id}"><span>${module.name}</span>${locked ? '<small>LOCK</small>' : ""}</button>`;
+  }).join("");
+  const selected = ANATOMY_MODULES.find((module) => module.id === state.selectedModule);
+  document.querySelector("#active-title").textContent = selected.name;
+  document.querySelector("#editor-heading").textContent = selected.name;
+  document.querySelector("#lock-module").checked = state.modules[selected.id].locked;
+  document.querySelector("#manual-override").checked = state.modules[selected.id].manualOverride;
+  document.querySelector("#age-preset").value = state.activeAgePreset;
+  document.querySelector("#editor-note").textContent = state.modules[selected.id].locked
+    ? "Bagian terkunci. Aktifkan Manual Override untuk mengizinkan perubahan manual."
+    : "Kontrol status tersimpan. Deformasi mesh nyata memerlukan aset produksi dengan morph target, rig, dan material.";
+}
+
+store.subscribe(renderModules);
+renderModules(store.getState());
+
+moduleList.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-module]");
+  if (button) store.selectModule(button.dataset.module);
+});
+
+document.querySelector("#age-preset").addEventListener("change", (event) => store.setAgePreset(event.target.value));
+document.querySelector("#lock-module").addEventListener("change", (event) => store.setLocked(store.getState().selectedModule, event.target.checked));
+document.querySelector("#manual-override").addEventListener("change", (event) => store.setManualOverride(store.getState().selectedModule, event.target.checked));
+document.querySelector("#reset-section").addEventListener("click", () => store.resetModule(store.getState().selectedModule));
+document.querySelector("#reset-age").addEventListener("click", () => store.resetAge());
+document.querySelector("#reset-all").addEventListener("click", () => store.resetAll());
+document.querySelector("#reset-camera").addEventListener("click", () => viewer.resetCamera());
+document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => viewer.setView(button.dataset.view)));
+document.querySelector("#model-file").addEventListener("change", (event) => {
+  const file = event.target.files?.[0];
+  if (file) viewer.loadFile(file);
+});
