@@ -60,7 +60,8 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 ### Model 3D dan pipeline
 - Generator model dasar tersedia untuk Blender 4.x.
 - Primary body mesh memiliki 26 shape key untuk wajah, tubuh, payudara, abdomen, pinggang, pinggul, bokong, kulit, leher, punggung, lengan/tungkai, tangan, dan kaki.
-- Mesh strand rambut memiliki 2 morph target tambahan: panjang dan volume.
+- Mesh strand rambut memiliki 2 morph target tambahan untuk panjang dan volume.
+- Geometri areola/nipple memiliki 3 morph target; geometri anatomi eksternal memiliki 5 morph target.
 - Modul Intimate memiliki geometri blockout eksternal terpisah untuk mons pubis, labia, clitoral hood, perineum, dan kontur perianal, dengan 5 morph target.
 - Rig prototype mencakup tulang jari, ibu jari, dan jari kaki individual; audit memeriksa binding mesh digit ke tulang masing-masing.
 - Editor Hands dan Feet mengubah rotasi tulang jari tangan/kaki secara individual, lalu menyimpan nilai pose pada state model yang sama.
