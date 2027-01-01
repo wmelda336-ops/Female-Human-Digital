@@ -6,6 +6,9 @@ const model = process.env.OPENAI_MODEL || "gpt-4.1-mini";
 const allowedOrigins = (process.env.CORS_ORIGIN || "http://localhost:5173").split(",").map((value) => value.trim()).filter(Boolean);
 const maxBodyBytes = 18 * 1024 * 1024;
 const maxImageBytes = 3 * 1024 * 1024;
+const requestWindowMs = 60_000;
+const requestLimit = 12;
+const requestCounts = new Map();
 const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 const schema = { type: "object", additionalProperties: false, properties: {
   explanation: { type: "string" },
@@ -34,6 +37,13 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "OPTIONS") { res.writeHead(204).end(); return; }
   if (req.method === "GET" && req.url === "/health") { send(res, 200, { ok: true, service: "female-human-digital-ai", model }); return; }
   if (req.method !== "POST" || req.url !== "/api/anatomy-command") { send(res, 404, { error: "Not found" }); return; }
+  const clientIp = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").toString().split(",")[0].trim();
+  const now = Date.now();
+  const record = requestCounts.get(clientIp);
+  if (!record || now - record.startedAt >= requestWindowMs) requestCounts.set(clientIp, { startedAt: now, count: 1 });
+  else if (record.count >= requestLimit) { send(res, 429, { error: "Batas permintaan tercapai. Coba lagi setelah satu menit." }); return; }
+  else record.count += 1;
+  if (requestCounts.size > 5000) for (const [ip, item] of requestCounts) if (now - item.startedAt >= requestWindowMs) requestCounts.delete(ip);
   if (!apiKey) { send(res, 503, { error: "OPENAI_API_KEY belum diatur pada backend." }); return; }
   const chunks = [];
   let bytes = 0;
