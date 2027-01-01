@@ -39,9 +39,9 @@ blob("pelvis", (0, 0, 0.98), (0.39, 0.23, 0.40))
 blob("abdomen", (0, -0.005, 1.32), (0.30, 0.205, 0.43))
 blob("ribcage", (0, 0.005, 1.73), (0.38, 0.23, 0.43))
 blob("chest", (0, -0.015, 1.91), (0.40, 0.22, 0.25))
-blob("neck", (0, 0, 2.17), (0.155, 0.135, 0.155))
-blob("neck_base", (0, 0.005, 2.055), (0.205, 0.155, 0.175))
-blob("head", (0, -0.005, 2.43), (0.22, 0.19, 0.285))
+blob("neck", (0, 0, 2.17), (0.180, 0.150, 0.165))
+blob("neck_base", (0, 0.005, 2.075), (0.225, 0.170, 0.165))
+blob("head", (0, -0.005, 2.43), (0.238, 0.205, 0.300))
 # Facial blockout: integrated nose, cheeks, chin, ears, eye forms and lips.
 # Eye and mouth forms remain simplified landmarks pending detailed sculpt/texture work.
 blob("nose_bridge", (0, -0.165, 2.43), (0.040, 0.060, 0.095))
@@ -51,7 +51,7 @@ blob("upper_lip", (0, -0.166, 2.325), (0.065, 0.035, 0.018))
 blob("lower_lip", (0, -0.164, 2.305), (0.060, 0.035, 0.018))
 for sign in (-1, 1):
     blob("cheek", (sign*0.112, -0.105, 2.385), (0.072, 0.065, 0.065))
-    blob("ear", (sign*0.172, -0.005, 2.405), (0.029, 0.040, 0.058))
+    blob("ear", (sign*0.158, -0.005, 2.405), (0.034, 0.040, 0.060))
     blob("eye", (sign*0.075, -0.157, 2.475), (0.038, 0.032, 0.028))
     blob("brow", (sign*0.075, -0.145, 2.515), (0.052, 0.028, 0.014))
 # arms, shoulders, elbows, wrists
@@ -230,9 +230,9 @@ def make_face_sphere(name, location, scale, material):
 
 for side, suffix in [(-1, "L"), (1, "R")]:
     cx = side * 0.075
-    make_face_sphere("FHD_Eyeball_" + suffix, (cx, -0.174, 2.475), (0.034, 0.023, 0.021), eye_white)
-    make_face_sphere("FHD_Iris_" + suffix, (cx, -0.195, 2.475), (0.013, 0.006, 0.013), iris_mat)
-    make_face_sphere("FHD_Pupil_" + suffix, (cx, -0.200, 2.475), (0.0055, 0.003, 0.007), pupil_mat)
+    make_face_sphere("FHD_Eyeball_" + suffix, (cx, -0.164, 2.475), (0.031, 0.018, 0.018), eye_white)
+    make_face_sphere("FHD_Iris_" + suffix, (cx, -0.181, 2.475), (0.012, 0.0045, 0.012), iris_mat)
+    make_face_sphere("FHD_Pupil_" + suffix, (cx, -0.185, 2.475), (0.005, 0.0025, 0.006), pupil_mat)
 
 print("FHD_FACE_LANDMARKS_CREATED:", len(face_objects), "separate eye/iris/pupil meshes")
 
@@ -256,15 +256,15 @@ def make_facial_detail(name, location, scale, material):
     return part
 
 # Nose bridge and tip project forward from the facial plane (-Y).
-make_facial_detail("FHD_Nose_Bridge_Detail", (0.0, -0.169, 2.435), (0.022, 0.032, 0.060), skin_detail_mat)
-make_facial_detail("FHD_Nose_Tip_Detail", (0.0, -0.193, 2.385), (0.027, 0.022, 0.020), skin_detail_mat)
+make_facial_detail("FHD_Nose_Bridge_Detail", (0.0, -0.157, 2.435), (0.018, 0.024, 0.052), skin_detail_mat)
+make_facial_detail("FHD_Nose_Tip_Detail", (0.0, -0.177, 2.385), (0.023, 0.018, 0.018), skin_detail_mat)
 for side, suffix in [(-1, "L"), (1, "R")]:
     make_facial_detail("FHD_Nostril_" + suffix, (side * 0.018, -0.218, 2.370), (0.007, 0.004, 0.005), mouth_mat)
-    make_facial_detail("FHD_Ear_Detail_" + suffix, (side * 0.164, -0.006, 2.405), (0.022, 0.024, 0.044), skin_detail_mat)
+    make_facial_detail("FHD_Ear_Detail_" + suffix, (side * 0.151, -0.006, 2.405), (0.020, 0.020, 0.040), skin_detail_mat)
 # Upper and lower lip forms plus a narrow mouth line for a readable expression.
-make_facial_detail("FHD_Upper_Lip_Detail", (0.0, -0.168, 2.326), (0.040, 0.012, 0.008), skin_detail_mat)
-make_facial_detail("FHD_Lower_Lip_Detail", (0.0, -0.166, 2.307), (0.037, 0.011, 0.008), skin_detail_mat)
-make_facial_detail("FHD_Mouth_Line", (0.0, -0.178, 2.316), (0.032, 0.0025, 0.002), mouth_mat)
+make_facial_detail("FHD_Upper_Lip_Detail", (0.0, -0.151, 2.326), (0.036, 0.009, 0.007), skin_detail_mat)
+make_facial_detail("FHD_Lower_Lip_Detail", (0.0, -0.149, 2.307), (0.034, 0.008, 0.006), skin_detail_mat)
+make_facial_detail("FHD_Mouth_Line", (0.0, -0.160, 2.316), (0.029, 0.0018, 0.0015), mouth_mat)
 print("FHD_FACIAL_DETAILS_CREATED:", len(facial_detail_objects), "nose/lips/ears/nostrils")
 
 
