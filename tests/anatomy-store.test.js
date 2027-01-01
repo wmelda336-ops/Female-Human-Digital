@@ -93,3 +93,14 @@ test("age presets do not overwrite independently edited hair grooming", () => {
   assert.equal(hair.Hair_Length, 0.73);
   assert.equal(hair.Hair_Volume, 0.42);
 });
+
+
+test("manual finger pose is preserved when changing age presets", () => {
+  const store = new AnatomyStore();
+  store.setParameter("hands", "LeftFingerCurl", 0.65);
+  store.setParameter("hands", "RightFingerCurl", 0.35);
+  store.setAgePreset("61–70");
+  const hands = store.getState().modules.hands.parameters;
+  assert.equal(hands.LeftFingerCurl, 0.65);
+  assert.equal(hands.RightFingerCurl, 0.35);
+});
