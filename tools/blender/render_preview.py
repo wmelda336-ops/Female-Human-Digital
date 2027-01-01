@@ -32,14 +32,14 @@ scene.render.image_settings.color_mode = "RGBA"
 scene.render.film_transparent = False
 scene.view_settings.view_transform = "Standard"
 scene.view_settings.look = "Medium High Contrast"
-scene.view_settings.exposure = 0
+scene.view_settings.exposure = -1.0
 scene.view_settings.gamma = 1
 
 world = bpy.data.worlds.new("FHD_QA_World") if not bpy.data.worlds else bpy.data.worlds[0]
 scene.world = world
 world.use_nodes = True
 world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.12, 0.12, 0.12, 1)
-world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.8
+world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.45
 
 # Neutral studio lighting.
 for name in ("FHD_QA_Key", "FHD_QA_Fill", "FHD_QA_Rim"):
@@ -58,9 +58,9 @@ def add_area(name, location, energy, size, color, target):
     light.location = location
     light.rotation_euler = (Vector(target) - light.location).to_track_quat("-Z", "Y").to_euler()
 
-add_area("FHD_QA_Key", (-3.5, -4.5, center.z + 2.2), 850, 4.0, (1.0, 0.86, 0.76), center)
-add_area("FHD_QA_Fill", (3.5, -3.0, center.z + 0.6), 500, 3.5, (0.72, 0.82, 1.0), center)
-add_area("FHD_QA_Rim", (0.0, 2.5, center.z + 2.0), 900, 3.0, (1.0, 1.0, 1.0), center)
+add_area("FHD_QA_Key", (-3.5, -4.5, center.z + 2.2), 420, 4.0, (1.0, 0.86, 0.76), center)
+add_area("FHD_QA_Fill", (3.5, -3.0, center.z + 0.6), 220, 3.5, (0.72, 0.82, 1.0), center)
+add_area("FHD_QA_Rim", (0.0, 2.5, center.z + 2.0), 320, 3.0, (1.0, 1.0, 1.0), center)
 
 camera_data = bpy.data.cameras.new("FHD_QA_Camera")
 camera = bpy.data.objects.new("FHD_QA_Camera", camera_data)
