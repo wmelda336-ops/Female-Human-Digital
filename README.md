@@ -1,27 +1,78 @@
 # Female Human Digital
 
-A browser-based, single-model 3D human anatomy project.
+[![Project checks](https://github.com/wmelda336-ops/Female-Human-Digital/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wmelda336-ops/Female-Human-Digital/actions/workflows/ci.yml)
+
+A browser-based, single-model 3D human anatomy project. This README is the public-facing project dashboard for tracking what has been built and opening the latest generated test assets.
+
+## View the project and work results
+
+| Destination | What you can see |
+|---|---|
+| [Repository source](https://github.com/wmelda336-ops/Female-Human-Digital) | Project code and documentation |
+| [Latest automated checks](https://github.com/wmelda336-ops/Female-Human-Digital/actions) | Test, build, Blender generation and audit logs |
+| [Latest Blender prototype run](https://github.com/wmelda336-ops/Female-Human-Digital/actions/runs/53117235047) | Generation logs and downloadable prototype artifact |
+| [Project plan](docs/PROJECT_PLAN.md) | Development roadmap |
+| [Anatomy specification](docs/ANATOMY_SPECIFICATION.md) | Scope and anatomy requirements |
+
+**Live interactive website:** Not published yet. The repository is private and GitHub Pages / a web deployment has not been configured. The Actions links above let you inspect the current build results without presenting an unfinished demo as a working website.
+
+## Latest generated prototype
+
+The GitHub Actions run on 1 January 2027 successfully generated and uploaded these files:
+
+- `fhd_base_mesh_prototype.blend` — editable Blender project.
+- `fhd_base_mesh_prototype.glb` — browser-oriented 3D export.
+- `fhd_blender_asset_audit.json` — structural audit report.
+
+Download them from the [fhd-blender-prototype artifact](https://github.com/wmelda336-ops/Female-Human-Digital/actions/runs/53117235047).
+
+### Structural audit snapshot
+
+| Check | Result |
+|---|---:|
+| Mesh objects | 1 |
+| Vertices | 7,832 |
+| Faces | 7,820 |
+| UV map | Present |
+| Armature | Present |
+| Armature modifier | Present |
+| Shape keys | 18 required targets present |
+| Vertices without weights | 0 |
+| Vertices with more than 4 influences | 0 |
+| Weight normalization | **Failed — 5,953 vertices need correction** |
+| Overall production asset gate | **Not passed** |
+
+The prototype is a technical milestone, not a finished photorealistic or medically validated model. Weight normalization, deformation behavior, silhouette, topology and visual anatomy still require correction and review.
 
 ## Project goals
+
 - One persistent adult female digital-human model.
 - Four editable age presets: 20–30, 40–50, 51–60, and 61–70.
 - Fourteen anatomy modules with manual editing, per-section Lock/Unlock, and reset controls.
 - 360° 3D viewing with responsive Android and desktop support.
 - Real-time updates driven by a production GLB/GLTF asset, rigging, morph targets, and PBR materials.
 
-## Current status
-This repository is the source-of-truth starting point. The production 3D model is **not yet integrated**. Do not describe the prototype as photorealistic or medically validated until it passes the asset and visual QA gates.
+## Current development status
+
+| Area | Status |
+|---|---|
+| Website foundation and automated build | Passing |
+| Anatomy module and age-preset configuration | Implemented in project foundation; integration testing continues |
+| Blender prototype generation | Generated |
+| GLB export | Generated |
+| Required 18 morph targets | Present in Blender prototype |
+| Armature and UV map | Present |
+| Normalized skin weights | Needs repair |
+| Visual/anatomical quality review | Pending |
+| Production model integration | Not complete |
+| Public live website | Not deployed |
 
 ## Development
-See docs/PROJECT_PLAN.md and docs/ANATOMY_SPECIFICATION.md.
 
-## Asset policy
-Large .blend and .glb files should be stored using Git LFS or GitHub Releases rather than committed as ordinary source files.
+See [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md) and [docs/ANATOMY_SPECIFICATION.md](docs/ANATOMY_SPECIFICATION.md).
 
 ## Blender prototype pipeline
-A Blender 4.x prototype generator is available at `tools/blender/build_base_mesh.py`. Run it locally in Blender to create a preliminary continuous-surface mesh, starter armature, and GLB export under `build/`. This generated asset is a technical prototype only: inspect topology, silhouette, automatic weights, and deformations before any production use. It is not photorealistic or medically validated.
 
+The Blender 4.x generator is available at `tools/blender/build_base_mesh.py`. The audit script is `tools/blender/audit_base_mesh.py`. See [the Blender pipeline guide](docs/BLENDER_BASE_MESH_PIPELINE.md) for checks and known limitations.
 
-### Blender asset audit
-
-After generating a Blender prototype, run `blender -b build/fhd_base_mesh_prototype.blend --python tools/blender/audit_base_mesh.py` to produce a structural audit report. See [the Blender pipeline guide](docs/BLENDER_BASE_MESH_PIPELINE.md) for the checks and known prototype limitations.
+Large `.blend` and `.glb` files are distributed as GitHub Actions artifacts during development. They should be stored using Git LFS or GitHub Releases when a durable production asset release is ready.
