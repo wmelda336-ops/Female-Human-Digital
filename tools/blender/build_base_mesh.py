@@ -38,7 +38,14 @@ def blob(name, loc, scale, radius=1.0):
 blob("pelvis", (0, 0, 0.98), (0.39, 0.23, 0.40))
 blob("abdomen", (0, -0.005, 1.32), (0.30, 0.205, 0.43))
 blob("ribcage", (0, 0.005, 1.73), (0.38, 0.23, 0.43))
-blob("chest", (0, -0.015, 1.91), (0.40, 0.22, 0.25))
+blob("chest", (0, -0.015, 1.91), (0.39, 0.22, 0.24))
+# Paired breast volumes blend into the chest wall to establish a readable
+# adult female torso silhouette without imposing a single ideal shape.
+for sign in (-1, 1):
+    blob("breast_volume", (sign*0.165, -0.145, 1.875), (0.145, 0.105, 0.145))
+# Gluteal volumes add posterior pelvic contour and connect into the thighs.
+for sign in (-1, 1):
+    blob("gluteal_volume", (sign*0.185, 0.115, 0.99), (0.205, 0.155, 0.215))
 blob("neck", (0, 0, 2.185), (0.205, 0.160, 0.125))
 blob("neck_base", (0, 0.005, 2.085), (0.245, 0.180, 0.145))
 blob("head", (0, -0.005, 2.43), (0.245, 0.212, 0.305))
@@ -68,11 +75,12 @@ for sign in (-1, 1):
         offsets = (-0.085, -0.043, 0.0, 0.043, 0.086)
         fx = sign * (0.49 + offsets[finger])
         fz = 0.925 - (0.020 if finger in (0, 4) else 0.0)
-        length = 0.062 if finger == 0 else (0.082 if finger == 3 else 0.076)
-        blob("finger", (fx, -0.040, fz), (0.013, 0.020, length))
+        length = 0.090 if finger == 0 else (0.118 if finger == 3 else 0.108)
+        blob("finger", (fx, -0.040, fz), (0.016, 0.022, length))
     # legs with overlap into pelvis
     blob("thigh", (sign*0.20, 0.015, 0.60), (0.18, 0.18, 0.52))
-    blob("calf", (sign*0.20, 0.025, 0.08), (0.115, 0.13, 0.42))
+    blob("knee", (sign*0.20, 0.005, 0.39), (0.132, 0.145, 0.155))
+    blob("calf", (sign*0.20, 0.025, 0.08), (0.125, 0.135, 0.42))
     blob("foot", (sign*0.20, -0.12, -0.23), (0.13, 0.25, 0.105))
 
 bpy.context.view_layer.objects.active = obj
