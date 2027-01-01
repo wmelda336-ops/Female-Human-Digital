@@ -422,12 +422,12 @@ def make_intimate_sphere(name, location, scale, morph_name, strength=0.18, mater
     intimate_objects.append(part)
     return part
 
-make_intimate_sphere("FHD_Mons_Pubis", (0.0, -0.215, 0.815), (0.060, 0.020, 0.040), "Intimate_PubicMound", 0.22)
+make_intimate_sphere("FHD_Mons_Pubis", (0.0, -0.212, 0.815), (0.055, 0.016, 0.035), "Intimate_PubicMound", 0.22)
 for side, suffix in [(-1, "L"), (1, "R")]:
-    make_intimate_sphere("FHD_Labia_Majora_" + suffix, (side * 0.030, -0.188, 0.755), (0.025, 0.012, 0.052), "Intimate_LabiaVolume", 0.24)
-    make_intimate_sphere("FHD_Labia_Minora_" + suffix, (side * 0.014, -0.198, 0.755), (0.010, 0.007, 0.044), "Intimate_LabiaVolume", 0.24)
-make_intimate_sphere("FHD_Clitoral_Hood", (0.0, -0.220, 0.815), (0.012, 0.008, 0.012), "Intimate_ClitoralContour", 0.20)
-make_intimate_sphere("FHD_Perineum", (0.0, -0.105, 0.650), (0.016, 0.006, 0.014), "Intimate_PerinealContour", 0.18)
+    make_intimate_sphere("FHD_Labia_Majora_" + suffix, (side * 0.025, -0.185, 0.755), (0.022, 0.010, 0.044), "Intimate_LabiaVolume", 0.24)
+    make_intimate_sphere("FHD_Labia_Minora_" + suffix, (side * 0.012, -0.194, 0.755), (0.009, 0.006, 0.036), "Intimate_LabiaVolume", 0.24)
+make_intimate_sphere("FHD_Clitoral_Hood", (0.0, -0.216, 0.815), (0.009, 0.006, 0.010), "Intimate_ClitoralContour", 0.20)
+make_intimate_sphere("FHD_Perineum", (0.0, -0.102, 0.650), (0.012, 0.004, 0.010), "Intimate_PerinealContour", 0.18)
 
 perianal_mat = bpy.data.materials.new("FHD_Perianal_Tone_Prototype")
 perianal_mat.diffuse_color = (0.34, 0.20, 0.17, 1.0)
@@ -451,9 +451,9 @@ intimate_objects.append(anal_ring)
 # Nipple and areola details for the Breast Anatomy submodule.
 breast_detail_objects = []
 areola_mat = bpy.data.materials.new("FHD_Areola_Surface_Prototype")
-areola_mat.diffuse_color = (0.30, 0.16, 0.13, 1.0)
+areola_mat.diffuse_color = (0.22, 0.11, 0.09, 1.0)
 areola_mat.use_nodes = True
-areola_mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = (0.30, 0.16, 0.13, 1.0)
+areola_mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = (0.22, 0.11, 0.09, 1.0)
 
 def make_breast_detail(name, location, scale, material, morph_specs):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=28, ring_count=16, location=location)
@@ -476,14 +476,14 @@ for side, suffix in [(-1, "L"), (1, "R")]:
     make_breast_detail(
         "FHD_Areola_" + suffix,
         (side * 0.165, -0.235, 1.865),
-        (0.025, 0.0025, 0.022),
+        (0.028, 0.003, 0.024),
         areola_mat,
         [("Breast_AreolaSize", lambda co: co * 1.25)]
     )
     make_breast_detail(
         "FHD_Nipple_" + suffix,
         (side * 0.165, -0.240, 1.865),
-        (0.008, 0.007, 0.008),
+        (0.009, 0.008, 0.009),
         mat,
         [
             ("Breast_NippleProjection", lambda co: Vector((co.x, co.y * 1.55, co.z))),
