@@ -98,6 +98,11 @@ export class HumanViewer {
         this.surfaceMeshes.skin.push(node);
       }
     });
+    for (const mesh of [...this.surfaceMeshes.skin, ...this.surfaceMeshes.hair]) {
+      const source = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      const copies = source.map((material) => material?.clone() ?? material);
+      mesh.material = Array.isArray(mesh.material) ? copies : copies[0];
+    }
     this.surfaceProfile = {
       skinColor: "#c58f70", skinRoughness: 0.78,
       hairColor: "#30251f", hairRoughness: 0.62, hairVisible: true
@@ -147,15 +152,12 @@ export class HumanViewer {
     const apply = (meshes, color, roughness) => {
       for (const mesh of meshes) {
         const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-        const updated = materials.map((material) => {
-          if (!material) return material;
-          const copy = material.clone();
-          if (copy.color) copy.color.set(color);
-          if ("roughness" in copy) copy.roughness = roughness;
-          copy.needsUpdate = true;
-          return copy;
-        });
-        mesh.material = Array.isArray(mesh.material) ? updated : updated[0];
+        for (const material of materials) {
+          if (!material) continue;
+          if (material.color) material.color.set(color);
+          if ("roughness" in material) material.roughness = roughness;
+          material.needsUpdate = true;
+        }
       }
     };
     apply(this.surfaceMeshes.skin, this.surfaceProfile.skinColor, this.surfaceProfile.skinRoughness);
