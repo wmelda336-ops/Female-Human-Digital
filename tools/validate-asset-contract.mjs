@@ -54,9 +54,10 @@ if (morphBlock) {
     errors.push("Generated shape keys must default to zero influence");
   }
   console.log("DEFORMATION FUNCTIONS:", requiredFunctions.length - missingFunctions.length, "/", requiredFunctions.length);
-  console.log("MORPH EXPORT ENABLED:", /export_morph\\s*=\\s*True/.test(blenderScript) ? "YES" : "NO");
+  console.log("MORPH EXPORT ENABLED:", /export_morph\s*=\s*True/.test(blenderScript) ? "YES" : "NO");
 }
-\nif (!manifest.requirements?.uvMap) errors.push("UV map requirement is missing");
+
+if (!manifest.requirements?.uvMap) errors.push("UV map requirement is missing");
 if (!manifest.requirements?.armature) errors.push("Armature requirement is missing");
 if (manifest.requirements?.maximumSkinInfluencesPerVertex !== 4) {
   errors.push("Maximum skin influences must be 4");
