@@ -36,7 +36,8 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 
 ### Model 3D dan pipeline
 - Generator model dasar tersedia untuk Blender 4.x.
-- Prototype memiliki shape key/morph target bernama untuk sejumlah parameter wajah, tubuh, payudara, abdomen, pinggang, pinggul, bokong, dan permukaan kulit.
+- Prototype memiliki shape key/morph target untuk wajah, tubuh, payudara, abdomen, pinggang, pinggul, bokong, kerutan/kelenturan kulit, leher, punggung, panjang lengan/tungkai, ukuran tangan, dan ukuran kaki.
+- Registry morph target, state store, manifest aset, generator Blender, dan tes controller diperbarui agar kelompok target tambahan dikenali secara konsisten.
 - Prototype juga mencakup armature awal dan ekspor GLB.
 - Controller memeriksa morph target pada model yang dimuat dan melaporkan target yang tidak ditemukan.
 
@@ -48,12 +49,12 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 | 14 modul anatomi pada antarmuka | Tersedia |
 | State store, preset usia, lock dan override | Diimplementasikan; pengujian integrasi berlanjut |
 | Generator model dasar Blender | Tersedia sebagai prototype |
-| Shape key/morph target prototype | Dibuat; perlu pemeriksaan deformasi visual |
+| Shape key/morph target prototype | 26 target terdaftar; perlu pemeriksaan deformasi visual |
 | Build dan deployment terbaru | Periksa [GitHub Actions](https://github.com/wmelda336-ops/Female-Human-Digital/actions) |
 | Model anatomi fotorealistis produksi | Belum selesai |
 | Validasi anatomi dan kualitas deformasi | Belum selesai |
 
-**Penting:** preset usia berisi nilai awal ilustratif, bukan aturan biologis atau prediksi perubahan tubuh setiap orang. Morph target hanya menghasilkan perubahan visual jika model GLB yang dimuat memiliki nama target yang sesuai. Prototype saat ini belum merupakan model fotorealistis atau model yang tervalidasi secara medis.
+**Penting:** preset usia berisi nilai awal ilustratif, bukan aturan biologis atau prediksi perubahan tubuh setiap orang. Morph target hanya menghasilkan perubahan visual jika model GLB yang dimuat memiliki nama target yang sesuai. Rambut dan detail anatomi eksternal tetap membutuhkan geometri, material, dan tekstur khusus; belum dinyatakan selesai hanya karena modulnya sudah ada. Prototype saat ini belum merupakan model fotorealistis atau model yang tervalidasi secara medis.
 
 ## Cara menjalankan secara lokal
 
