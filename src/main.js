@@ -186,7 +186,12 @@ document.querySelector("#surface-controls").addEventListener("input", (event) =>
   surfaceProfile[key] = input.type === "checkbox" ? input.checked : input.type === "range" ? Number(input.value) : input.value;
   viewer.setSurfaceProfile(surfaceProfile);
   const output = input.parentElement.querySelector("output");
-  if (output) output.textContent = `${Math.round(Number(input.value) * 100)}%`;
+  if (output) {
+    const numericValue = Number(input.value);
+    output.textContent = key.toLowerCase().includes("density")
+      ? numericValue < 0.34 ? "Low" : numericValue < 0.67 ? "Medium" : "High"
+      : `${Math.round(numericValue * 100)}%`;
+  }
 });
 document.querySelector("#surface-controls").addEventListener("change", (event) => {
   const input = event.target.closest("[data-surface]");
