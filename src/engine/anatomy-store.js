@@ -12,7 +12,10 @@ const TARGET_MODULE = {
   Limb_ArmLength: "limbs", Limb_LegLength: "limbs",
   Hand_Size: "hands", Foot_Size: "feet",
   Hair_Length: "hair", Hair_Volume: "hair",
-  LeftFingerCurl: "hands", RightFingerCurl: "hands"
+  LeftFingerCurl: "hands", RightFingerCurl: "hands",
+  LeftThumb_Curl: "hands", RightThumb_Curl: "hands",
+  LeftFinger_1_Curl: "hands", LeftFinger_2_Curl: "hands", LeftFinger_3_Curl: "hands", LeftFinger_4_Curl: "hands", LeftFinger_5_Curl: "hands",
+  RightFinger_1_Curl: "hands", RightFinger_2_Curl: "hands", RightFinger_3_Curl: "hands", RightFinger_4_Curl: "hands", RightFinger_5_Curl: "hands"
 };
 
 export class AnatomyStore {
@@ -45,7 +48,7 @@ export class AnatomyStore {
       const module = this.#state.modules[moduleId];
       if (module.locked) continue;
       // Hair grooming is an independent manual choice, not an age rule.
-      if ((moduleId === "hair" || target.endsWith("FingerCurl")) && !Object.hasOwn(values, target)) continue;
+      if ((moduleId === "hair" || target.endsWith("Curl")) && !Object.hasOwn(values, target)) continue;
       module.parameters[target] = values[target] ?? 0;
     }
   }
