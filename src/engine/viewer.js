@@ -130,7 +130,8 @@ export class HumanViewer {
     }
     this.surfaceProfile = {
       skinColor: "#c58f70", skinRoughness: 0.78,
-      hairColor: "#30251f", hairRoughness: 0.62, hairVisible: true
+      hairColor: "#30251f", hairRoughness: 0.62, hairVisible: true,
+      vellusHairVisible: true, terminalHairVisible: true
     };
     this.#applySurfaceProfile();
     this.rigController = new RigController(model);
@@ -199,7 +200,12 @@ export class HumanViewer {
     };
     apply(this.surfaceMeshes.skin, this.surfaceProfile.skinColor, this.surfaceProfile.skinRoughness);
     apply(this.surfaceMeshes.hair, this.surfaceProfile.hairColor, this.surfaceProfile.hairRoughness);
-    for (const mesh of this.surfaceMeshes.hair) mesh.visible = Boolean(this.surfaceProfile.hairVisible);
+    for (const mesh of this.surfaceMeshes.hair) {
+      const name = (mesh.name ?? "").toLowerCase();
+      if (name.includes("bodyhair_vellus")) mesh.visible = Boolean(this.surfaceProfile.vellusHairVisible);
+      else if (name.includes("bodyhair_terminal")) mesh.visible = Boolean(this.surfaceProfile.terminalHairVisible);
+      else mesh.visible = Boolean(this.surfaceProfile.hairVisible);
+    }
   }
 
   setMorphTarget(name, value) {
