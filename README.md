@@ -39,6 +39,7 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 - Panel Identity menyediakan pemilih warna kulit dan kontrol roughness material.
 - Panel Hair menyediakan warna rambut, roughness, visibilitas mesh rambut, serta slider panjang dan volume rambut kepala.
 - Panel Hands menyediakan slider curl individual untuk ibu jari dan setiap jari pada tangan kiri dan kanan melalui tulang rig masing-masing.
+- Panel Feet menyediakan slider curl individual untuk setiap jari kaki kiri dan kanan.
 - Slider panjang dan volume terhubung ke morph target **Hair_Length** dan **Hair_Volume** pada mesh strand.
 - Material di-clone ketika model dimuat agar perubahan editor tidak menimpa material sumber GLB.
 - Kontrol material mengikuti Lock/Manual Override pada modul aktif.
@@ -58,7 +59,7 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 - Primary body mesh memiliki 26 shape key untuk wajah, tubuh, payudara, abdomen, pinggang, pinggul, bokong, kulit, leher, punggung, lengan/tungkai, tangan, dan kaki.
 - Mesh strand rambut memiliki 2 morph target tambahan: panjang dan volume.
 - Rig prototype mencakup tulang jari, ibu jari, dan jari kaki individual; audit memeriksa binding mesh digit ke tulang masing-masing.
-- Editor Hands mengubah rotasi tulang setiap jari dan ibu jari secara individual, lalu menyimpan nilai pose pada state model yang sama.
+- Editor Hands dan Feet mengubah rotasi tulang jari tangan/kaki secara individual, lalu menyimpan nilai pose pada state model yang sama.
 - Registry morph target, state store, manifest aset, generator Blender, dan tes controller diperbarui agar kelompok target dikenali secara konsisten.
 - Prototype juga mencakup armature dan ekspor GLB.
 - Controller memeriksa morph target pada model yang dimuat dan melaporkan target yang tidak ditemukan.
