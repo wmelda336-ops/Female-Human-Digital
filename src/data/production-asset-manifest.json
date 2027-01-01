@@ -115,5 +115,9 @@
   "bodyHairThicknessLevels": [
     "Fine",
     "Thick"
+  ],
+  "bodyHairLengthLevels": [
+    "Short",
+    "Long"
   ]
 }
