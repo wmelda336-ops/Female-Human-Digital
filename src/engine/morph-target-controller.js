@@ -1,0 +1,64 @@
+export const MORPH_TARGETS = {
+  face: ["Face_JawWidth", "Face_CheekVolume", "Face_EyeArea", "Face_LipVolume"],
+  body: ["Body_ShoulderWidth", "Body_TorsoVolume", "Body_ArmVolume", "Body_LegVolume"],
+  breast: ["Breast_Volume", "Breast_Ptosis"],
+  abdomen: ["Abdomen_Protrusion", "Abdomen_Laxity", "Abdomen_FoldDepth"],
+  "waist-hip": ["Waist_Width", "Hip_Width"],
+  buttock: ["Buttock_Projection"],
+  identity: [],
+  neck: [],
+  back: [],
+  limbs: [],
+  hands: [],
+  feet: [],
+  intimate: [],
+  hair: []
+};
+
+export class MorphTargetController {
+  constructor(root, onStatus = () => {}) {
+    this.root = root;
+    this.onStatus = onStatus;
+    this.bindings = new Map();
+    this.diagnostics = { meshes: 0, bound: 0, missing: [], duplicates: [] };
+    this.#bind();
+  }
+
+  #bind() {
+    const seen = new Set();
+    this.root.traverse((node) => {
+      if (!node.isMesh || !node.morphTargetDictionary || !node.morphTargetInfluences) return;
+      this.diagnostics.meshes += 1;
+      for (const [name, index] of Object.entries(node.morphTargetDictionary)) {
+        if (seen.has(name)) this.diagnostics.duplicates.push(name);
+        seen.add(name);
+        this.bindings.set(name, { mesh: node, index });
+      }
+    });
+    const required = Object.values(MORPH_TARGETS).flat();
+    this.diagnostics.missing = required.filter((name) => !this.bindings.has(name));
+    this.diagnostics.bound = required.length - this.diagnostics.missing.length;
+    this.onStatus(this.diagnostics);
+  }
+
+  set(name, value) {
+    const binding = this.bindings.get(name);
+    if (!binding) return false;
+    binding.mesh.morphTargetInfluences[binding.index] = Math.max(0, Math.min(1, value));
+    return true;
+  }
+
+  setModule(moduleId, values = {}) {
+    const allowed = MORPH_TARGETS[moduleId] ?? [];
+    const results = [];
+    for (const [name, value] of Object.entries(values)) {
+      if (!allowed.includes(name)) continue;
+      results.push({ name, applied: this.set(name, value) });
+    }
+    return results;
+  }
+
+  getDiagnostics() {
+    return structuredClone(this.diagnostics);
+  }
+}
