@@ -58,6 +58,7 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 - Generator model dasar tersedia untuk Blender 4.x.
 - Primary body mesh memiliki 26 shape key untuk wajah, tubuh, payudara, abdomen, pinggang, pinggul, bokong, kulit, leher, punggung, lengan/tungkai, tangan, dan kaki.
 - Mesh strand rambut memiliki 2 morph target tambahan: panjang dan volume.
+- Modul Intimate memiliki geometri blockout eksternal terpisah untuk mons pubis, labia, clitoral hood, perineum, dan kontur perianal, dengan 5 morph target.
 - Rig prototype mencakup tulang jari, ibu jari, dan jari kaki individual; audit memeriksa binding mesh digit ke tulang masing-masing.
 - Editor Hands dan Feet mengubah rotasi tulang jari tangan/kaki secara individual, lalu menyimpan nilai pose pada state model yang sama.
 - Registry morph target, state store, manifest aset, generator Blender, dan tes controller diperbarui agar kelompok target dikenali secara konsisten.
@@ -78,10 +79,11 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 | Kontrol panjang/volume rambut kepala | Morph target nyata tersedia pada mesh strand prototype; perlu QA deformasi |
 | Peta tekstur kulit PBR | Base color, normal, roughness tertanam di GLB; belum peta hasil pemindaian dan belum ada AO |
 | Geometri scalp dan strand rambut prototype | Tersedia; panjang/volume dapat diedit, kualitas groom masih prototype |
+| Geometri anatomi eksternal | Blockout dengan 5 morph target; wajib ditinjau dan disempurnakan secara anatomi |
 | Model anatomi fotorealistis produksi | Belum selesai |
 | Validasi anatomi dan kualitas deformasi | Belum selesai |
 
-**Penting:** preset usia berisi nilai awal ilustratif, bukan aturan biologis atau prediksi perubahan tubuh setiap orang. Morph target hanya menghasilkan perubahan visual jika model GLB yang dimuat memiliki nama target yang sesuai. Rambut tubuh, kepadatan/ketebalan rambut, dan detail anatomi eksternal tetap membutuhkan geometri, material, dan tekstur khusus; belum dinyatakan selesai hanya karena modulnya sudah ada. Prototype saat ini belum merupakan model fotorealistis atau model yang tervalidasi secara medis.
+**Penting:** preset usia berisi nilai awal ilustratif, bukan aturan biologis atau prediksi perubahan tubuh setiap orang. Morph target hanya menghasilkan perubahan visual jika model GLB yang dimuat memiliki nama target yang sesuai. Rambut tubuh, kepadatan/ketebalan rambut, dan penyempurnaan anatomi eksternal masih membutuhkan geometri, material, tekstur, serta tinjauan anatomi khusus; blockout saat ini belum tervalidasi secara medis. Prototype saat ini belum merupakan model fotorealistis atau model yang tervalidasi secara medis.
 
 ## Model bawaan website
 
