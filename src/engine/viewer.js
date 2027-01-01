@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MorphTargetController } from "./morph-target-controller.js";
 
 export class HumanViewer {
   constructor(host, onStatus = () => {}) {
@@ -78,6 +79,9 @@ export class HumanViewer {
     if (this.model) this.scene.remove(this.model);
     this.model = model;
     this.scene.add(model);
+    this.morphController = new MorphTargetController(model, (diagnostics) => {
+      this.onStatus(`Model siap. Morph target terhubung: ${diagnostics.bound}; belum tersedia: ${diagnostics.missing.length}.`);
+    });
     const box = new THREE.Box3().setFromObject(model);
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
