@@ -245,9 +245,9 @@ dims = maximum - minimum
 scene = bpy.context.scene
 scene.render.engine = "BLENDER_EEVEE_NEXT"
 if hasattr(scene, "eevee") and hasattr(scene.eevee, "taa_render_samples"):
-    scene.eevee.taa_render_samples = 48
-scene.render.resolution_x = 900
-scene.render.resolution_y = 1300
+    scene.eevee.taa_render_samples = 12
+scene.render.resolution_x = 720
+scene.render.resolution_y = 1040
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGBA"
