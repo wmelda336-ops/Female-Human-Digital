@@ -11,7 +11,7 @@ export const MORPH_TARGETS = {
   limbs: ["Limb_ArmLength", "Limb_LegLength"],
   hands: ["Hand_Size"],
   feet: ["Foot_Size"],
-  intimate: [],
+  intimate: ["Intimate_PubicMound", "Intimate_LabiaVolume", "Intimate_ClitoralContour", "Intimate_PerinealContour", "Intimate_AnalContour"],
   hair: ["Hair_Length", "Hair_Volume"]
 };
 
