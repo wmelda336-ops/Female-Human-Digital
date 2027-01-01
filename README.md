@@ -10,7 +10,7 @@ A browser-based, single-model 3D human anatomy project. This README is the publi
 |---|---|
 | [Repository source](https://github.com/wmelda336-ops/Female-Human-Digital) | Project code and documentation |
 | [Latest automated checks](https://github.com/wmelda336-ops/Female-Human-Digital/actions) | Test, build, Blender generation and audit logs |
-| [Latest Blender prototype run](https://github.com/wmelda336-ops/Female-Human-Digital/actions/runs/53117235047) | Generation logs and downloadable prototype artifact |
+| [Latest Blender prototype run](https://github.com/wmelda336-ops/Female-Human-Digital/actions/runs/53117545249) | Generation logs and downloadable prototype artifact |
 | [Project plan](docs/PROJECT_PLAN.md) | Development roadmap |
 | [Anatomy specification](docs/ANATOMY_SPECIFICATION.md) | Scope and anatomy requirements |
 
@@ -24,7 +24,7 @@ The GitHub Actions run on 1 January 2027 successfully generated and uploaded the
 - `fhd_base_mesh_prototype.glb` — browser-oriented 3D export.
 - `fhd_blender_asset_audit.json` — structural audit report.
 
-Download them from the [fhd-blender-prototype artifact](https://github.com/wmelda336-ops/Female-Human-Digital/actions/runs/53117235047).
+Download them from the [fhd-blender-prototype artifact](https://github.com/wmelda336-ops/Female-Human-Digital/actions/runs/53117545249).
 
 ### Structural audit snapshot
 
@@ -39,10 +39,10 @@ Download them from the [fhd-blender-prototype artifact](https://github.com/wmeld
 | Shape keys | 18 required targets present |
 | Vertices without weights | 0 |
 | Vertices with more than 4 influences | 0 |
-| Weight normalization | **Failed — 5,953 vertices need correction** |
-| Overall production asset gate | **Not passed** |
+| Weight normalization | **Passed — 0 non-normalized vertices** |
+| Overall structural asset gate | **Passed** |
 
-The prototype is a technical milestone, not a finished photorealistic or medically validated model. Weight normalization, deformation behavior, silhouette, topology and visual anatomy still require correction and review.
+The prototype is a technical milestone, not a finished photorealistic or medically validated model. Structural checks now pass, including weight normalization. Deformation behavior, silhouette, topology and visual anatomy still require visual review.
 
 ## Project goals
 
@@ -62,7 +62,7 @@ The prototype is a technical milestone, not a finished photorealistic or medical
 | GLB export | Generated |
 | Required 18 morph targets | Present in Blender prototype |
 | Armature and UV map | Present |
-| Normalized skin weights | Needs repair |
+| Normalized skin weights | Passed structural audit |
 | Visual/anatomical quality review | Pending |
 | Production model integration | Not complete |
 | Public live website | Not deployed |
