@@ -249,7 +249,35 @@ bpy.context.view_layer.objects.active = rig
 try:
     bpy.ops.object.parent_set(type="ARMATURE_AUTO")
 except Exception as exc:
-    print("AUTO WEIGHT WARNING:", exc)
+    raise RuntimeError("Automatic armature weighting failed; refusing to export an invalid rig.") from exc
+
+# Keep the four strongest influences per vertex and normalize their sum to 1.
+# This makes the exported skinning data deterministic and audit-friendly.
+if not body.vertex_groups:
+    raise RuntimeError("Automatic weighting created no vertex groups.")
+
+groups = list(body.vertex_groups)
+for vertex in body.data.vertices:
+    memberships = []
+    for assignment in vertex.groups:
+        if assignment.weight > 1e-8:
+            memberships.append((assignment.group, assignment.weight))
+    memberships.sort(key=lambda item: item[1], reverse=True)
+    memberships = memberships[:4]
+    total = sum(weight for _, weight in memberships)
+    if total <= 1e-8:
+        raise RuntimeError("Unweighted vertex detected: {}".format(vertex.index))
+
+    # Remove this vertex from every group before writing the normalized set.
+    for group in groups:
+        try:
+            group.remove([vertex.index])
+        except RuntimeError:
+            pass
+    for group_index, weight in memberships:
+        groups[group_index].add([vertex.index], weight / total, "REPLACE")
+
+print("FHD_VERTEX_WEIGHTS_NORMALIZED:", len(body.data.vertices))
 
 # Export and save.
 bpy.ops.object.select_all(action="DESELECT")
