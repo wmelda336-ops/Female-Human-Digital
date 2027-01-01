@@ -6,11 +6,11 @@ export const MORPH_TARGETS = {
   "waist-hip": ["Waist_Width", "Hip_Width"],
   buttock: ["Buttock_Projection"],
   identity: ["Skin_FineWrinkle", "Skin_Laxity"],
-  neck: [],
-  back: [],
-  limbs: [],
-  hands: [],
-  feet: [],
+  neck: ["Neck_Width", "Neck_Length"],
+  back: ["Back_UpperVolume", "Back_LumbarCurve"],
+  limbs: ["Limb_ArmLength", "Limb_LegLength"],
+  hands: ["Hand_Size"],
+  feet: ["Foot_Size"],
   intimate: [],
   hair: []
 };
