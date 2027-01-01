@@ -141,7 +141,7 @@ hair_vertices = []
 hair_faces = []
 ring_count, segment_count = 12, 48
 for ring in range(ring_count + 1):
-    phi = 0.035 + (1.25 * ring / ring_count)
+    phi = 0.035 + (0.92 * ring / ring_count)
     for segment in range(segment_count):
         theta = 2.0 * math.pi * segment / segment_count
         hair_vertices.append((
@@ -172,7 +172,7 @@ hair_curve.bevel_depth = 0.0017
 hair_curve.bevel_resolution = 1
 rng = __import__("random").Random(20270101)
 for strand_index in range(260):
-    phi = rng.uniform(0.18, 1.25)
+    phi = rng.uniform(0.12, 0.94)
     theta = rng.uniform(0.0, 2.0 * math.pi)
     spline = hair_curve.splines.new("POLY")
     spline.points.add(3)
@@ -256,15 +256,15 @@ def make_facial_detail(name, location, scale, material):
     return part
 
 # Nose bridge and tip project forward from the facial plane (-Y).
-make_facial_detail("FHD_Nose_Bridge_Detail", (0.0, -0.178, 2.435), (0.023, 0.040, 0.068), skin_detail_mat)
-make_facial_detail("FHD_Nose_Tip_Detail", (0.0, -0.207, 2.385), (0.032, 0.026, 0.024), skin_detail_mat)
+make_facial_detail("FHD_Nose_Bridge_Detail", (0.0, -0.169, 2.435), (0.022, 0.032, 0.060), skin_detail_mat)
+make_facial_detail("FHD_Nose_Tip_Detail", (0.0, -0.193, 2.385), (0.027, 0.022, 0.020), skin_detail_mat)
 for side, suffix in [(-1, "L"), (1, "R")]:
     make_facial_detail("FHD_Nostril_" + suffix, (side * 0.018, -0.218, 2.370), (0.007, 0.004, 0.005), mouth_mat)
-    make_facial_detail("FHD_Ear_Detail_" + suffix, (side * 0.157, -0.018, 2.405), (0.027, 0.026, 0.050), skin_detail_mat)
+    make_facial_detail("FHD_Ear_Detail_" + suffix, (side * 0.164, -0.006, 2.405), (0.022, 0.024, 0.044), skin_detail_mat)
 # Upper and lower lip forms plus a narrow mouth line for a readable expression.
-make_facial_detail("FHD_Upper_Lip_Detail", (0.0, -0.177, 2.326), (0.044, 0.014, 0.009), skin_detail_mat)
-make_facial_detail("FHD_Lower_Lip_Detail", (0.0, -0.176, 2.307), (0.041, 0.013, 0.009), skin_detail_mat)
-make_facial_detail("FHD_Mouth_Line", (0.0, -0.189, 2.316), (0.035, 0.003, 0.0025), mouth_mat)
+make_facial_detail("FHD_Upper_Lip_Detail", (0.0, -0.168, 2.326), (0.040, 0.012, 0.008), skin_detail_mat)
+make_facial_detail("FHD_Lower_Lip_Detail", (0.0, -0.166, 2.307), (0.037, 0.011, 0.008), skin_detail_mat)
+make_facial_detail("FHD_Mouth_Line", (0.0, -0.178, 2.316), (0.032, 0.0025, 0.002), mouth_mat)
 print("FHD_FACIAL_DETAILS_CREATED:", len(facial_detail_objects), "nose/lips/ears/nostrils")
 
 
