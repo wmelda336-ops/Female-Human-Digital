@@ -69,7 +69,7 @@ function renderModules(state) {
   document.querySelector("#lock-module").checked = state.modules[selected.id].locked;
   document.querySelector("#manual-override").checked = state.modules[selected.id].manualOverride;
   document.querySelector("#age-preset").value = state.activeAgePreset;
-  const controls = document.querySelector("#morph-controls");
+  // Reapply all stored values so presets, resets and loaded models stay synchronized.\n  for (const module of ANATOMY_MODULES) {\n    for (const [name, value] of Object.entries(state.modules[module.id].parameters)) viewer.setMorphTarget(name, value);\n  }\n  const controls = document.querySelector("#morph-controls");
   const targets = MORPH_TARGETS[selected.id] ?? [];
   controls.innerHTML = targets.length ? targets.map((name) => {
     const value = state.modules[selected.id].parameters[name] ?? 0;
@@ -118,5 +118,5 @@ document.querySelector("#reset-camera").addEventListener("click", () => viewer.r
 document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => viewer.setView(button.dataset.view)));
 document.querySelector("#model-file").addEventListener("change", (event) => {
   const file = event.target.files?.[0];
-  if (file) viewer.loadFile(file);
+  if (file) {\n    await viewer.loadFile(file);\n    const state = store.getState();\n    for (const module of ANATOMY_MODULES) {\n      for (const [name, value] of Object.entries(state.modules[module.id].parameters)) viewer.setMorphTarget(name, value);\n    }\n  }
 });
