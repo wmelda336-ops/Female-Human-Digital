@@ -36,8 +36,8 @@ def blob(name, loc, scale, radius=1.0):
 
 # Coordinates: Z up, front toward -Y.
 # Torso and pelvis volumes overlap intentionally for a unified surface.
-blob("pelvis", (0, 0.005, 0.99), (0.455, 0.265, 0.405))
-blob("abdomen", (0, -0.018, 1.315), (0.305, 0.218, 0.425))
+blob("pelvis", (0, 0.005, 0.99), (0.485, 0.285, 0.405))
+blob("abdomen", (0, -0.025, 1.315), (0.325, 0.232, 0.425))
 blob("ribcage", (0, 0.005, 1.73), (0.345, 0.225, 0.43))
 blob("chest", (0, -0.015, 1.91), (0.355, 0.220, 0.225))
 # Paired breast volumes blend into the chest wall to establish a readable
@@ -47,18 +47,18 @@ for sign in (-1, 1):
 # Gluteal volumes add posterior pelvic contour and connect into the thighs.
 for sign in (-1, 1):
     blob("gluteal_volume", (sign*0.195, 0.155, 0.99), (0.235, 0.185, 0.225))
-blob("neck", (0, 0.002, 2.205), (0.155, 0.135, 0.145))
+blob("neck", (0, 0.002, 2.205), (0.168, 0.145, 0.145))
 blob("neck_base", (0, 0.005, 2.075), (0.195, 0.155, 0.135))
-blob("head", (0, -0.005, 2.445), (0.292, 0.238, 0.325))
+blob("head", (0, -0.005, 2.445), (0.305, 0.245, 0.325))
 # Facial blockout: integrated nose, cheeks, chin, ears, eye forms and lips.
 # Eye and mouth forms remain simplified landmarks pending detailed sculpt/texture work.
 blob("nose_bridge", (0, -0.145, 2.43), (0.027, 0.040, 0.070))
 blob("nose_tip", (0, -0.174, 2.385), (0.032, 0.034, 0.026))
-blob("chin", (0, -0.132, 2.270), (0.112, 0.084, 0.065))
+blob("chin", (0, -0.120, 2.278), (0.100, 0.072, 0.052))
 blob("upper_lip", (0, -0.166, 2.325), (0.065, 0.035, 0.018))
 blob("lower_lip", (0, -0.164, 2.305), (0.060, 0.035, 0.018))
 for sign in (-1, 1):
-    blob("cheek", (sign*0.108, -0.128, 2.385), (0.047, 0.038, 0.042))
+    blob("cheek", (sign*0.105, -0.112, 2.385), (0.035, 0.030, 0.032))
     blob("ear", (sign*0.158, -0.005, 2.405), (0.034, 0.040, 0.060))
     blob("eye", (sign*0.075, -0.150, 2.475), (0.032, 0.026, 0.023))
     blob("brow", (sign*0.075, -0.145, 2.515), (0.052, 0.028, 0.014))
@@ -66,9 +66,9 @@ for sign in (-1, 1):
 for sign in (-1, 1):
     # Overlapping limb volumes deliberately extend into the torso so the
     # remeshed result forms continuous shoulder-to-hand geometry.
-    blob("shoulder", (sign*0.335, 0, 1.91), (0.140, 0.145, 0.150))
-    blob("upper_arm", (sign*0.415, 0, 1.66), (0.105, 0.105, 0.335))
-    blob("forearm", (sign*0.47, -0.005, 1.35), (0.090, 0.092, 0.315))
+    blob("shoulder", (sign*0.335, 0, 1.91), (0.125, 0.135, 0.140))
+    blob("upper_arm", (sign*0.415, 0, 1.66), (0.108, 0.108, 0.335))
+    blob("forearm", (sign*0.47, -0.005, 1.35), (0.086, 0.090, 0.315))
     blob("hand", (sign*0.49, -0.035, 1.095), (0.102, 0.073, 0.125))
     # Five narrower, more clearly spaced finger blockout volumes.
     # The thumb is angled slightly away; detailed joints/nails remain future sculpt work.
@@ -77,8 +77,8 @@ for sign in (-1, 1):
     # legs with overlap into pelvis
     blob("thigh", (sign*0.205, 0.015, 0.60), (0.185, 0.180, 0.52))
     blob("knee", (sign*0.205, 0.005, 0.39), (0.135, 0.148, 0.155))
-    blob("calf", (sign*0.205, 0.025, 0.08), (0.116, 0.122, 0.405))
-    blob("foot", (sign*0.205, -0.155, -0.235), (0.130, 0.240, 0.092))
+    blob("calf", (sign*0.205, 0.025, 0.10), (0.118, 0.125, 0.425))
+    blob("foot", (sign*0.205, -0.165, -0.145), (0.132, 0.245, 0.115))
 
 bpy.context.view_layer.objects.active = obj
 obj.select_set(True)
