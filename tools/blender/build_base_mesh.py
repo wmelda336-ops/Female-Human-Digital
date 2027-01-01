@@ -242,7 +242,18 @@ strand_object.name = "FHD_Hair_Strands_Prototype"
 for polygon in strand_object.data.polygons:
     polygon.use_smooth = True
 
-print("FHD_HAIR_GEOMETRY_CREATED:", len(scalp.data.vertices), "cap vertices;", len(strand_object.data.vertices), "strand vertices")
+# Hair strand morphs provide real length and volume controls on the strand mesh.
+hair_basis = strand_object.shape_key_add(name="Basis", from_mix=False)
+hair_length_key = strand_object.shape_key_add(name="Hair_Length", from_mix=False)
+hair_volume_key = strand_object.shape_key_add(name="Hair_Volume", from_mix=False)
+for index, vertex in enumerate(strand_object.data.vertices):
+    co = vertex.co.copy()
+    hair_length_key.data[index].co.z = 2.43 + (co.z - 2.43) * 1.45
+    hair_length_key.data[index].co.y = co.y + max(0.0, co.z - 2.43) * 0.08
+    hair_volume_key.data[index].co.x = co.x * 1.18
+    hair_volume_key.data[index].co.y = co.y * 1.12
+
+print("FHD_HAIR_GEOMETRY_CREATED:", len(scalp.data.vertices), "cap vertices;", len(strand_object.data.vertices), "strand vertices; 2 hair morphs")
 
 # Distinct facial landmark meshes make the face readable in the viewport.
 # These are intentionally simple blockout forms; eyelids, lashes, tear ducts,
