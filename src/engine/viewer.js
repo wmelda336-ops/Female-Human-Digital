@@ -85,6 +85,24 @@ export class HumanViewer {
     if (this.model) this.scene.remove(this.model);
     this.model = model;
     this.scene.add(model);
+    this.surfaceMeshes = { skin: [], hair: [] };
+    model.traverse((node) => {
+      if (!node.isMesh) return;
+      const objectName = node.name ?? "";
+      const materialNames = (Array.isArray(node.material) ? node.material : [node.material])
+        .filter(Boolean).map((material) => material.name ?? "").join(" ");
+      const label = `${objectName} ${materialNames}`.toLowerCase();
+      if (/(hair|brow|eyelash|lash|beard|mustache|bodyhair|scalp)/i.test(label)) {
+        this.surfaceMeshes.hair.push(node);
+      } else if (/(skin|body|face|head|torso|chest|breast|abdomen|arm|leg|hand|foot|neck|back|hip|buttock|pelvis|vulva)/i.test(label)) {
+        this.surfaceMeshes.skin.push(node);
+      }
+    });
+    this.surfaceProfile = {
+      skinColor: "#c58f70", skinRoughness: 0.78,
+      hairColor: "#30251f", hairRoughness: 0.62, hairVisible: true
+    };
+    this.#applySurfaceProfile();
     this.morphController = new MorphTargetController(model, (diagnostics) => {
       this.onStatus(`Model siap. Morph target terhubung: ${diagnostics.bound}; belum tersedia: ${diagnostics.missing.length}.`);
     });
@@ -113,6 +131,36 @@ export class HumanViewer {
     if (!position) return;
     this.camera.position.set(...position);
     this.controls.update();
+  }
+
+  setSurfaceProfile(profile = {}) {
+    this.surfaceProfile = { ...this.surfaceProfile, ...profile };
+    this.#applySurfaceProfile();
+    return {
+      skinMeshes: this.surfaceMeshes?.skin.length ?? 0,
+      hairMeshes: this.surfaceMeshes?.hair.length ?? 0
+    };
+  }
+
+  #applySurfaceProfile() {
+    if (!this.surfaceMeshes || !this.surfaceProfile) return;
+    const apply = (meshes, color, roughness) => {
+      for (const mesh of meshes) {
+        const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        const updated = materials.map((material) => {
+          if (!material) return material;
+          const copy = material.clone();
+          if (copy.color) copy.color.set(color);
+          if ("roughness" in copy) copy.roughness = roughness;
+          copy.needsUpdate = true;
+          return copy;
+        });
+        mesh.material = Array.isArray(mesh.material) ? updated : updated[0];
+      }
+    };
+    apply(this.surfaceMeshes.skin, this.surfaceProfile.skinColor, this.surfaceProfile.skinRoughness);
+    apply(this.surfaceMeshes.hair, this.surfaceProfile.hairColor, this.surfaceProfile.hairRoughness);
+    for (const mesh of this.surfaceMeshes.hair) mesh.visible = Boolean(this.surfaceProfile.hairVisible);
   }
 
   setMorphTarget(name, value) {
