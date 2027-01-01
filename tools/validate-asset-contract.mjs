@@ -29,6 +29,11 @@ if (!morphBlock) {
   console.log("MORPH REGISTRY MATCH:", missingFromBlender.length === 0 && unexpectedInBlender.length === 0 ? "PASS" : "FAIL");
 }
 
+const requiredSkinTextureNodes = ["FHD_BaseColor_Texture", "FHD_Normal_Texture", "FHD_Roughness_Texture"];
+const missingSkinTextureNodes = requiredSkinTextureNodes.filter((name) => !blenderScript.includes(`name = "${name}"`));
+if (missingSkinTextureNodes.length) errors.push(`Missing generated skin texture nodes: ${missingSkinTextureNodes.join(", ")}`);
+console.log("SKIN PBR TEXTURE NODES:", requiredSkinTextureNodes.length - missingSkinTextureNodes.length, "/", requiredSkinTextureNodes.length);
+
 const requiredHairMorphs = manifest.hairMorphTargets ?? [];
 const missingHairMorphs = requiredHairMorphs.filter((name) =>
   !blenderScript.includes(`strand_object.shape_key_add(name="${name}"`)
