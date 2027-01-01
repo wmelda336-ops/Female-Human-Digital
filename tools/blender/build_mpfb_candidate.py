@@ -5,6 +5,7 @@ import math
 import os
 import random
 import sys
+import numpy as np
 from mathutils import Vector
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -205,41 +206,93 @@ KEYS = [
 for name, fn in KEYS:
     add_fhd_key(name, fn)
 
-# Procedural PBR skin material with low-frequency tone variation,
-# micrograin, subtle bump and a restrained subsurface response.
-skin_material_mode = "procedural_PBR_microdetail"
+# Bake deterministic procedural skin detail into UV image maps. The glTF
+# exporter can carry these PBR images into the browser; raw Blender noise nodes
+# alone would be lost during GLB export.
+skin_material_mode = "baked_procedural_PBR_textures"
+texture_size = 1024
+rng = np.random.default_rng(20270101)
+axis = np.linspace(0.0, 1.0, texture_size, endpoint=False, dtype=np.float32)
+u, v = np.meshgrid(axis, axis)
+grain = rng.normal(0.0, 1.0, (texture_size, texture_size)).astype(np.float32)
+tone = (
+    0.5
+    + 0.10 * np.sin(2.0 * math.pi * (u * 5.0 + v * 3.0))
+    + 0.045 * np.sin(2.0 * math.pi * (u * 13.0 - v * 9.0))
+    + 0.012 * grain
+)
+red = np.clip(0.48 + (tone - 0.5) * 0.22 + grain * 0.004, 0.0, 1.0)
+green = np.clip(0.30 + (tone - 0.5) * 0.15 + grain * 0.003, 0.0, 1.0)
+blue = np.clip(0.24 + (tone - 0.5) * 0.12 + grain * 0.002, 0.0, 1.0)
+alpha = np.ones_like(red, dtype=np.float32)
+base_rgba = np.stack((red, green, blue, alpha), axis=-1).astype(np.float32)
+
+height_field = (
+    0.0020 * np.sin(2.0 * math.pi * (u * 120.0 + v * 80.0))
+    + 0.0007 * np.sin(2.0 * math.pi * (u * 257.0 - v * 193.0))
+    + 0.00025 * grain
+).astype(np.float32)
+grad_y, grad_x = np.gradient(height_field)
+nx = -grad_x * texture_size * 0.08
+ny = -grad_y * texture_size * 0.08
+nz = np.ones_like(nx, dtype=np.float32)
+normal_len = np.sqrt(nx * nx + ny * ny + nz * nz)
+normal_rgba = np.stack((
+    nx / normal_len * 0.5 + 0.5,
+    ny / normal_len * 0.5 + 0.5,
+    nz / normal_len * 0.5 + 0.5,
+    alpha
+), axis=-1).astype(np.float32)
+
+roughness = np.clip(
+    0.60 + 0.045 * np.sin(2.0 * math.pi * (u * 7.0 + v * 5.0)) + grain * 0.012,
+    0.42, 0.82
+)
+rough_rgba = np.stack((roughness, roughness, roughness, alpha), axis=-1).astype(np.float32)
+
+def create_packed_texture(name, rgba, color_space):
+    image = bpy.data.images.new(name, width=texture_size, height=texture_size, alpha=False, float_buffer=False)
+    image.pixels.foreach_set(rgba.ravel())
+    image.colorspace_settings.name = color_space
+    image.pack()
+    return image
+
+base_image = create_packed_texture("FHD_Skin_BaseColor_2K", base_rgba, "sRGB")
+normal_image = create_packed_texture("FHD_Skin_Normal_2K", normal_rgba, "Non-Color")
+roughness_image = create_packed_texture("FHD_Skin_Roughness_2K", rough_rgba, "Non-Color")
+
 skin = bpy.data.materials.new("FHD_Skin_Surface_MPFB_Candidate")
 skin.use_nodes = True
-skin.diffuse_color = (0.50, 0.31, 0.25, 1.0)
+skin.diffuse_color = (0.48, 0.30, 0.24, 1.0)
 nodes = skin.node_tree.nodes
 links = skin.node_tree.links
 nodes.clear()
 out = nodes.new("ShaderNodeOutputMaterial")
 bsdf = nodes.new("ShaderNodeBsdfPrincipled")
-bsdf.inputs["Roughness"].default_value = 0.62
-bsdf.inputs["Subsurface Weight"].default_value = 0.08
-bsdf.inputs["Subsurface Radius"].default_value = (1.0, 0.45, 0.25)
+bsdf.inputs["Roughness"].default_value = 0.60
+bsdf.inputs["Subsurface Weight"].default_value = 0.07
+bsdf.inputs["Subsurface Radius"].default_value = (1.0, 0.48, 0.30)
 bsdf.inputs["Specular IOR Level"].default_value = 0.28
 links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
-coord = nodes.new("ShaderNodeTexCoord")
-tone_noise = nodes.new("ShaderNodeTexNoise")
-tone_noise.inputs["Scale"].default_value = 5.0
-tone_noise.inputs["Detail"].default_value = 3.0
-links.new(coord.outputs["UV"], tone_noise.inputs["Vector"])
-tone_ramp = nodes.new("ShaderNodeValToRGB")
-tone_ramp.color_ramp.elements[0].color = (0.34, 0.17, 0.13, 1.0)
-tone_ramp.color_ramp.elements[1].color = (0.58, 0.38, 0.30, 1.0)
-links.new(tone_noise.outputs["Fac"], tone_ramp.inputs["Fac"])
-links.new(tone_ramp.outputs["Color"], bsdf.inputs["Base Color"])
-micro = nodes.new("ShaderNodeTexNoise")
-micro.inputs["Scale"].default_value = 240.0
-micro.inputs["Detail"].default_value = 2.0
-links.new(coord.outputs["UV"], micro.inputs["Vector"])
-bump = nodes.new("ShaderNodeBump")
-bump.inputs["Strength"].default_value = 0.10
-bump.inputs["Distance"].default_value = 0.002
-links.new(micro.outputs["Fac"], bump.inputs["Height"])
-links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+
+base_tex = nodes.new("ShaderNodeTexImage")
+base_tex.name = "FHD_Skin_BaseColor_Texture"
+base_tex.image = base_image
+links.new(base_tex.outputs["Color"], bsdf.inputs["Base Color"])
+
+rough_tex = nodes.new("ShaderNodeTexImage")
+rough_tex.name = "FHD_Skin_Roughness_Texture"
+rough_tex.image = roughness_image
+links.new(rough_tex.outputs["Color"], bsdf.inputs["Roughness"])
+
+normal_tex = nodes.new("ShaderNodeTexImage")
+normal_tex.name = "FHD_Skin_Normal_Texture"
+normal_tex.image = normal_image
+normal_map = nodes.new("ShaderNodeNormalMap")
+normal_map.inputs["Strength"].default_value = 0.65
+links.new(normal_tex.outputs["Color"], normal_map.inputs["Color"])
+links.new(normal_map.outputs["Normal"], bsdf.inputs["Normal"])
+
 body.data.materials.clear()
 body.data.materials.append(skin)
 for poly in body.data.polygons:
@@ -504,6 +557,7 @@ bone_names = [b.name for b in rig.data.bones]
 report = {
     "generator": "MPFB2",
     "skinMaterial": skin_material_mode,
+    "skinTextureImages": [base_image.name, normal_image.name, roughness_image.name],
     "hairVertexCount": len(hair_obj.data.vertices),
     "eyeObjectCount": len(eye_objects),
     "faceHairObjectCount": len(face_hair_objects),
