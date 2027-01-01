@@ -401,11 +401,16 @@ for name, head, tail, parent in bones:
         edit[name].parent = edit[parent]
 bpy.ops.object.mode_set(mode="OBJECT")
 
-# Attach the separate hair meshes to the shared rig object.
-scalp.parent = rig
-strand_object.parent = rig
+# Attach the separate hair meshes to the shared rig object and weight every
+# scalp/strand vertex to Head so the groom follows head motion in the GLB.
+for hair_object in (scalp, strand_object):
+    hair_object.parent = rig
+    head_group = hair_object.vertex_groups.new(name="Head")
+    head_group.add(list(range(len(hair_object.data.vertices))), 1.0, "REPLACE")
+    hair_armature = hair_object.modifiers.new("FHD_Hair_Head_Armature", "ARMATURE")
+    hair_armature.object = rig
 
-# Parent with automatic weights. This is a starter only; validate deformation in Blender.
+# Parent the primary body with automatic weights. This is a starter only; validate deformation in Blender.
 bpy.ops.object.select_all(action="DESELECT")
 body.select_set(True)
 rig.select_set(True)
