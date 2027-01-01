@@ -30,7 +30,15 @@
     "Hip_Width",
     "Buttock_Projection",
     "Skin_FineWrinkle",
-    "Skin_Laxity"
+    "Skin_Laxity",
+    "Neck_Width",
+    "Neck_Length",
+    "Back_UpperVolume",
+    "Back_LumbarCurve",
+    "Limb_ArmLength",
+    "Limb_LegLength",
+    "Hand_Size",
+    "Foot_Size"
   ],
   "rigBoneGroups": {
     "spine": [
