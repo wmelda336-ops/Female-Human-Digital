@@ -24,3 +24,34 @@ jobs:
         run: npm run audit
       - name: Build application
         run: npm run build
+
+  blender-prototype:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version
+      - name: Generate prototype mesh, rig and morph targets
+        run: blender --background --python tools/blender/build_base_mesh.py
+      - name: Verify generated GLB exists
+        run: |
+          test -s build/fhd_base_mesh_prototype.blend
+          test -s build/fhd_base_mesh_prototype.glb
+          ls -lh build/fhd_base_mesh_prototype.blend build/fhd_base_mesh_prototype.glb
+      - name: Run structural Blender audit
+        continue-on-error: true
+        run: blender --background build/fhd_base_mesh_prototype.blend --python tools/blender/audit_base_mesh.py
+      - name: Upload prototype and audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fhd-blender-prototype
+          path: |
+            build/fhd_base_mesh_prototype.blend
+            build/fhd_base_mesh_prototype.glb
+            build/fhd_blender_asset_audit.json
+          if-no-files-found: warn
