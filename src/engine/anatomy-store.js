@@ -1,36 +1,54 @@
-import { ANATOMY_MODULES, AGE_PRESETS, createInitialState } from "../data/anatomy-modules.js";
+import { ANATOMY_MODULES, AGE_PRESETS, AGE_PRESET_MORPHS, createInitialState } from "../data/anatomy-modules.js";
+
+const MODULE_BY_TARGET = Object.fromEntries(
+  ANATOMY_MODULES.map(({ id }) => [id, id])
+);
+const TARGET_MODULE = {
+  Face_JawWidth: "face", Face_CheekVolume: "face", Face_EyeArea: "face", Face_LipVolume: "face",
+  Body_ShoulderWidth: "body", Body_TorsoVolume: "body", Body_ArmVolume: "body", Body_LegVolume: "body",
+  Breast_Volume: "breast", Breast_Ptosis: "breast",
+  Abdomen_Protrusion: "abdomen", Abdomen_Laxity: "abdomen", Abdomen_FoldDepth: "abdomen",
+  Waist_Width: "waist-hip", Hip_Width: "waist-hip", Buttock_Projection: "buttock",
+  Skin_FineWrinkle: "identity", Skin_Laxity: "identity"
+};
 
 export class AnatomyStore {
   #state = createInitialState();
   #listeners = new Set();
 
-  getState() {
-    return structuredClone(this.#state);
+  constructor() {
+    this.#applyAgePreset("20–30");
   }
 
+  getState() { return structuredClone(this.#state); }
   subscribe(listener) {
     this.#listeners.add(listener);
     return () => this.#listeners.delete(listener);
   }
-
   #emit() {
     const snapshot = this.getState();
     for (const listener of this.#listeners) listener(snapshot);
   }
 
   selectModule(moduleId) {
-    if (!ANATOMY_MODULES.some((module) => module.id === moduleId)) {
-      throw new Error(`Unknown anatomy module: ${moduleId}`);
-    }
+    if (!ANATOMY_MODULES.some((module) => module.id === moduleId)) throw new Error(`Unknown anatomy module: ${moduleId}`);
     this.#state.selectedModule = moduleId;
     this.#emit();
+  }
+
+  #applyAgePreset(preset) {
+    const values = AGE_PRESET_MORPHS[preset] ?? {};
+    for (const [target, moduleId] of Object.entries(TARGET_MODULE)) {
+      const module = this.#state.modules[moduleId];
+      if (module.locked) continue;
+      module.parameters[target] = values[target] ?? 0;
+    }
   }
 
   setAgePreset(preset) {
     if (!AGE_PRESETS.includes(preset)) throw new Error("Unsupported age preset");
     this.#state.activeAgePreset = preset;
-    // Preset application to geometry/materials is intentionally deferred until
-    // production morph targets and surface maps are connected.
+    this.#applyAgePreset(preset);
     this.#emit();
   }
 
@@ -38,42 +56,30 @@ export class AnatomyStore {
     this.#module(moduleId).locked = Boolean(locked);
     this.#emit();
   }
-
   setManualOverride(moduleId, enabled) {
     this.#module(moduleId).manualOverride = Boolean(enabled);
     this.#emit();
   }
-
   setParameter(moduleId, key, value) {
     const module = this.#module(moduleId);
     if (module.locked && !module.manualOverride) return false;
     if (!key || typeof key !== "string") throw new Error("Parameter key is required");
     if (!Number.isFinite(value)) throw new Error("Parameter value must be finite");
-    module.parameters[key] = value;
+    module.parameters[key] = Math.max(0, Math.min(1, value));
     this.#emit();
     return true;
   }
-
   resetModule(moduleId) {
     const module = this.#module(moduleId);
-    this.#state.modules[moduleId] = {
-      locked: false,
-      manualOverride: false,
-      parameters: {}
-    };
+    this.#state.modules[moduleId] = { locked: false, manualOverride: false, parameters: {} };
     this.#emit();
   }
-
-  resetAge() {
-    this.#state.activeAgePreset = "20–30";
-    this.#emit();
-  }
-
+  resetAge() { this.setAgePreset("20–30"); }
   resetAll() {
     this.#state = createInitialState();
+    this.#applyAgePreset(this.#state.activeAgePreset);
     this.#emit();
   }
-
   #module(moduleId) {
     const module = this.#state.modules[moduleId];
     if (!module) throw new Error(`Unknown anatomy module: ${moduleId}`);
