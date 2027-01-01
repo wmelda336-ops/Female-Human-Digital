@@ -47,18 +47,18 @@ for sign in (-1, 1):
 # Gluteal volumes add posterior pelvic contour and connect into the thighs.
 for sign in (-1, 1):
     blob("gluteal_volume", (sign*0.19, 0.145, 0.99), (0.215, 0.175, 0.22))
-blob("neck", (0, 0, 2.205), (0.175, 0.145, 0.085))
-blob("neck_base", (0, 0.005, 2.075), (0.215, 0.165, 0.105))
-blob("head", (0, -0.005, 2.445), (0.285, 0.232, 0.325))
+blob("neck", (0, 0, 2.205), (0.165, 0.140, 0.105))
+blob("neck_base", (0, 0.005, 2.075), (0.205, 0.160, 0.115))
+blob("head", (0, -0.005, 2.445), (0.292, 0.238, 0.325))
 # Facial blockout: integrated nose, cheeks, chin, ears, eye forms and lips.
 # Eye and mouth forms remain simplified landmarks pending detailed sculpt/texture work.
-blob("nose_bridge", (0, -0.145, 2.43), (0.034, 0.048, 0.080))
-blob("nose_tip", (0, -0.180, 2.385), (0.040, 0.040, 0.032))
-blob("chin", (0, -0.125, 2.265), (0.105, 0.082, 0.060))
+blob("nose_bridge", (0, -0.145, 2.43), (0.027, 0.040, 0.070))
+blob("nose_tip", (0, -0.174, 2.385), (0.032, 0.034, 0.026))
+blob("chin", (0, -0.132, 2.270), (0.112, 0.084, 0.065))
 blob("upper_lip", (0, -0.166, 2.325), (0.065, 0.035, 0.018))
 blob("lower_lip", (0, -0.164, 2.305), (0.060, 0.035, 0.018))
 for sign in (-1, 1):
-    blob("cheek", (sign*0.108, -0.128, 2.385), (0.055, 0.044, 0.050))
+    blob("cheek", (sign*0.108, -0.128, 2.385), (0.047, 0.038, 0.042))
     blob("ear", (sign*0.158, -0.005, 2.405), (0.034, 0.040, 0.060))
     blob("eye", (sign*0.075, -0.150, 2.475), (0.032, 0.026, 0.023))
     blob("brow", (sign*0.075, -0.145, 2.515), (0.052, 0.028, 0.014))
@@ -66,14 +66,14 @@ for sign in (-1, 1):
 for sign in (-1, 1):
     # Overlapping limb volumes deliberately extend into the torso so the
     # remeshed result forms continuous shoulder-to-hand geometry.
-    blob("shoulder", (sign*0.34, 0, 1.91), (0.16, 0.15, 0.16))
-    blob("upper_arm", (sign*0.42, 0, 1.65), (0.108, 0.108, 0.34))
+    blob("shoulder", (sign*0.335, 0, 1.91), (0.125, 0.135, 0.135))
+    blob("upper_arm", (sign*0.415, 0, 1.65), (0.100, 0.102, 0.33))
     blob("forearm", (sign*0.47, -0.005, 1.34), (0.092, 0.094, 0.31))
-    blob("hand", (sign*0.49, -0.025, 1.085), (0.105, 0.078, 0.155))
+    blob("hand", (sign*0.49, -0.035, 1.085), (0.100, 0.075, 0.135))
     # Five narrower, more clearly spaced finger blockout volumes.
     # The thumb is angled slightly away; detailed joints/nails remain future sculpt work.
     for finger in range(5):
-        offsets = (-0.085, -0.043, 0.0, 0.043, 0.086)
+        offsets = (-0.060, -0.030, 0.0, 0.030, 0.060)
         fx = sign * (0.49 + offsets[finger])
         fz = 0.955 - (0.018 if finger in (0, 4) else 0.0)
         length = 0.105 if finger == 0 else (0.132 if finger == 3 else 0.122)
@@ -82,7 +82,7 @@ for sign in (-1, 1):
     blob("thigh", (sign*0.20, 0.015, 0.60), (0.17, 0.17, 0.52))
     blob("knee", (sign*0.20, 0.005, 0.39), (0.132, 0.145, 0.155))
     blob("calf", (sign*0.20, 0.025, 0.08), (0.112, 0.12, 0.42))
-    blob("foot", (sign*0.20, -0.12, -0.23), (0.13, 0.25, 0.105))
+    blob("foot", (sign*0.20, -0.145, -0.23), (0.125, 0.235, 0.095))
 
 bpy.context.view_layer.objects.active = obj
 obj.select_set(True)
@@ -227,7 +227,7 @@ for ring in range(ring_count + 1):
         # Raise the hairline over the forehead while allowing the cap to
         # descend naturally around the temples and back of the head.
         front = max(0.0, -math.sin(theta))
-        phi_max = 1.52 - 0.48 * front
+        phi_max = 1.42 - 0.36 * front
         phi = 0.035 + (phi_max * ring_t)
         hair_vertices.append((
             0.196 * math.sin(phi) * math.cos(theta),
@@ -253,17 +253,17 @@ for polygon in scalp.data.polygons:
 hair_curve = bpy.data.curves.new("FHD_Hair_Strands_Curve", type="CURVE")
 hair_curve.dimensions = "3D"
 hair_curve.resolution_u = 1
-hair_curve.bevel_depth = 0.0014
+hair_curve.bevel_depth = 0.0010
 hair_curve.bevel_resolution = 1
 rng = __import__("random").Random(20270101)
-for strand_index in range(1350):
+for strand_index in range(950):
     theta = rng.uniform(0.0, 2.0 * math.pi)
     front = max(0.0, -math.sin(theta))
     back = max(0.0, math.sin(theta))
     side = abs(math.cos(theta))
     phi = rng.uniform(0.12, 1.42 - 0.42 * front)
     # Shorter fringe at the forehead, longer fall at the sides and back.
-    strand_length = 0.10 + 0.54 * back + 0.20 * side * (1.0 - front)
+    strand_length = 0.08 + 0.38 * back + 0.14 * side * (1.0 - front)
     spline = hair_curve.splines.new("POLY")
     spline.points.add(6)
     for point_index in range(7):
@@ -384,9 +384,9 @@ def make_face_sphere(name, location, scale, material):
 
 for side, suffix in [(-1, "L"), (1, "R")]:
     cx = side * 0.075
-    make_face_sphere("FHD_Eyeball_" + suffix, (cx, -0.164, 2.475), (0.026, 0.013, 0.014), eye_white)
-    make_face_sphere("FHD_Iris_" + suffix, (cx, -0.181, 2.475), (0.010, 0.004, 0.010), iris_mat)
-    make_face_sphere("FHD_Pupil_" + suffix, (cx, -0.185, 2.475), (0.004, 0.002, 0.0045), pupil_mat)
+    make_face_sphere("FHD_Eyeball_" + suffix, (cx, -0.164, 2.475), (0.022, 0.010, 0.011), eye_white)
+    make_face_sphere("FHD_Iris_" + suffix, (cx, -0.181, 2.475), (0.008, 0.0035, 0.008), iris_mat)
+    make_face_sphere("FHD_Pupil_" + suffix, (cx, -0.185, 2.475), (0.0035, 0.0018, 0.0038), pupil_mat)
 
 print("FHD_FACE_LANDMARKS_CREATED:", len(face_objects), "separate eye/iris/pupil meshes")
 
@@ -498,8 +498,8 @@ def make_facial_detail(name, location, scale, material):
     return part
 
 # Nose bridge and tip project forward from the facial plane (-Y).
-make_facial_detail("FHD_Nose_Bridge_Detail", (0.0, -0.157, 2.435), (0.018, 0.024, 0.052), skin_detail_mat)
-make_facial_detail("FHD_Nose_Tip_Detail", (0.0, -0.177, 2.385), (0.023, 0.018, 0.018), skin_detail_mat)
+make_facial_detail("FHD_Nose_Bridge_Detail", (0.0, -0.151, 2.435), (0.015, 0.020, 0.046), skin_detail_mat)
+make_facial_detail("FHD_Nose_Tip_Detail", (0.0, -0.169, 2.385), (0.019, 0.015, 0.015), skin_detail_mat)
 for side, suffix in [(-1, "L"), (1, "R")]:
     make_facial_detail("FHD_Nostril_" + suffix, (side * 0.018, -0.218, 2.370), (0.007, 0.004, 0.005), mouth_mat)
     make_facial_detail("FHD_Ear_Detail_" + suffix, (side * 0.151, -0.006, 2.405), (0.020, 0.020, 0.040), skin_detail_mat)
