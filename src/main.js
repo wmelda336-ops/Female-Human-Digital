@@ -133,11 +133,25 @@ function renderModules(state) {
     { bone: "RightFinger_4", label: "Right finger 4" },
     { bone: "RightFinger_5", label: "Right finger 5" }
   ];
-  const rigMarkup = selected.id === "hands" ? digitControls.map(({ bone, label }) => {
+  const toeControls = [
+    { bone: "LeftToe_1", label: "Left big toe" },
+    { bone: "LeftToe_2", label: "Left toe 2" },
+    { bone: "LeftToe_3", label: "Left toe 3" },
+    { bone: "LeftToe_4", label: "Left toe 4" },
+    { bone: "LeftToe_5", label: "Left little toe" },
+    { bone: "RightToe_1", label: "Right big toe" },
+    { bone: "RightToe_2", label: "Right toe 2" },
+    { bone: "RightToe_3", label: "Right toe 3" },
+    { bone: "RightToe_4", label: "Right toe 4" },
+    { bone: "RightToe_5", label: "Right little toe" }
+  ];
+  const renderRigControls = (items, moduleId) => items.map(({ bone, label }) => {
     const name = bone + "_Curl";
-    const value = state.modules.hands.parameters[name] ?? 0;
-    return `<label class="morph-control"><span>${label} curl</span><input type="range" min="0" max="1" step="0.01" value="${value}" data-rig="${name}" ${state.modules.hands.locked && !state.modules.hands.manualOverride ? "disabled" : ""}><output>${Math.round(value * 100)}%</output></label>`;
-  }).join("") : "";
+    const value = state.modules[moduleId].parameters[name] ?? 0;
+    return `<label class="morph-control"><span>${label} curl</span><input type="range" min="0" max="1" step="0.01" value="${value}" data-rig="${name}" ${state.modules[moduleId].locked && !state.modules[moduleId].manualOverride ? "disabled" : ""}><output>${Math.round(value * 100)}%</output></label>`;
+  }).join("");
+  const rigMarkup = selected.id === "hands" ? renderRigControls(digitControls, "hands")
+    : selected.id === "feet" ? renderRigControls(toeControls, "feet") : "";
   controls.innerHTML = morphMarkup + rigMarkup;
   document.querySelector("#editor-note").textContent = state.modules[selected.id].locked
     ? "Bagian terkunci. Aktifkan Manual Override untuk mengizinkan perubahan manual."
@@ -199,7 +213,8 @@ document.querySelector("#morph-controls").addEventListener("input", (event) => {
 document.querySelector("#morph-controls").addEventListener("change", (event) => {
   const rigInput = event.target.closest("[data-rig]");
   if (rigInput) {
-    store.setParameter("hands", rigInput.dataset.rig, Number(rigInput.value));
+    const moduleId = rigInput.dataset.rig.includes("Toe") ? "feet" : "hands";
+    store.setParameter(moduleId, rigInput.dataset.rig, Number(rigInput.value));
     return;
   }
   const input = event.target.closest("[data-morph]");
