@@ -35,25 +35,25 @@ def blob(name, loc, scale, radius=1.0):
 
 # Coordinates: Z up, front toward -Y.
 # Torso and pelvis volumes overlap intentionally for a unified surface.
-blob("pelvis", (0, 0, 0.98), (0.39, 0.23, 0.40))
-blob("abdomen", (0, -0.005, 1.32), (0.30, 0.205, 0.43))
-blob("ribcage", (0, 0.005, 1.73), (0.38, 0.23, 0.43))
-blob("chest", (0, -0.015, 1.91), (0.39, 0.22, 0.24))
+blob("pelvis", (0, 0.005, 0.99), (0.43, 0.245, 0.40))
+blob("abdomen", (0, -0.005, 1.32), (0.285, 0.205, 0.43))
+blob("ribcage", (0, 0.005, 1.73), (0.355, 0.225, 0.43))
+blob("chest", (0, -0.015, 1.91), (0.37, 0.22, 0.24))
 # Paired breast volumes blend into the chest wall to establish a readable
 # adult female torso silhouette without imposing a single ideal shape.
 for sign in (-1, 1):
-    blob("breast_volume", (sign*0.165, -0.145, 1.875), (0.145, 0.105, 0.145))
+    blob("breast_volume", (sign*0.165, -0.205, 1.875), (0.148, 0.145, 0.145))
 # Gluteal volumes add posterior pelvic contour and connect into the thighs.
 for sign in (-1, 1):
-    blob("gluteal_volume", (sign*0.185, 0.115, 0.99), (0.205, 0.155, 0.215))
-blob("neck", (0, 0, 2.185), (0.205, 0.160, 0.125))
-blob("neck_base", (0, 0.005, 2.085), (0.245, 0.180, 0.145))
-blob("head", (0, -0.005, 2.43), (0.245, 0.212, 0.305))
+    blob("gluteal_volume", (sign*0.19, 0.145, 0.99), (0.215, 0.175, 0.22))
+blob("neck", (0, 0, 2.205), (0.205, 0.160, 0.105))
+blob("neck_base", (0, 0.005, 2.075), (0.245, 0.180, 0.125))
+blob("head", (0, -0.005, 2.445), (0.275, 0.225, 0.325))
 # Facial blockout: integrated nose, cheeks, chin, ears, eye forms and lips.
 # Eye and mouth forms remain simplified landmarks pending detailed sculpt/texture work.
 blob("nose_bridge", (0, -0.165, 2.43), (0.040, 0.060, 0.095))
 blob("nose_tip", (0, -0.205, 2.385), (0.048, 0.050, 0.038))
-blob("chin", (0, -0.115, 2.255), (0.095, 0.080, 0.055))
+blob("chin", (0, -0.125, 2.265), (0.105, 0.082, 0.060))
 blob("upper_lip", (0, -0.166, 2.325), (0.065, 0.035, 0.018))
 blob("lower_lip", (0, -0.164, 2.305), (0.060, 0.035, 0.018))
 for sign in (-1, 1):
