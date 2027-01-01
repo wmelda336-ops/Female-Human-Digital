@@ -93,15 +93,15 @@ function renderModules(state) {
   if (selected.id === "identity") {
     surfaceControls.innerHTML = `
       <div class="surface-heading">SKIN MATERIAL</div>
-      <label class="surface-control">Skin tone <input type="color" data-surface="skinColor" value="${surfaceProfile.skinColor}"></label>
-      <label class="surface-control">Skin roughness <input type="range" min="0.35" max="1" step="0.01" data-surface="skinRoughness" value="${surfaceProfile.skinRoughness}"><output>${Math.round(surfaceProfile.skinRoughness * 100)}%</output></label>
+      <label class="surface-control">Skin tone <input type="color" data-surface="skinColor" value="${surfaceProfile.skinColor}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}></label>
+      <label class="surface-control">Skin roughness <input type="range" min="0.35" max="1" step="0.01" data-surface="skinRoughness" value="${surfaceProfile.skinRoughness}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}><output>${Math.round(surfaceProfile.skinRoughness * 100)}%</output></label>
       <p class="surface-note">Warna diterapkan pada mesh/material yang namanya dikenali sebagai permukaan kulit. Tekstur warna asli tetap dipengaruhi peta tekstur GLB.</p>`;
   } else if (selected.id === "hair") {
     surfaceControls.innerHTML = `
       <div class="surface-heading">HAIR MATERIAL</div>
-      <label class="surface-control">Hair color <input type="color" data-surface="hairColor" value="${surfaceProfile.hairColor}"></label>
-      <label class="surface-control">Hair roughness <input type="range" min="0.2" max="1" step="0.01" data-surface="hairRoughness" value="${surfaceProfile.hairRoughness}"><output>${Math.round(surfaceProfile.hairRoughness * 100)}%</output></label>
-      <label class="toggle-row"><input type="checkbox" data-surface="hairVisible" ${surfaceProfile.hairVisible ? "checked" : ""}> Show recognized hair meshes</label>
+      <label class="surface-control">Hair color <input type="color" data-surface="hairColor" value="${surfaceProfile.hairColor}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}></label>
+      <label class="surface-control">Hair roughness <input type="range" min="0.2" max="1" step="0.01" data-surface="hairRoughness" value="${surfaceProfile.hairRoughness}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}><output>${Math.round(surfaceProfile.hairRoughness * 100)}%</output></label>
+      <label class="toggle-row"><input type="checkbox" data-surface="hairVisible" ${surfaceProfile.hairVisible ? "checked" : ""} ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}> Show recognized hair meshes</label>
       <p class="surface-note">Kontrol ini mengubah material dan visibilitas mesh rambut yang sudah ada pada GLB. Belum membuat helai rambut atau mengatur kerapatan/panjang geometri.</p>`;
   } else {
     surfaceControls.innerHTML = "";
@@ -131,6 +131,9 @@ document.querySelector("#manual-override").addEventListener("change", (event) =>
 document.querySelector("#surface-controls").addEventListener("input", (event) => {
   const input = event.target.closest("[data-surface]");
   if (!input) return;
+  const state = store.getState();
+  const active = state.modules[state.selectedModule];
+  if (active.locked && !active.manualOverride) return;
   const key = input.dataset.surface;
   surfaceProfile[key] = input.type === "range" ? Number(input.value) : input.value;
   viewer.setSurfaceProfile(surfaceProfile);
@@ -140,6 +143,9 @@ document.querySelector("#surface-controls").addEventListener("input", (event) =>
 document.querySelector("#surface-controls").addEventListener("change", (event) => {
   const input = event.target.closest("[data-surface]");
   if (!input) return;
+  const state = store.getState();
+  const active = state.modules[state.selectedModule];
+  if (active.locked && !active.manualOverride) return;
   surfaceProfile[input.dataset.surface] = input.type === "checkbox" ? input.checked : input.type === "range" ? Number(input.value) : input.value;
   const counts = viewer.setSurfaceProfile(surfaceProfile);
   document.querySelector("#viewer-status").textContent = `Material diterapkan. Mesh kulit dikenali: ${counts.skinMeshes}; mesh rambut dikenali: ${counts.hairMeshes}.`;
