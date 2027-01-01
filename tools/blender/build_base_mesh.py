@@ -82,6 +82,10 @@ bpy.ops.object.mode_set(mode="OBJECT")
 mat = bpy.data.materials.new("FHD_Neutral_Prototype_Material")
 mat.diffuse_color = (0.52, 0.32, 0.24, 1.0)
 mat.use_nodes = True
+principled = mat.node_tree.nodes.get("Principled BSDF")
+if principled:
+    principled.inputs["Base Color"].default_value = (0.52, 0.32, 0.24, 1.0)
+    principled.inputs["Roughness"].default_value = 0.78
 body.data.materials.append(mat)
 
 
