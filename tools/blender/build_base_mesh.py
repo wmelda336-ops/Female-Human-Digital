@@ -181,7 +181,34 @@ base_texture.name = "FHD_BaseColor_Texture"
 base_texture.label = "FHD Base Color"
 base_texture.image = skin_base_image
 base_texture.location = (-620, 180)
-links.new(base_texture.outputs["Color"], principled.inputs["Base Color"])
+# Low-frequency melanin/vascular color variation, kept intentionally subtle.
+skin_color_noise = nodes.new("ShaderNodeTexNoise")
+skin_color_noise.name = "FHD_Skin_Tone_Variation"
+skin_color_noise.label = "Subtle skin tone variation"
+skin_color_noise.location = (-820, 180)
+skin_color_noise.inputs["Scale"].default_value = 5.5
+skin_color_noise.inputs["Detail"].default_value = 3.0
+skin_color_noise.inputs["Roughness"].default_value = 0.72
+links.new(texcoord.outputs["UV"], skin_color_noise.inputs["Vector"])
+
+skin_tone_ramp = nodes.new("ShaderNodeValToRGB")
+skin_tone_ramp.name = "FHD_Skin_Tone_Range"
+skin_tone_ramp.location = (-600, 180)
+skin_tone_ramp.color_ramp.elements[0].position = 0.18
+skin_tone_ramp.color_ramp.elements[0].color = (0.88, 0.80, 0.76, 1.0)
+skin_tone_ramp.color_ramp.elements[1].position = 0.82
+skin_tone_ramp.color_ramp.elements[1].color = (1.0, 0.97, 0.94, 1.0)
+links.new(skin_color_noise.outputs["Fac"], skin_tone_ramp.inputs["Fac"])
+
+skin_color_mix = nodes.new("ShaderNodeMixRGB")
+skin_color_mix.name = "FHD_Skin_Color_Mottle"
+skin_color_mix.label = "Subtle natural color breakup"
+skin_color_mix.blend_type = "MULTIPLY"
+skin_color_mix.location = (-250, 180)
+skin_color_mix.inputs["Fac"].default_value = 0.14
+links.new(base_texture.outputs["Color"], skin_color_mix.inputs["Color1"])
+links.new(skin_tone_ramp.outputs["Color"], skin_color_mix.inputs["Color2"])
+links.new(skin_color_mix.outputs["Color"], principled.inputs["Base Color"])
 
 rough_texture = nodes.new("ShaderNodeTexImage")
 rough_texture.name = "FHD_Roughness_Texture"
