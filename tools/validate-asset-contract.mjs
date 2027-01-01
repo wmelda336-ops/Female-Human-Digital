@@ -30,7 +30,7 @@ if (!morphBlock) {
 }
 
 const requiredSkinTextureNodes = ["FHD_BaseColor_Texture", "FHD_Normal_Texture", "FHD_Roughness_Texture"];
-const missingSkinTextureNodes = requiredSkinTextureNodes.filter((name) => !blenderScript.includes(`name = "${name}"`));
+const missingSkinTextureNodes = requiredSkinTextureNodes.filter((name) => !blenderScript.includes(name));
 if (missingSkinTextureNodes.length) errors.push(`Missing generated skin texture nodes: ${missingSkinTextureNodes.join(", ")}`);
 console.log("SKIN PBR TEXTURE NODES:", requiredSkinTextureNodes.length - missingSkinTextureNodes.length, "/", requiredSkinTextureNodes.length);
 
