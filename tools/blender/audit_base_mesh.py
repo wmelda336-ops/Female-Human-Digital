@@ -147,6 +147,37 @@ report["hardGates"]["hairHeadSkinningPresent"] = bool(hair_meshes) and all(
 )
 if not report["hardGates"]["hairHeadSkinningPresent"]:
     report["warnings"].append("Hair meshes must have normalized vertex weights and an armature modifier.")
+intimate_meshes = [o for o in meshes if o.name.startswith((
+    "FHD_Mons_", "FHD_Labia_", "FHD_Clitoral_", "FHD_Perineum", "FHD_Anal_"
+))]
+required_intimate_targets = [
+    "Intimate_PubicMound", "Intimate_LabiaVolume", "Intimate_ClitoralContour",
+    "Intimate_PerinealContour", "Intimate_AnalContour",
+]
+intimate_keys = {
+    key.name
+    for obj in intimate_meshes
+    if obj.data.shape_keys
+    for key in obj.data.shape_keys.key_blocks
+}
+intimate_rigged = all(
+    "Hips" in {group.name for group in obj.vertex_groups}
+    and any(mod.type == "ARMATURE" and mod.object in armatures for mod in obj.modifiers)
+    for obj in intimate_meshes
+)
+report["intimateAnatomy"] = {
+    "meshObjects": [obj.name for obj in intimate_meshes],
+    "morphTargetsPresent": sorted(intimate_keys.intersection(required_intimate_targets)),
+    "requiredMorphTargets": required_intimate_targets,
+    "riggedToHips": intimate_rigged,
+}
+report["hardGates"]["intimateGeometryPresent"] = len(intimate_meshes) >= 7
+report["hardGates"]["intimateMorphTargetsPresent"] = all(name in intimate_keys for name in required_intimate_targets)
+report["hardGates"]["intimateRigPresent"] = bool(intimate_meshes) and intimate_rigged
+if not report["hardGates"]["intimateGeometryPresent"] or not report["hardGates"]["intimateMorphTargetsPresent"] or not report["hardGates"]["intimateRigPresent"]:
+    report["warnings"].append("External anatomy geometry, morph targets or Hips rig binding is incomplete.")
+report["warnings"].append("External anatomy is a simplified educational blockout and requires anatomical review.")
+
 digit_meshes = [o for o in meshes if o.name.startswith("FHD_Finger_") or o.name.startswith("FHD_Thumb_") or o.name.startswith("FHD_Toe_")]
 report["handFootDigits"] = {
     "meshObjects": [o.name for o in digit_meshes],
