@@ -63,6 +63,7 @@ export class HumanViewer {
     try {
       const gltf = await this.loader.loadAsync(url);
       this.setModel(gltf.scene);
+      this.host.querySelector(".viewer-empty")?.classList.add("hidden");
       const meshCount = [];
       gltf.scene.traverse((node) => { if (node.isMesh) meshCount.push(node); });
       this.onStatus(`Model dimuat: ${meshCount.length} mesh, ${gltf.animations.length} animasi.`);
