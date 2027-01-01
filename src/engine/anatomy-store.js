@@ -4,6 +4,7 @@ const TARGET_MODULE = {
   Face_JawWidth: "face", Face_CheekVolume: "face", Face_EyeArea: "face", Face_LipVolume: "face",
   Body_ShoulderWidth: "body", Body_TorsoVolume: "body", Body_ArmVolume: "body", Body_LegVolume: "body",
   Breast_Volume: "breast", Breast_Ptosis: "breast",
+  Breast_AreolaSize: "breast", Breast_NippleProjection: "breast", Breast_NippleSize: "breast",
   Abdomen_Protrusion: "abdomen", Abdomen_Laxity: "abdomen", Abdomen_FoldDepth: "abdomen",
   Waist_Width: "waist-hip", Hip_Width: "waist-hip", Buttock_Projection: "buttock",
   Skin_FineWrinkle: "identity", Skin_Laxity: "identity",
@@ -52,7 +53,7 @@ export class AnatomyStore {
       const module = this.#state.modules[moduleId];
       if (module.locked) continue;
       // Hair grooming is an independent manual choice, not an age rule.
-      if ((moduleId === "hair" || moduleId === "intimate" || target.endsWith("Curl")) && !Object.hasOwn(values, target)) continue;
+      if ((moduleId === "hair" || moduleId === "intimate" || target.startsWith("Breast_Areola") || target.startsWith("Breast_Nipple") || target.endsWith("Curl")) && !Object.hasOwn(values, target)) continue;
       module.parameters[target] = values[target] ?? 0;
     }
   }
