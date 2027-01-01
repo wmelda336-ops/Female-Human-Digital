@@ -444,10 +444,6 @@ for index, vertex in enumerate(hair_obj.data.vertices):
         hair_length.data[index].co.z -= max(0.0, head_max_z - p.z - 0.04) * 0.16
     hair_volume.data[index].co.x += (p.x - head_center.x) * 0.10
     hair_volume.data[index].co.y += (p.y - head_center.y) * 0.10
-hair_group = hair_obj.vertex_groups.new(name="head")
-hair_group.add(list(range(len(hair_obj.data.vertices))), 1.0, "REPLACE")
-hair_modifier = hair_obj.modifiers.new("FHD_Head_Armature", "ARMATURE")
-hair_modifier.object = rig
 
 # Place sclera, irises and pupils inside the sculpted eye sockets.
 eye_band = [
@@ -485,10 +481,6 @@ def add_rigged_eye_sphere(name, location, scale, material):
     obj.data.materials.append(material)
     for polygon in obj.data.polygons:
         polygon.use_smooth = True
-    group = obj.vertex_groups.new(name="head")
-    group.add(list(range(len(obj.data.vertices))), 1.0, "REPLACE")
-    modifier = obj.modifiers.new("FHD_Head_Armature", "ARMATURE")
-    modifier.object = rig
     eye_objects.append(obj)
     return obj
 
@@ -501,12 +493,9 @@ for side, suffix in [(-1, "L"), (1, "R")]:
 # Brows and short upper lashes complete the eye region without changing the base face mesh.
 face_hair_objects = []
 
-def rig_attach_head(obj):
-    group = obj.vertex_groups.new(name="head")
-    group.add(list(range(len(obj.data.vertices))), 1.0, "REPLACE")
-    modifier = obj.modifiers.new("FHD_Head_Armature", "ARMATURE")
-    modifier.object = rig
-    obj.parent = rig
+def attach_static_head_detail(obj):
+    # The editor currently poses fingers and toes, not the head. Keep facial
+    # details in the same rest-space coordinates as the base mesh.
     face_hair_objects.append(obj)
     return obj
 
@@ -534,7 +523,7 @@ bpy.context.view_layer.objects.active = brow_obj
 bpy.ops.object.convert(target="MESH")
 brow_obj = bpy.context.object
 brow_obj.name = "FHD_Eyebrows"
-rig_attach_head(brow_obj)
+attach_static_head_detail(brow_obj)
 
 lash_curve = bpy.data.curves.new("FHD_Eyelashes_Curve", type="CURVE")
 lash_curve.dimensions = "3D"
@@ -566,7 +555,7 @@ bpy.context.view_layer.objects.active = lash_obj
 bpy.ops.object.convert(target="MESH")
 lash_obj = bpy.context.object
 lash_obj.name = "FHD_Eyelashes"
-rig_attach_head(lash_obj)
+attach_static_head_detail(lash_obj)
 
 # The hair and eye details use the same head bone and travel with the single character rig.
 # Structural checks for the candidate before export.
