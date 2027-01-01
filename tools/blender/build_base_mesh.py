@@ -36,17 +36,17 @@ def blob(name, loc, scale, radius=1.0):
 
 # Coordinates: Z up, front toward -Y.
 # Torso and pelvis volumes overlap intentionally for a unified surface.
-blob("pelvis", (0, 0.005, 0.99), (0.43, 0.245, 0.40))
-blob("abdomen", (0, -0.005, 1.32), (0.285, 0.205, 0.43))
-blob("ribcage", (0, 0.005, 1.73), (0.355, 0.225, 0.43))
-blob("chest", (0, -0.015, 1.91), (0.365, 0.215, 0.225))
+blob("pelvis", (0, 0.005, 0.99), (0.455, 0.265, 0.405))
+blob("abdomen", (0, -0.018, 1.315), (0.305, 0.218, 0.425))
+blob("ribcage", (0, 0.005, 1.73), (0.345, 0.225, 0.43))
+blob("chest", (0, -0.015, 1.91), (0.355, 0.220, 0.225))
 # Paired breast volumes blend into the chest wall to establish a readable
 # adult female torso silhouette without imposing a single ideal shape.
 for sign in (-1, 1):
-    blob("breast_volume", (sign*0.165, -0.155, 1.865), (0.142, 0.082, 0.108))
+    blob("breast_volume", (sign*0.160, -0.165, 1.865), (0.148, 0.090, 0.112))
 # Gluteal volumes add posterior pelvic contour and connect into the thighs.
 for sign in (-1, 1):
-    blob("gluteal_volume", (sign*0.19, 0.145, 0.99), (0.215, 0.175, 0.22))
+    blob("gluteal_volume", (sign*0.195, 0.155, 0.99), (0.235, 0.185, 0.225))
 blob("neck", (0, 0.002, 2.205), (0.155, 0.135, 0.145))
 blob("neck_base", (0, 0.005, 2.075), (0.195, 0.155, 0.135))
 blob("head", (0, -0.005, 2.445), (0.292, 0.238, 0.325))
@@ -75,10 +75,10 @@ for sign in (-1, 1):
     # Finger geometry is added as articulated meshes below; omitting duplicate
     # metaball fingers avoids a fused mitten-like silhouette.
     # legs with overlap into pelvis
-    blob("thigh", (sign*0.20, 0.015, 0.60), (0.17, 0.17, 0.52))
-    blob("knee", (sign*0.20, 0.005, 0.39), (0.132, 0.145, 0.155))
-    blob("calf", (sign*0.20, 0.025, 0.08), (0.112, 0.12, 0.42))
-    blob("foot", (sign*0.20, -0.155, -0.235), (0.125, 0.235, 0.090))
+    blob("thigh", (sign*0.205, 0.015, 0.60), (0.185, 0.180, 0.52))
+    blob("knee", (sign*0.205, 0.005, 0.39), (0.135, 0.148, 0.155))
+    blob("calf", (sign*0.205, 0.025, 0.08), (0.116, 0.122, 0.405))
+    blob("foot", (sign*0.205, -0.155, -0.235), (0.130, 0.240, 0.092))
 
 bpy.context.view_layer.objects.active = obj
 obj.select_set(True)
@@ -571,8 +571,8 @@ def breast_ptosis(p):
     return vec(0, -0.018 * w, -0.035 * w)
 
 def abdomen_protrusion(p):
-    w = gaussian(p.z, 1.30, 0.27) * gaussian(p.x, 0, 0.27)
-    return vec(0, -0.075 * w, 0)
+    w = gaussian(p.z, 1.27, 0.29) * gaussian(p.x, 0, 0.29)
+    return vec(0, -0.085 * w, -0.006 * w)
 
 def abdomen_laxity(p):
     w = gaussian(p.z, 1.15, 0.25) * gaussian(p.x, 0, 0.28)
@@ -588,8 +588,8 @@ def waist_width(p):
     return vec(p.x * 0.14 * w, 0, 0)
 
 def hip_width(p):
-    w = gaussian(p.z, 1.00, 0.22) * gaussian(abs(p.x), 0.30, 0.22)
-    return vec((1 if p.x >= 0 else -1) * 0.055 * w, 0, 0)
+    w = gaussian(p.z, 1.00, 0.24) * gaussian(abs(p.x), 0.31, 0.24)
+    return vec((1 if p.x >= 0 else -1) * 0.070 * w, 0, 0)
 
 def buttock_projection(p):
     w = gaussian(p.z, 0.99, 0.22) * gaussian(abs(p.x), 0.20, 0.18)
