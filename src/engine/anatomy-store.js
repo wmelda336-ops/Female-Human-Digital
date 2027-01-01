@@ -11,7 +11,8 @@ const TARGET_MODULE = {
   Back_UpperVolume: "back", Back_LumbarCurve: "back",
   Limb_ArmLength: "limbs", Limb_LegLength: "limbs",
   Hand_Size: "hands", Foot_Size: "feet",
-  Hair_Length: "hair", Hair_Volume: "hair"
+  Hair_Length: "hair", Hair_Volume: "hair",
+  LeftFingerCurl: "hands", RightFingerCurl: "hands"
 };
 
 export class AnatomyStore {
@@ -44,7 +45,7 @@ export class AnatomyStore {
       const module = this.#state.modules[moduleId];
       if (module.locked) continue;
       // Hair grooming is an independent manual choice, not an age rule.
-      if (moduleId === "hair" && !Object.hasOwn(values, target)) continue;
+      if ((moduleId === "hair" || target.endsWith("FingerCurl")) && !Object.hasOwn(values, target)) continue;
       module.parameters[target] = values[target] ?? 0;
     }
   }
