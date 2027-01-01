@@ -254,7 +254,7 @@ rough_rgba = np.stack((roughness, roughness, roughness, alpha), axis=-1).astype(
 
 def write_png_rgb(path, rgb):
     height, width, _ = rgb.shape
-    raw = b"".join(b"\\x00" + rgb[row].tobytes() for row in range(height))
+    raw = b"".join(b"\x00" + rgb[row].tobytes() for row in range(height))
     def png_chunk(chunk_type, payload):
         return (
             struct.pack(">I", len(payload))
@@ -264,7 +264,7 @@ def write_png_rgb(path, rgb):
         )
     header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
     png_data = (
-        b"\\x89PNG\\r\\n\\x1a\\n"
+        b"\x89PNG\r\n\x1a\n"
         + png_chunk(b"IHDR", header)
         + png_chunk(b"IDAT", zlib.compress(raw, 6))
         + png_chunk(b"IEND", b"")
