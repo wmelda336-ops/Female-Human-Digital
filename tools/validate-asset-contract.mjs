@@ -29,6 +29,11 @@ if (!morphBlock) {
   console.log("MORPH REGISTRY MATCH:", missingFromBlender.length === 0 && unexpectedInBlender.length === 0 ? "PASS" : "FAIL");
 }
 
+const requiredBodyHairDensityLevels = manifest.bodyHairDensityLevels ?? [];
+const missingBodyHairDensityLevels = requiredBodyHairDensityLevels.filter((name) => !blenderScript.includes('("' + name + '",'));
+if (missingBodyHairDensityLevels.length) errors.push(`Missing body hair density levels: ${missingBodyHairDensityLevels.join(", ")}`);
+console.log("BODY HAIR DENSITY LEVELS:", requiredBodyHairDensityLevels.length - missingBodyHairDensityLevels.length, "/", requiredBodyHairDensityLevels.length);
+
 const requiredBodyHairTypes = manifest.bodyHairTypes ?? [];
 const missingBodyHairTypes = requiredBodyHairTypes.filter((name) => !blenderScript.includes('"FHD_BodyHair_' + name + '"'));
 if (missingBodyHairTypes.length) errors.push(`Missing body hair types: ${missingBodyHairTypes.join(", ")}`);
