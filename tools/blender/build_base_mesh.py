@@ -336,8 +336,8 @@ def make_body_hair_object(name, filter_fn, strand_count, strand_length, seed, st
     body_hair_objects.append(mesh_object)
     return mesh_object
 
-for length_name, vellus_length, terminal_length in (("Short", 0.010, 0.016), ("Long", 0.018, 0.028)):
-    for thickness_name, thickness_value in (("Fine", 0.00030), ("Thick", 0.00065)):
+for length_name, vellus_length, terminal_length in (("Short", 0.004, 0.014), ("Long", 0.008, 0.025)):
+    for thickness_name, thickness_value in (("Fine", 0.00015), ("Thick", 0.00030)):
         for density_name, strand_count in (("Low", 120), ("Medium", 240), ("High", 360)):
             make_body_hair_object(
                 "FHD_BodyHair_Vellus_" + density_name + "_" + thickness_name + "_" + length_name,
