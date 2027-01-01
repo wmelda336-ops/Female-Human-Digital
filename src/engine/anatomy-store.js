@@ -43,6 +43,8 @@ export class AnatomyStore {
     for (const [target, moduleId] of Object.entries(TARGET_MODULE)) {
       const module = this.#state.modules[moduleId];
       if (module.locked) continue;
+      // Hair grooming is an independent manual choice, not an age rule.
+      if (moduleId === "hair" && !Object.hasOwn(values, target)) continue;
       module.parameters[target] = values[target] ?? 0;
     }
   }
