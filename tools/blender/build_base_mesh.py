@@ -181,6 +181,9 @@ base_texture.name = "FHD_BaseColor_Texture"
 base_texture.label = "FHD Base Color"
 base_texture.image = skin_base_image
 base_texture.location = (-620, 180)
+texcoord = nodes.new("ShaderNodeTexCoord")
+texcoord.location = (-1050, -520)
+
 # Low-frequency melanin/vascular color variation, kept intentionally subtle.
 skin_color_noise = nodes.new("ShaderNodeTexNoise")
 skin_color_noise.name = "FHD_Skin_Tone_Variation"
@@ -230,9 +233,6 @@ links.new(normal_map.outputs["Normal"], principled.inputs["Normal"])
 # Add a restrained, scale-aware micro-surface layer. The existing packed maps
 # remain the base; this procedural layer adds fine skin grain and pore breakup
 # without pretending to be a scanned skin texture.
-texcoord = nodes.new("ShaderNodeTexCoord")
-texcoord.location = (-1050, -520)
-
 pore_noise = nodes.new("ShaderNodeTexNoise")
 pore_noise.name = "FHD_Skin_Micrograin"
 pore_noise.label = "Fine skin micrograin"
