@@ -8,7 +8,7 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dapat dike
 
 | Halaman | Keterangan |
 |---|---|
-| **[Buka Website Preview](https://wmelda336-ops.github.io/Female-Human-Digital/)** | Membuka versi web yang dipublikasikan melalui GitHub Pages. |
+| **[Buka Website Preview](https://wmelda336-ops.github.io/Female-Human-Digital/)** | Membuka versi web anatomi 3D yang dipublikasikan melalui GitHub Pages. |\n| [Multi-Reference AI Studio](./multi-reference/index.html) | Halaman persiapan 6–10 foto referensi (tersedia setelah folder public dipublikasikan). |
 | [Lihat Source Code](https://github.com/wmelda336-ops/Female-Human-Digital) | Kode sumber proyek pada branch utama. |
 | [Status Build dan Pengujian](https://github.com/wmelda336-ops/Female-Human-Digital/actions) | Hasil build, test, audit aset Blender, dan deployment. |
 | [Rencana Proyek](docs/PROJECT_PLAN.md) | Tahapan dan target pengembangan. |
