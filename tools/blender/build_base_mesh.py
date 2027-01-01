@@ -116,21 +116,47 @@ mat.use_nodes = True
 principled = mat.node_tree.nodes.get("Principled BSDF")
 if principled:
     principled.inputs["Base Color"].default_value = (0.52, 0.32, 0.24, 1.0)
-    principled.inputs["Roughness"].default_value = 0.78
-    # Subtle procedural microtexture for shader-level preview only.
+    principled.inputs["Roughness"].default_value = 0.62
+    # Layered procedural skin shading: broad, low-contrast tone variation plus
+    # fine pore-scale relief. This remains a shader prototype, not a baked skin map.
+    principled.inputs["Subsurface Weight"].default_value = 0.075
+    principled.inputs["Subsurface Radius"].default_value = (1.0, 0.42, 0.22)
     nodes = mat.node_tree.nodes
     links = mat.node_tree.links
-    noise = nodes.new("ShaderNodeTexNoise")
-    noise.name = "FHD_Skin_Microtexture"
-    noise.inputs["Scale"].default_value = 115.0
-    noise.inputs["Detail"].default_value = 2.0
-    noise.inputs["Roughness"].default_value = 0.62
+    tone_noise = nodes.new("ShaderNodeTexNoise")
+    tone_noise.name = "FHD_Skin_Tone_Variation"
+    tone_noise.inputs["Scale"].default_value = 7.5
+    tone_noise.inputs["Detail"].default_value = 3.0
+    tone_noise.inputs["Roughness"].default_value = 0.68
+    tone_ramp = nodes.new("ShaderNodeValToRGB")
+    tone_ramp.name = "FHD_Skin_Natural_Tone_Range"
+    tone_ramp.color_ramp.elements[0].position = 0.18
+    tone_ramp.color_ramp.elements[0].color = (0.43, 0.255, 0.195, 1.0)
+    tone_ramp.color_ramp.elements[1].position = 0.82
+    tone_ramp.color_ramp.elements[1].color = (0.56, 0.365, 0.285, 1.0)
+    links.new(tone_noise.outputs["Fac"], tone_ramp.inputs["Fac"])
+    links.new(tone_ramp.outputs["Color"], principled.inputs["Base Color"])
+    pore_noise = nodes.new("ShaderNodeTexNoise")
+    pore_noise.name = "FHD_Skin_Pore_Microtexture"
+    pore_noise.inputs["Scale"].default_value = 185.0
+    pore_noise.inputs["Detail"].default_value = 2.0
+    pore_noise.inputs["Roughness"].default_value = 0.58
     bump = nodes.new("ShaderNodeBump")
-    bump.name = "FHD_Skin_Subtle_Bump"
-    bump.inputs["Strength"].default_value = 0.075
-    bump.inputs["Distance"].default_value = 0.008
-    links.new(noise.outputs["Fac"], bump.inputs["Height"])
+    bump.name = "FHD_Skin_Pore_Relief"
+    bump.inputs["Strength"].default_value = 0.045
+    bump.inputs["Distance"].default_value = 0.0018
+    links.new(pore_noise.outputs["Fac"], bump.inputs["Height"])
     links.new(bump.outputs["Normal"], principled.inputs["Normal"])
+    roughness_noise = nodes.new("ShaderNodeTexNoise")
+    roughness_noise.name = "FHD_Skin_Roughness_Variation"
+    roughness_noise.inputs["Scale"].default_value = 22.0
+    roughness_noise.inputs["Detail"].default_value = 2.0
+    rough_ramp = nodes.new("ShaderNodeValToRGB")
+    rough_ramp.name = "FHD_Skin_Roughness_Range"
+    rough_ramp.color_ramp.elements[0].color = (0.48, 0.48, 0.48, 1.0)
+    rough_ramp.color_ramp.elements[1].color = (0.72, 0.72, 0.72, 1.0)
+    links.new(roughness_noise.outputs["Fac"], rough_ramp.inputs["Fac"])
+    links.new(rough_ramp.outputs["Color"], principled.inputs["Roughness"])
 mat.name = "FHD_Skin_Surface_Procedural"
 body.data.materials.append(mat)
 
