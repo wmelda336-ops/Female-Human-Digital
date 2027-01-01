@@ -235,6 +235,39 @@ for side, suffix in [(-1, "L"), (1, "R")]:
 
 print("FHD_FACE_LANDMARKS_CREATED:", len(face_objects), "separate eye/iris/pupil meshes")
 
+# Additional readable facial landmarks, kept as separate skinned meshes.
+# The first pass used only shallow metaball forms that blended into the face
+# in the preview. These ellipsoids give the nose, nostrils, lips and ears
+# distinct silhouettes while remaining attached to the shared Head bone.
+skin_detail_mat = bpy.data.materials.new("FHD_Facial_Detail_Skin")
+skin_detail_mat.diffuse_color = (0.52, 0.32, 0.24, 1.0)
+skin_detail_mat.use_nodes = True
+skin_detail_mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = (0.52, 0.32, 0.24, 1.0)
+mouth_mat = bpy.data.materials.new("FHD_Mouth_Line_Prototype")
+mouth_mat.diffuse_color = (0.16, 0.055, 0.045, 1.0)
+mouth_mat.use_nodes = True
+mouth_mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = (0.16, 0.055, 0.045, 1.0)
+
+facial_detail_objects = []
+def make_facial_detail(name, location, scale, material):
+    part = make_face_sphere(name, location, scale, material)
+    facial_detail_objects.append(part)
+    return part
+
+# Nose bridge and tip project forward from the facial plane (-Y).
+make_facial_detail("FHD_Nose_Bridge_Detail", (0.0, -0.190, 2.435), (0.027, 0.055, 0.075), skin_detail_mat)
+make_facial_detail("FHD_Nose_Tip_Detail", (0.0, -0.235, 2.385), (0.040, 0.038, 0.030), skin_detail_mat)
+for side, suffix in [(-1, "L"), (1, "R")]:
+    make_facial_detail("FHD_Nostril_" + suffix, (side * 0.021, -0.247, 2.370), (0.009, 0.006, 0.006), mouth_mat)
+    make_facial_detail("FHD_Ear_Detail_" + suffix, (side * 0.205, -0.008, 2.405), (0.027, 0.043, 0.066), skin_detail_mat)
+# Upper and lower lip forms plus a narrow mouth line for a readable expression.
+make_facial_detail("FHD_Upper_Lip_Detail", (0.0, -0.196, 2.326), (0.047, 0.018, 0.010), skin_detail_mat)
+make_facial_detail("FHD_Lower_Lip_Detail", (0.0, -0.194, 2.307), (0.043, 0.017, 0.010), skin_detail_mat)
+make_facial_detail("FHD_Mouth_Line", (0.0, -0.208, 2.316), (0.038, 0.004, 0.003), mouth_mat)
+print("FHD_FACIAL_DETAILS_CREATED:", len(facial_detail_objects), "nose/lips/ears/nostrils")
+
+
+
 
 
 # Named shape keys for the first interactive deformation prototype.
