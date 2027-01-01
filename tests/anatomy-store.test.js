@@ -29,3 +29,23 @@ test("reset section clears lock and override without changing selected age", () 
   assert.equal(state.modules.abdomen.locked, false);
   assert.equal(state.modules.abdomen.manualOverride, false);
 });
+
+test("age presets update mapped morph parameters on the same model state", () => {
+  const store = new AnatomyStore();
+  store.setAgePreset("61–70");
+  const state = store.getState();
+  assert.equal(state.modules.face.parameters.Face_CheekVolume, 0.20);
+  assert.equal(state.modules.abdomen.parameters.Abdomen_Laxity, 0.34);
+  assert.equal(state.modules.identity.parameters.Skin_FineWrinkle, 0.30);
+});
+
+test("locked anatomy is preserved when an age preset changes", () => {
+  const store = new AnatomyStore();
+  store.setParameter("abdomen", "Abdomen_Laxity", 0.47);
+  store.setLocked("abdomen", true);
+  store.setAgePreset("61–70");
+  assert.equal(store.getState().modules.abdomen.parameters.Abdomen_Laxity, 0.47);
+  store.setLocked("abdomen", false);
+  store.setAgePreset("40–50");
+  assert.equal(store.getState().modules.abdomen.parameters.Abdomen_Laxity, 0.10);
+});
