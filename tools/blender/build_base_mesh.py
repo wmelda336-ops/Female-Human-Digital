@@ -92,7 +92,7 @@ for poly in body.data.polygons:
 # Remesh modifier creates a single watertight surface from metaball conversion.
 remesh = body.modifiers.new("FHD_Voxel_Unify", "REMESH")
 remesh.mode = "VOXEL"
-remesh.voxel_size = 0.010
+remesh.voxel_size = 0.0075
 remesh.use_smooth_shade = True
 bpy.context.view_layer.objects.active = body
 bpy.ops.object.modifier_apply(modifier=remesh.name)
@@ -199,6 +199,33 @@ normal_map = nodes.new("ShaderNodeNormalMap")
 normal_map.location = (-280, -260)
 links.new(normal_texture.outputs["Color"], normal_map.inputs["Color"])
 links.new(normal_map.outputs["Normal"], principled.inputs["Normal"])
+
+# Add a restrained, scale-aware micro-surface layer. The existing packed maps
+# remain the base; this procedural layer adds fine skin grain and pore breakup
+# without pretending to be a scanned skin texture.
+texcoord = nodes.new("ShaderNodeTexCoord")
+texcoord.location = (-1050, -520)
+
+pore_noise = nodes.new("ShaderNodeTexNoise")
+pore_noise.name = "FHD_Skin_Micrograin"
+pore_noise.label = "Fine skin micrograin"
+pore_noise.location = (-820, -520)
+pore_noise.inputs["Scale"].default_value = 235.0
+pore_noise.inputs["Detail"].default_value = 2.0
+pore_noise.inputs["Roughness"].default_value = 0.68
+links.new(texcoord.outputs["UV"], pore_noise.inputs["Vector"])
+
+pore_bump = nodes.new("ShaderNodeBump")
+pore_bump.name = "FHD_Skin_Pore_Bump"
+pore_bump.label = "Subtle pore relief"
+pore_bump.location = (-40, -340)
+pore_bump.inputs["Strength"].default_value = 0.12
+pore_bump.inputs["Distance"].default_value = 0.003
+links.new(pore_noise.outputs["Fac"], pore_bump.inputs["Height"])
+links.new(normal_map.outputs["Normal"], pore_bump.inputs["Normal"])
+links.new(pore_bump.outputs["Normal"], principled.inputs["Normal"])
+
+principled.inputs["Specular IOR Level"].default_value = 0.28
 
 body.data.materials.append(mat)
 
