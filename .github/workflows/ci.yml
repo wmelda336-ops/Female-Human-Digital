@@ -49,7 +49,12 @@ jobs:
             -r user_default -e build/mpfb2.zip
           build/blender-4.2.5-linux-x64/blender --version
       - name: Generate and visually audit MPFB human candidate
-        run: build/blender-4.2.5-linux-x64/blender --background --python tools/blender/build_mpfb_candidate.py
+        run: |
+          build/blender-4.2.5-linux-x64/blender --background --python-exit-code 1 --python tools/blender/build_mpfb_candidate.py
+          test -s build/fhd_mpfb_candidate.glb
+          test -s build/fhd_mpfb_candidate_report.json
+          test -s build/fhd_mpfb_candidate_front.png
+          test -s build/fhd_mpfb_candidate_side.png
       - name: Upload MPFB candidate QA
         if: always()
         uses: actions/upload-artifact@v4
