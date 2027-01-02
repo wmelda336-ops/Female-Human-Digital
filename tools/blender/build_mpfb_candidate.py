@@ -377,23 +377,23 @@ random.seed(20270101)
 hair_curve = bpy.data.curves.new("FHD_Hair_Strands_Curve", type="CURVE")
 hair_curve.dimensions = "3D"
 hair_curve.resolution_u = 6
-hair_curve.bevel_depth = 0.00024
+hair_curve.bevel_depth = 0.00034
 hair_curve.bevel_resolution = 2
-for strand_index in range(1050):
+for strand_index in range(1700):
     theta = random.uniform(0.0, math.tau)
     phi = random.uniform(0.075, 1.48)
     dx = math.cos(theta)
     dy = math.sin(theta)
     # Keep the entire central face unobstructed. Strands originate on the
     # crown and side/back scalp only; no front-curtain geometry is generated.
-    if dy < 0.12:
+    if dy < -0.30:
         continue
     x = scalp_center.x + scalp_rx * math.sin(phi) * dx
     y = scalp_center.y + scalp_ry * math.sin(phi) * dy
     z = scalp_center.z + scalp_rz * math.cos(phi)
     back_flow = 0.025 + max(0.0, dy) * 0.035
     side_wave = random.uniform(-0.006, 0.006)
-    strand_drop = random.uniform(0.055, 0.125)
+    strand_drop = random.uniform(0.070, 0.145)
     points = [
         (x, y, z),
         (x + dx * 0.002 + side_wave * 0.15, y + dy * 0.004 + back_flow * 0.22, z - strand_drop * 0.20),
@@ -471,7 +471,7 @@ for index, vertex in enumerate(hair_obj.data.vertices):
 # point across both eyes accidentally picked the nose tip and pushed both
 # eyeballs out of the face in the previous render.
 eye_z = head_max_z - head_rz * 0.82
-eye_offset = head_rx * 0.34
+eye_offset = head_rx * 0.25
 eye_surface_y = {}
 for side, suffix in [(-1, "L"), (1, "R")]:
     center_x = head_center.x + side * eye_offset
@@ -505,13 +505,13 @@ for side, suffix in [(-1, "L"), (1, "R")]:
     if not band:
         raise RuntimeError("Unable to locate evaluated eye socket " + suffix)
     surface_y = min(p.y for p in band)
-    rx, ry, rz = head_rx * 0.080, head_ry * 0.052, head_rz * 0.046
-    center = Vector((center_x, surface_y + ry * 0.72, eye_z))
+    rx, ry, rz = head_rx * 0.060, head_ry * 0.042, head_rz * 0.038
+    center = Vector((center_x, surface_y + ry * 0.94, eye_z))
     for name, loc, scale, material, segments in [
         ("Sclera", center, (rx, ry, rz), eye_white, 24),
-        ("Iris", Vector((center_x, center.y - ry * 0.72, eye_z)),
+        ("Iris", Vector((center_x, center.y - ry * 0.82, eye_z)),
          (rx * 0.43, ry * 0.16, rz * 0.53), iris_mat, 20),
-        ("Pupil", Vector((center_x, center.y - ry * 0.88, eye_z)),
+        ("Pupil", Vector((center_x, center.y - ry * 0.94, eye_z)),
          (rx * 0.18, ry * 0.10, rz * 0.24), pupil_mat, 16),
     ]:
         bpy.ops.mesh.primitive_uv_sphere_add(segments=segments, ring_count=12, radius=1, location=loc)
