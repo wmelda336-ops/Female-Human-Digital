@@ -706,6 +706,29 @@ scene.collection.objects.link(camera)
 scene.camera = camera
 camera.data.type = "ORTHO"
 camera.data.ortho_scale = max(dims.z * 1.12, dims.x * 2.0)
+# Geometry-isolation pass: render the same body with a neutral clay material.
+# If the silhouette remains, the fault is in geometry/transforms rather than PBR.
+clay = bpy.data.materials.new("FHD_QA_Neutral_Clay")
+clay.diffuse_color = (0.62, 0.48, 0.38, 1.0)
+clay.use_nodes = True
+clay_bsdf = clay.node_tree.nodes.get("Principled BSDF")
+clay_bsdf.inputs["Base Color"].default_value = (0.62, 0.48, 0.38, 1.0)
+clay_bsdf.inputs["Roughness"].default_value = 0.82
+scene.view_settings.look = "Medium High Contrast"
+scene.material_override = clay
+for view, direction in (
+    ("front", Vector((0, -6, 0))),
+    ("side", Vector((6, 0, 0))),
+    ("back", Vector((0, 6, 0))),
+    ("threequarter", Vector((4.5, -4.5, 0.35))),
+):
+    camera.location = center + direction
+    camera.rotation_euler = (center - camera.location).to_track_quat("-Z", "Y").to_euler()
+    scene.render.filepath = os.path.join(OUT, "fhd_mpfb_clay_" + view + ".png")
+    bpy.ops.render.render(write_still=True)
+
+# Restore the production skin material for the normal four-view audit.
+scene.material_override = None
 for view, direction in (
     ("front", Vector((0, -6, 0))),
     ("side", Vector((6, 0, 0))),
