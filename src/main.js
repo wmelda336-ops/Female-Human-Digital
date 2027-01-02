@@ -88,6 +88,86 @@ const BREAST_SHAPE_PRESETS = [
 ];
 const BREAST_MORPH_NAMES = ["Breast_Volume", "Breast_Ptosis", "Breast_AreolaSize", "Breast_NippleProjection", "Breast_NippleSize"];
 let activeBreastShape = "round";
+const MODULE_SHAPE_PRESETS = {
+  identity: [
+    { id: "smooth", label: "Kulit halus", values: { Skin_FineWrinkle: 0.02, Skin_Laxity: 0.02 } },
+    { id: "natural", label: "Kulit alami", values: { Skin_FineWrinkle: 0.12, Skin_Laxity: 0.10 } },
+    { id: "mature", label: "Kulit matang", values: { Skin_FineWrinkle: 0.28, Skin_Laxity: 0.26 } },
+    { id: "aged", label: "Kulit dengan penuaan nyata", values: { Skin_FineWrinkle: 0.48, Skin_Laxity: 0.44 } }
+  ],
+  face: [
+    { id: "oval", label: "Oval", values: { Face_JawWidth: 0.32, Face_CheekVolume: 0.48, Face_EyeArea: 0.42, Face_LipVolume: 0.40 } },
+    { id: "round", label: "Bulat", values: { Face_JawWidth: 0.48, Face_CheekVolume: 0.62, Face_EyeArea: 0.42, Face_LipVolume: 0.40 } },
+    { id: "square", label: "Persegi", values: { Face_JawWidth: 0.72, Face_CheekVolume: 0.42, Face_EyeArea: 0.40, Face_LipVolume: 0.38 } },
+    { id: "heart", label: "Hati", values: { Face_JawWidth: 0.25, Face_CheekVolume: 0.58, Face_EyeArea: 0.48, Face_LipVolume: 0.42 } },
+    { id: "long", label: "Panjang", values: { Face_JawWidth: 0.34, Face_CheekVolume: 0.36, Face_EyeArea: 0.38, Face_LipVolume: 0.38 } }
+  ],
+  body: [
+    { id: "slender", label: "Ramping", values: { Body_ShoulderWidth: 0.28, Body_TorsoVolume: 0.24, Body_ArmVolume: 0.24, Body_LegVolume: 0.28 } },
+    { id: "average", label: "Sedang / proporsional", values: { Body_ShoulderWidth: 0.45, Body_TorsoVolume: 0.42, Body_ArmVolume: 0.40, Body_LegVolume: 0.42 } },
+    { id: "athletic", label: "Atletis", values: { Body_ShoulderWidth: 0.68, Body_TorsoVolume: 0.48, Body_ArmVolume: 0.62, Body_LegVolume: 0.58 } },
+    { id: "full", label: "Berisi", values: { Body_ShoulderWidth: 0.48, Body_TorsoVolume: 0.72, Body_ArmVolume: 0.62, Body_LegVolume: 0.68 } }
+  ],
+  abdomen: [
+    { id: "flat", label: "Datar", values: { Abdomen_Protrusion: 0.08, Abdomen_Laxity: 0.05, Abdomen_FoldDepth: 0.02 } },
+    { id: "natural", label: "Alami", values: { Abdomen_Protrusion: 0.28, Abdomen_Laxity: 0.18, Abdomen_FoldDepth: 0.12 } },
+    { id: "soft", label: "Lembut", values: { Abdomen_Protrusion: 0.52, Abdomen_Laxity: 0.38, Abdomen_FoldDepth: 0.32 } },
+    { id: "pronounced", label: "Lipatan lebih terlihat", values: { Abdomen_Protrusion: 0.68, Abdomen_Laxity: 0.62, Abdomen_FoldDepth: 0.58 } }
+  ],
+  "waist-hip": [
+    { id: "straight", label: "Lurus", values: { Waist_Width: 0.52, Hip_Width: 0.48 } },
+    { id: "defined", label: "Pinggang tegas", values: { Waist_Width: 0.28, Hip_Width: 0.55 } },
+    { id: "curvy", label: "Lekuk pinggang-pinggul", values: { Waist_Width: 0.34, Hip_Width: 0.78 } },
+    { id: "wide", label: "Pinggul lebar", values: { Waist_Width: 0.48, Hip_Width: 0.92 } }
+  ],
+  neck: [
+    { id: "slim", label: "Ramping", values: { Neck_Width: 0.25, Neck_Length: 0.72 } },
+    { id: "average", label: "Sedang", values: { Neck_Width: 0.48, Neck_Length: 0.50 } },
+    { id: "broad", label: "Lebar", values: { Neck_Width: 0.76, Neck_Length: 0.42 } },
+    { id: "short", label: "Pendek", values: { Neck_Width: 0.52, Neck_Length: 0.22 } }
+  ],
+  back: [
+    { id: "slim", label: "Ramping", values: { Back_UpperVolume: 0.24, Back_LumbarCurve: 0.36 } },
+    { id: "neutral", label: "Netral", values: { Back_UpperVolume: 0.44, Back_LumbarCurve: 0.50 } },
+    { id: "muscular", label: "Berotot", values: { Back_UpperVolume: 0.72, Back_LumbarCurve: 0.46 } },
+    { id: "arched", label: "Lengkung lumbar lebih nyata", values: { Back_UpperVolume: 0.42, Back_LumbarCurve: 0.78 } }
+  ],
+  buttock: [
+    { id: "subtle", label: "Landai", values: { Buttock_Projection: 0.22 } },
+    { id: "natural", label: "Alami", values: { Buttock_Projection: 0.48 } },
+    { id: "full", label: "Penuh", values: { Buttock_Projection: 0.74 } },
+    { id: "prominent", label: "Menonjol", values: { Buttock_Projection: 0.94 } }
+  ],
+  limbs: [
+    { id: "short", label: "Proporsi lebih pendek", values: { Limb_ArmLength: 0.25, Limb_LegLength: 0.28 } },
+    { id: "balanced", label: "Proporsi seimbang", values: { Limb_ArmLength: 0.50, Limb_LegLength: 0.50 } },
+    { id: "long-legs", label: "Kaki lebih panjang", values: { Limb_ArmLength: 0.50, Limb_LegLength: 0.78 } },
+    { id: "long", label: "Lengan dan kaki lebih panjang", values: { Limb_ArmLength: 0.76, Limb_LegLength: 0.76 } }
+  ],
+  hands: [
+    { id: "small", label: "Kecil", values: { Hand_Size: 0.22 } },
+    { id: "average", label: "Sedang", values: { Hand_Size: 0.50 } },
+    { id: "large", label: "Besar", values: { Hand_Size: 0.80 } }
+  ],
+  feet: [
+    { id: "small", label: "Kecil", values: { Foot_Size: 0.22 } },
+    { id: "average", label: "Sedang", values: { Foot_Size: 0.50 } },
+    { id: "large", label: "Besar", values: { Foot_Size: 0.80 } }
+  ],
+  intimate: [
+    { id: "subtle", label: "Kontur minimal", values: { Intimate_PubicMound: 0.25, Intimate_LabiaVolume: 0.25, Intimate_ClitoralContour: 0.25, Intimate_PerinealContour: 0.25, Intimate_AnalContour: 0.25 } },
+    { id: "natural", label: "Kontur netral", values: { Intimate_PubicMound: 0.50, Intimate_LabiaVolume: 0.50, Intimate_ClitoralContour: 0.50, Intimate_PerinealContour: 0.50, Intimate_AnalContour: 0.50 } },
+    { id: "pronounced", label: "Kontur lebih jelas", values: { Intimate_PubicMound: 0.72, Intimate_LabiaVolume: 0.72, Intimate_ClitoralContour: 0.65, Intimate_PerinealContour: 0.65, Intimate_AnalContour: 0.65 } }
+  ],
+  hair: [
+    { id: "short", label: "Pendek", values: { Hair_Length: 0.18, Hair_Volume: 0.30 } },
+    { id: "medium", label: "Sedang", values: { Hair_Length: 0.48, Hair_Volume: 0.52 } },
+    { id: "long", label: "Panjang", values: { Hair_Length: 0.82, Hair_Volume: 0.62 } },
+    { id: "voluminous", label: "Bervolume", values: { Hair_Length: 0.58, Hair_Volume: 0.90 } }
+  ]
+};
+const activeModulePresets = {};
+
 
 const viewerHost = document.querySelector("#viewer");
 const viewer = new HumanViewer(viewerHost, (message) => {
@@ -169,6 +249,19 @@ function renderModules(state) {
   } else {
     surfaceControls.innerHTML = "";
   }
+
+  const modulePresets = MODULE_SHAPE_PRESETS[selected.id] ?? [];
+  if (modulePresets.length) {
+    const presetMarkup = `
+      <div class="surface-heading">BENTUK DASAR · ${selected.name.toUpperCase()}</div>
+      <label class="surface-control">Pilih bentuk dasar
+        <select data-module-preset ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}>
+          ${modulePresets.map((preset) => `<option value="${preset.id}" ${activeModulePresets[selected.id] === preset.id ? "selected" : ""}>${preset.label}</option>`).join("")}
+        </select>
+      </label>
+      <p class="surface-note">Pilihan ini mengisi nilai awal. Semua slider tetap dapat disesuaikan manual setelah preset diterapkan.</p>`;
+    surfaceControls.insertAdjacentHTML("afterbegin", presetMarkup);
+  }
   const controls = document.querySelector("#morph-controls");
   const targets = MORPH_TARGETS[selected.id] ?? [];
   const morphMarkup = targets.length ? targets.map((name) => {
@@ -223,7 +316,25 @@ moduleList.addEventListener("click", (event) => {
 document.querySelector("#age-preset").addEventListener("change", (event) => store.setAgePreset(event.target.value));
 document.querySelector("#lock-module").addEventListener("change", (event) => store.setLocked(store.getState().selectedModule, event.target.checked));
 document.querySelector("#manual-override").addEventListener("change", (event) => store.setManualOverride(store.getState().selectedModule, event.target.checked));
+
 document.querySelector("#surface-controls").addEventListener("change", (event) => {
+  const modulePresetInput = event.target.closest("[data-module-preset]");
+  if (modulePresetInput) {
+    const state = store.getState();
+    const moduleId = state.selectedModule;
+    const active = state.modules[moduleId];
+    if (active.locked && !active.manualOverride) return;
+    const preset = (MODULE_SHAPE_PRESETS[moduleId] ?? []).find((item) => item.id === modulePresetInput.value);
+    if (!preset) return;
+    activeModulePresets[moduleId] = preset.id;
+    for (const [name, value] of Object.entries(preset.values)) {
+      store.setParameter(moduleId, name, value);
+      applyParameter(name, value);
+    }
+    document.querySelector("#viewer-status").textContent = "Bentuk dasar diterapkan. Nilainya masih dapat diedit melalui slider.";
+    return;
+  }
+
   const presetInput = event.target.closest("[data-breast-preset]");
   if (!presetInput) return;
   const state = store.getState();
