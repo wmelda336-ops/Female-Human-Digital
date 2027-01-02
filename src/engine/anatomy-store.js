@@ -52,7 +52,7 @@ export class AnatomyStore {
   }
   setDimensions(heightCm, weightKg) {
     if (!Number.isFinite(heightCm) || heightCm < 110 || heightCm > 250) throw new Error("Height must be 110–250 cm");
-    if (!Number.isFinite(weightKg) || weightKg < 30 || weightKg > 180) throw new Error("Weight must be 30–180 kg");
+    if (!Number.isFinite(weightKg) || weightKg < 30 || weightKg > 450) throw new Error("Weight must be 30–450 kg");
     this.#state.heightCm = Math.round(heightCm);
     this.#state.weightKg = Math.round(weightKg);
     this.#emit();
