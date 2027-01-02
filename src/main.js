@@ -63,7 +63,7 @@ const SKIN_TONE_PRESETS = [
   { id: "deep", label: "8. Cokelat sangat gelap", color: "#43291F" }
 ];
 const defaultSurfaceProfile = {
-  skinTone: "ivory", skinColor: "#F3DCC4", skinRoughness: 0.78,
+  skinTone: "ivory", skinColor: "#F3DCC4", skinRoughness: 0.78, skinDetail: 0.55,
   hairColor: "#30251f", hairRoughness: 0.62, hairVisible: true,
   vellusHairVisible: true, terminalHairVisible: true,
   vellusHairDensity: 1, terminalHairDensity: 1,
@@ -122,7 +122,8 @@ function renderModules(state) {
         </select>
       </label>
       <label class="surface-control">Penyesuaian warna manual <input type="color" data-surface="skinColor" value="${surfaceProfile.skinColor}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}></label>
-      <label class="surface-control">Skin roughness <input type="range" min="0.35" max="1" step="0.01" data-surface="skinRoughness" value="${surfaceProfile.skinRoughness}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}><output>${Math.round(surfaceProfile.skinRoughness * 100)}%</output></label>
+      <label class="surface-control">Kekasaran permukaan kulit <input type="range" min="0.35" max="1" step="0.01" data-surface="skinRoughness" value="${surfaceProfile.skinRoughness}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}><output>${Math.round(surfaceProfile.skinRoughness * 100)}%</output></label>
+      <label class="surface-control">Detail mikro kulit (pori & tekstur halus) <input type="range" min="0" max="1" step="0.01" data-surface="skinDetail" value="${surfaceProfile.skinDetail}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}><output>${Math.round(surfaceProfile.skinDetail * 100)}%</output></label>
       <p class="surface-note">Warna diterapkan pada mesh/material yang namanya dikenali sebagai permukaan kulit. Tekstur warna asli tetap dipengaruhi peta tekstur GLB.</p>`;
   } else if (selected.id === "hair") {
     surfaceControls.innerHTML = `
@@ -272,6 +273,7 @@ document.querySelector("#reset-section").addEventListener("click", () => {
     surfaceProfile.skinTone = defaultSurfaceProfile.skinTone;
     surfaceProfile.skinColor = defaultSurfaceProfile.skinColor;
     surfaceProfile.skinRoughness = defaultSurfaceProfile.skinRoughness;
+    surfaceProfile.skinDetail = defaultSurfaceProfile.skinDetail;
   }
   if (moduleId === "hair") {
     surfaceProfile.hairColor = defaultSurfaceProfile.hairColor;
