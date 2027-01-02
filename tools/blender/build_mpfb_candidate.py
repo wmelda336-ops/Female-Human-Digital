@@ -379,14 +379,14 @@ hair_curve.dimensions = "3D"
 hair_curve.resolution_u = 6
 hair_curve.bevel_depth = 0.00034
 hair_curve.bevel_resolution = 2
-for strand_index in range(1700):
+for strand_index in range(2400):
     theta = random.uniform(0.0, math.tau)
     phi = random.uniform(0.075, 1.48)
     dx = math.cos(theta)
     dy = math.sin(theta)
     # Keep the entire central face unobstructed. Strands originate on the
     # crown and side/back scalp only; no front-curtain geometry is generated.
-    if dy < -0.30:
+    if dy < -0.72:
         continue
     x = scalp_center.x + scalp_rx * math.sin(phi) * dx
     y = scalp_center.y + scalp_ry * math.sin(phi) * dy
@@ -505,13 +505,13 @@ for side, suffix in [(-1, "L"), (1, "R")]:
     if not band:
         raise RuntimeError("Unable to locate evaluated eye socket " + suffix)
     surface_y = min(p.y for p in band)
-    rx, ry, rz = head_rx * 0.060, head_ry * 0.042, head_rz * 0.038
-    center = Vector((center_x, surface_y + ry * 0.94, eye_z))
+    rx, ry, rz = head_rx * 0.072, head_ry * 0.060, head_rz * 0.050
+    center = Vector((center_x, surface_y + ry * 0.28, eye_z))
     for name, loc, scale, material, segments in [
         ("Sclera", center, (rx, ry, rz), eye_white, 24),
-        ("Iris", Vector((center_x, center.y - ry * 0.82, eye_z)),
+        ("Iris", Vector((center_x, center.y - ry * 0.88, eye_z)),
          (rx * 0.43, ry * 0.16, rz * 0.53), iris_mat, 20),
-        ("Pupil", Vector((center_x, center.y - ry * 0.94, eye_z)),
+        ("Pupil", Vector((center_x, center.y - ry * 1.02, eye_z)),
          (rx * 0.18, ry * 0.10, rz * 0.24), pupil_mat, 16),
     ]:
         bpy.ops.mesh.primitive_uv_sphere_add(segments=segments, ring_count=12, radius=1, location=loc)
