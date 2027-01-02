@@ -583,6 +583,17 @@ available_targets = set(report["fhdShapeKeys"]) | set(report["hairMorphTargets"]
 missing_targets = sorted(expected_targets - available_targets)
 if missing_targets or len(bone_names) < 150 or report["eyeObjectCount"] != 6:
     raise RuntimeError("MPFB candidate failed geometry, eye, rig or morph checks: " + ", ".join(missing_targets))
+report["sceneObjectInventory"] = [
+    {
+        "name": obj.name,
+        "type": obj.type,
+        "dimensions": [round(float(v), 6) for v in obj.dimensions],
+        "location": [round(float(v), 6) for v in obj.location],
+        "hideRender": bool(obj.hide_render),
+        "vertexCount": len(obj.data.vertices) if obj.type == "MESH" else None,
+    }
+    for obj in bpy.context.scene.objects
+]
 with open(os.path.join(OUT, "fhd_mpfb_candidate_report.json"), "w") as handle:
     json.dump(report, handle, indent=2)
 
