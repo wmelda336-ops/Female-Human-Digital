@@ -716,6 +716,46 @@ clay_bsdf.inputs["Base Color"].default_value = (0.62, 0.48, 0.38, 1.0)
 clay_bsdf.inputs["Roughness"].default_value = 0.82
 scene.view_settings.look = "Medium High Contrast"
 scene.view_layers[0].material_override = clay
+
+# Strict body-only diagnostic: hide every other mesh (including eye accessories),
+# assign an emission-only material directly to the body, and render four views.
+# This removes lighting, normals, accessory occlusion, and material-slot ambiguity.
+body_only_visibility = {obj.name: obj.hide_render for obj in scene.objects}
+body_original_materials = list(body.data.materials)
+for obj in scene.objects:
+    if obj.type == "MESH" and obj != body:
+        obj.hide_render = True
+body_emission = bpy.data.materials.new("FHD_QA_BodyOnly_Emission")
+body_emission.use_nodes = True
+body_emission.node_tree.nodes.clear()
+emission = body_emission.node_tree.nodes.new("ShaderNodeEmission")
+emission.inputs["Color"].default_value = (0.65, 0.42, 0.28, 1.0)
+emission.inputs["Strength"].default_value = 0.8
+output = body_emission.node_tree.nodes.new("ShaderNodeOutputMaterial")
+body_emission.node_tree.links.new(emission.outputs["Emission"], output.inputs["Surface"])
+body.data.materials.clear()
+body.data.materials.append(body_emission)
+scene.view_layers[0].material_override = None
+scene.view_settings.view_transform = "Standard"
+scene.view_settings.look = "Medium High Contrast"
+scene.view_settings.exposure = 0.0
+for view, direction in (
+    ("front", Vector((0, -6, 0))),
+    ("side", Vector((6, 0, 0))),
+    ("back", Vector((0, 6, 0))),
+    ("threequarter", Vector((4.5, -4.5, 0.35))),
+):
+    camera.location = center + direction
+    camera.rotation_euler = (center - camera.location).to_track_quat("-Z", "Y").to_euler()
+    scene.render.filepath = os.path.join(OUT, "fhd_mpfb_bodyonly_" + view + ".png")
+    bpy.ops.render.render(write_still=True)
+body.data.materials.clear()
+for material in body_original_materials:
+    body.data.materials.append(material)
+for obj in scene.objects:
+    if obj.name in body_only_visibility:
+        obj.hide_render = body_only_visibility[obj.name]
+
 for view, direction in (
     ("front", Vector((0, -6, 0))),
     ("side", Vector((6, 0, 0))),
