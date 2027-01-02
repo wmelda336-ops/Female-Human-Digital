@@ -379,7 +379,7 @@ hair_curve.dimensions = "3D"
 hair_curve.resolution_u = 5
 hair_curve.bevel_depth = 0.00095
 hair_curve.bevel_resolution = 2
-for strand_index in range(1200):
+for strand_index in range(720):
     theta = random.uniform(0.0, math.tau)
     phi = random.uniform(0.10, 1.43)
     dx = math.cos(theta)
@@ -391,12 +391,13 @@ for strand_index in range(1200):
     y = scalp_center.y + scalp_ry * math.sin(phi) * dy
     z = scalp_center.z + scalp_rz * math.cos(phi)
     back_flow = 0.035 + max(0.0, dy) * 0.035
-    side_wave = random.uniform(-0.010, 0.010)
+    side_wave = random.uniform(-0.014, 0.014)
+    strand_drop = random.uniform(0.085, 0.135)
     points = [
         (x, y, z),
-        (x + dx * 0.004 + side_wave * 0.2, y + dy * 0.012 + back_flow * 0.35, z - 0.025),
-        (x + dx * 0.010 + side_wave, y + dy * 0.026 + back_flow * 0.70, z - 0.085),
-        (x + dx * 0.018 + side_wave * 0.6, y + dy * 0.045 + back_flow, z - 0.18),
+        (x + dx * 0.003 + side_wave * 0.2, y + dy * 0.010 + back_flow * 0.25, z - strand_drop * 0.22),
+        (x + dx * 0.007 + side_wave, y + dy * 0.020 + back_flow * 0.55, z - strand_drop * 0.62),
+        (x + dx * 0.012 + side_wave * 0.6, y + dy * 0.032 + back_flow * 0.75, z - strand_drop),
     ]
     spline = hair_curve.splines.new("BEZIER")
     spline.bezier_points.add(len(points) - 1)
@@ -717,7 +718,7 @@ with open(os.path.join(OUT, "fhd_mpfb_candidate_report.json"), "w") as handle:
 # Export the usable character before rendering QA previews, so a renderer issue
 # cannot discard the verified rigged mesh and its morph targets.
 bpy.ops.object.select_all(action="DESELECT")
-export_objects = [body, rig, hair_obj] + eye_objects + face_hair_objects + body_hair_objects
+export_objects = [body, rig, hair_obj] + face_hair_objects + body_hair_objects
 for obj in export_objects:
     obj.select_set(True)
 bpy.context.view_layer.objects.active = body
