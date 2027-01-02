@@ -369,8 +369,8 @@ hair_bsdf.inputs["Roughness"].default_value = 0.58
 
 # Keep the scalp cap close to the skull and sweep strands away from the face.
 scalp_center = Vector((head_center.x, head_center.y, head_max_z - head_rz * 0.45))
-scalp_rx = head_rx * 1.02
-scalp_ry = head_ry * 1.02
+scalp_rx = head_rx * 0.82
+scalp_ry = head_ry * 0.86
 scalp_rz = head_rz * 0.45
 
 random.seed(20270101)
@@ -505,13 +505,13 @@ for side, suffix in [(-1, "L"), (1, "R")]:
     if not band:
         raise RuntimeError("Unable to locate evaluated eye socket " + suffix)
     surface_y = min(p.y for p in band)
-    rx, ry, rz = head_rx * 0.105, head_ry * 0.075, head_rz * 0.060
-    center = Vector((center_x, surface_y + ry * 0.18, eye_z))
+    rx, ry, rz = head_rx * 0.080, head_ry * 0.052, head_rz * 0.046
+    center = Vector((center_x, surface_y + ry * 0.72, eye_z))
     for name, loc, scale, material, segments in [
         ("Sclera", center, (rx, ry, rz), eye_white, 24),
-        ("Iris", Vector((center_x, center.y - ry * 0.88, eye_z)),
+        ("Iris", Vector((center_x, center.y - ry * 0.72, eye_z)),
          (rx * 0.43, ry * 0.16, rz * 0.53), iris_mat, 20),
-        ("Pupil", Vector((center_x, center.y - ry * 1.02, eye_z)),
+        ("Pupil", Vector((center_x, center.y - ry * 0.88, eye_z)),
          (rx * 0.18, ry * 0.10, rz * 0.24), pupil_mat, 16),
     ]:
         bpy.ops.mesh.primitive_uv_sphere_add(segments=segments, ring_count=12, radius=1, location=loc)
