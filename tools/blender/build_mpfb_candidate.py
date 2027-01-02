@@ -331,7 +331,17 @@ for poly in body.data.polygons:
 bpy.context.view_layer.update()
 body_world = body.matrix_world.copy()
 body_world_3x3 = body_world.to_3x3()
-world_coords = [body_world @ vertex.co for vertex in body.data.vertices]
+# Read the evaluated mesh after the armature modifier. Rest-mesh coordinates
+# alone can differ from the visible head when MPFB's rig/object transforms are
+# non-identity; accessories must be placed against the rendered surface.
+depsgraph_for_head = bpy.context.evaluated_depsgraph_get()
+evaluated_body = body.evaluated_get(depsgraph_for_head)
+evaluated_mesh = evaluated_body.to_mesh()
+evaluated_world = evaluated_body.matrix_world.copy()
+world_coords = [evaluated_world @ vertex.co for vertex in evaluated_mesh.vertices]
+evaluated_body.to_mesh_clear()
+if not world_coords:
+    raise RuntimeError("Evaluated MPFB body mesh has no world-space vertices")
 world_minimum = Vector(tuple(min(p[i] for p in world_coords) for i in range(3)))
 world_maximum = Vector(tuple(max(p[i] for p in world_coords) for i in range(3)))
 world_height = max(world_maximum.z - world_minimum.z, 1e-5)
