@@ -51,6 +51,15 @@ if body is None or body.type != "MESH":
 rig = HumanService.add_builtin_rig(body, "default", import_weights=True)
 if rig is None or rig.type != "ARMATURE":
     raise RuntimeError("MPFB did not create its standard armature")
+# Normalize base-mesh face winding before adding shape keys and materials.
+# The four-view QA showed a dark, oversized silhouette while the lower legs
+# remained lit; repair inconsistent normals on the source mesh at generation.
+bpy.context.view_layer.objects.active = body
+body.select_set(True)
+bpy.ops.object.mode_set(mode="EDIT")
+bpy.ops.mesh.select_all(action="SELECT")
+bpy.ops.mesh.normals_make_consistent(inside=False)
+bpy.ops.object.mode_set(mode="OBJECT")
 body.name = "FHD_Human_Body_Prototype"
 rig.name = "FHD_Rig"
 
