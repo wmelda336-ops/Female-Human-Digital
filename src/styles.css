@@ -5,3 +5,7 @@
 
 
 @media(max-width:420px){.sidebar-actions{grid-template-columns:1fr 1fr}.morph-controls,.surface-controls{grid-template-columns:1fr}.editor-controls{align-items:flex-start}.view-actions button{flex:1 1 auto}}
+
+.dimension-entry{display:grid;grid-template-columns:1fr minmax(76px,92px);align-items:center;gap:8px;margin:3px 0 13px;color:#91a4ae;font-size:10px}
+.dimension-entry input{width:100%;min-width:0;padding:7px 8px;border:1px solid #405662;border-radius:6px;background:#101d25;color:#f0f5f7;font:inherit;font-size:12px;font-variant-numeric:tabular-nums}
+.dimension-entry input:focus-visible{outline:2px solid #a9d3e2;outline-offset:2px}
