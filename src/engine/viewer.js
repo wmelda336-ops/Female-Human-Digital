@@ -128,12 +128,13 @@ export class HumanViewer {
       const copies = source.map((material) => {
         const copy = material?.clone() ?? material;
         if (copy?.color) copy.userData.fhdBaseColor = copy.color.clone();
+        if (copy?.normalScale) copy.userData.fhdBaseNormalScale = copy.normalScale.clone();
         return copy;
       });
       mesh.material = Array.isArray(mesh.material) ? copies : copies[0];
     }
     this.surfaceProfile = {
-      skinColor: "#ffffff", skinRoughness: 0.78,
+      skinColor: "#ffffff", skinRoughness: 0.78, skinDetail: 0.55,
       hairColor: "#30251f", hairRoughness: 0.62, hairVisible: true,
       vellusHairVisible: true, terminalHairVisible: true
     };
@@ -213,6 +214,11 @@ export class HumanViewer {
             }
           }
           if ("roughness" in material) material.roughness = roughness;
+          if (meshes === this.surfaceMeshes.skin && material.normalScale) {
+            const baseScale = material.userData.fhdBaseNormalScale ?? new THREE.Vector2(1, 1);
+            const detail = THREE.MathUtils.clamp(this.surfaceProfile.skinDetail ?? 0.55, 0, 1);
+            material.normalScale.copy(baseScale).multiplyScalar(detail * 1.8);
+          }
           material.needsUpdate = true;
         }
       }
