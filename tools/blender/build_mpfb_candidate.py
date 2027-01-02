@@ -295,8 +295,8 @@ links = skin.node_tree.links
 nodes.clear()
 out = nodes.new("ShaderNodeOutputMaterial")
 bsdf = nodes.new("ShaderNodeBsdfPrincipled")
-bsdf.inputs["Roughness"].default_value = 0.60
-bsdf.inputs["Subsurface Weight"].default_value = 0.07
+bsdf.inputs["Roughness"].default_value = 0.48
+bsdf.inputs["Subsurface Weight"].default_value = 0.12
 bsdf.inputs["Subsurface Radius"].default_value = (1.0, 0.48, 0.30)
 bsdf.inputs["Specular IOR Level"].default_value = 0.28
 links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
@@ -315,7 +315,7 @@ normal_tex = nodes.new("ShaderNodeTexImage")
 normal_tex.name = "FHD_Skin_Normal_Texture"
 normal_tex.image = normal_image
 normal_map = nodes.new("ShaderNodeNormalMap")
-normal_map.inputs["Strength"].default_value = 0.22
+normal_map.inputs["Strength"].default_value = 0.38
 links.new(normal_tex.outputs["Color"], normal_map.inputs["Color"])
 links.new(normal_map.outputs["Normal"], bsdf.inputs["Normal"])
 
@@ -377,23 +377,23 @@ random.seed(20270101)
 hair_curve = bpy.data.curves.new("FHD_Hair_Strands_Curve", type="CURVE")
 hair_curve.dimensions = "3D"
 hair_curve.resolution_u = 6
-hair_curve.bevel_depth = 0.00034
+hair_curve.bevel_depth = 0.00024
 hair_curve.bevel_resolution = 2
-for strand_index in range(2400):
+for strand_index in range(7200):
     theta = random.uniform(0.0, math.tau)
     phi = random.uniform(0.075, 1.48)
     dx = math.cos(theta)
     dy = math.sin(theta)
     # Keep the entire central face unobstructed. Strands originate on the
     # crown and side/back scalp only; no front-curtain geometry is generated.
-    if dy < -0.72:
+    if dy < -0.94:
         continue
     x = scalp_center.x + scalp_rx * math.sin(phi) * dx
     y = scalp_center.y + scalp_ry * math.sin(phi) * dy
     z = scalp_center.z + scalp_rz * math.cos(phi)
     back_flow = 0.025 + max(0.0, dy) * 0.035
     side_wave = random.uniform(-0.006, 0.006)
-    strand_drop = random.uniform(0.070, 0.145)
+    strand_drop = random.uniform(0.090, 0.175)
     points = [
         (x, y, z),
         (x + dx * 0.002 + side_wave * 0.15, y + dy * 0.004 + back_flow * 0.22, z - strand_drop * 0.20),
@@ -489,7 +489,7 @@ for side, suffix in [(-1, "L"), (1, "R")]:
 eye_objects = []
 eye_white = bpy.data.materials.new("FHD_Eye_Sclera")
 eye_white.use_nodes = True
-eye_white.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.72, 0.68, 0.61, 1.0)
+eye_white.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.42, 0.34, 0.27, 1.0)
 eye_white.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.34
 iris_mat = bpy.data.materials.new("FHD_Eye_Iris")
 iris_mat.use_nodes = True
@@ -505,14 +505,14 @@ for side, suffix in [(-1, "L"), (1, "R")]:
     if not band:
         raise RuntimeError("Unable to locate evaluated eye socket " + suffix)
     surface_y = min(p.y for p in band)
-    rx, ry, rz = head_rx * 0.072, head_ry * 0.060, head_rz * 0.050
+    rx, ry, rz = head_rx * 0.055, head_ry * 0.050, head_rz * 0.038
     center = Vector((center_x, surface_y + ry * 0.28, eye_z))
     for name, loc, scale, material, segments in [
         ("Sclera", center, (rx, ry, rz), eye_white, 24),
         ("Iris", Vector((center_x, center.y - ry * 0.88, eye_z)),
-         (rx * 0.43, ry * 0.16, rz * 0.53), iris_mat, 20),
+         (rx * 0.52, ry * 0.18, rz * 0.62), iris_mat, 20),
         ("Pupil", Vector((center_x, center.y - ry * 1.02, eye_z)),
-         (rx * 0.18, ry * 0.10, rz * 0.24), pupil_mat, 16),
+         (rx * 0.23, ry * 0.12, rz * 0.30), pupil_mat, 16),
     ]:
         bpy.ops.mesh.primitive_uv_sphere_add(segments=segments, ring_count=12, radius=1, location=loc)
         eye = bpy.context.object
