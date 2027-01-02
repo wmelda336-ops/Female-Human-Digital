@@ -377,23 +377,23 @@ random.seed(20270101)
 hair_curve = bpy.data.curves.new("FHD_Hair_Strands_Curve", type="CURVE")
 hair_curve.dimensions = "3D"
 hair_curve.resolution_u = 6
-hair_curve.bevel_depth = 0.00024
+hair_curve.bevel_depth = 0.00018
 hair_curve.bevel_resolution = 2
-for strand_index in range(5200):
+for strand_index in range(6800):
     theta = random.uniform(0.0, math.tau)
     phi = random.uniform(0.075, 1.48)
     dx = math.cos(theta)
     dy = math.sin(theta)
     # Keep the entire central face unobstructed. Strands originate on the
     # crown and side/back scalp only; no front-curtain geometry is generated.
-    if dy < -0.45:
+    if dy < -0.12:
         continue
     x = scalp_center.x + scalp_rx * math.sin(phi) * dx
     y = scalp_center.y + scalp_ry * math.sin(phi) * dy
     z = scalp_center.z + scalp_rz * math.cos(phi)
-    back_flow = 0.025 + max(0.0, dy) * 0.035
+    back_flow = 0.035 + max(0.0, dy) * 0.045
     side_wave = random.uniform(-0.006, 0.006)
-    strand_drop = random.uniform(0.070, 0.135)
+    strand_drop = random.uniform(0.035, 0.075)
     points = [
         (x, y, z),
         (x + dx * 0.002 + side_wave * 0.15, y + dy * 0.004 + back_flow * 0.22, z - strand_drop * 0.20),
