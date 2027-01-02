@@ -1,4 +1,4 @@
-import { ANATOMY_MODULES, AGE_PRESETS } from "./data/anatomy-modules.js";
+import { ANATOMY_MODULES } from "./data/anatomy-modules.js";
 import { AnatomyStore } from "./engine/anatomy-store.js";
 import { HumanViewer } from "./engine/viewer.js";
 import { MORPH_TARGETS } from "./engine/morph-target-controller.js";
@@ -16,12 +16,16 @@ app.innerHTML = `
   <main class="workspace">
     <aside class="sidebar">
       <div class="section-heading"><span>WORKSPACE</span><span class="muted">v0.1</span></div>
-      <label class="field-label" for="age-preset">Age preset</label>
-      <select id="age-preset">${AGE_PRESETS.map((age) => `<option value="${age}">${age} tahun</option>`).join("")}</select>
+      <div class="section-heading"><span>DIMENSI TUBUH</span></div>
+      <label class="field-label" for="height-cm">Tinggi badan <output id="height-output">165 cm</output></label>
+      <input id="height-cm" type="range" min="110" max="250" step="1" value="165" />
+      <label class="field-label" for="weight-kg">Berat badan <output id="weight-output">60 kg</output></label>
+      <input id="weight-kg" type="range" min="30" max="180" step="1" value="60" />
+      <div id="body-metrics" class="surface-note" aria-live="polite">BMI: 22,0 · Profil tubuh sedang</div>
       <div class="section-heading module-heading"><span>ANATOMY MODULES</span><span class="muted">14</span></div>
       <nav id="module-list" class="module-list"></nav>
       <div class="sidebar-actions">
-        <button id="reset-age" class="secondary">Reset age</button>
+        <button id="reset-dimensions" class="secondary">Reset dimensions</button>
         <button id="reset-all" class="danger-quiet">Reset all</button>
       </div>
     </aside>
@@ -310,7 +314,11 @@ function renderModules(state) {
   document.querySelector("#editor-heading").textContent = selected.name;
   document.querySelector("#lock-module").checked = state.modules[selected.id].locked;
   document.querySelector("#manual-override").checked = state.modules[selected.id].manualOverride;
-  document.querySelector("#age-preset").value = state.activeAgePreset;
+  document.querySelector("#height-cm").value = state.heightCm;
+  document.querySelector("#height-output").textContent = `${state.heightCm} cm`;
+  document.querySelector("#weight-kg").value = state.weightKg;
+  document.querySelector("#weight-output").textContent = `${state.weightKg} kg`;
+  updateBodyMetrics(state.heightCm, state.weightKg);
   // Reapply all stored values so presets, resets and loaded models stay synchronized.
   for (const module of ANATOMY_MODULES) {
     for (const [name, value] of Object.entries(state.modules[module.id].parameters)) applyParameter(name, value);
@@ -411,6 +419,49 @@ function renderModules(state) {
     : "Slider akan mengubah model hanya jika GLB yang dimuat memiliki morph target dengan nama yang cocok.";
 }
 
+function updateBodyMetrics(heightCm, weightKg) {
+  const heightM = heightCm / 100;
+  const bmi = weightKg / (heightM * heightM);
+  const profile = bmi < 18.5 ? "Ramping" : bmi < 25 ? "Sedang" : bmi < 30 ? "Berisi" : "Volume tubuh lebih besar";
+  const node = document.querySelector("#body-metrics");
+  if (node) node.textContent = `BMI: ${bmi.toFixed(1).replace(".", ",")} · Profil ${profile} (indikator umum)`;
+}
+function applyBodyDimensions(heightCm, weightKg) {
+  const heightM = heightCm / 100;
+  const bmi = weightKg / (heightM * heightM);
+  const fullness = Math.max(0, Math.min(1, (bmi - 17) / 18));
+  const morphs = {
+    Body_TorsoVolume: 0.12 + fullness * 0.68,
+    Body_ArmVolume: 0.12 + fullness * 0.62,
+    Body_LegVolume: 0.16 + fullness * 0.66,
+    Abdomen_Protrusion: 0.05 + fullness * 0.78,
+    Abdomen_Laxity: 0.04 + fullness * 0.48,
+    Waist_Width: 0.18 + fullness * 0.72,
+    Hip_Width: 0.28 + fullness * 0.62,
+    Breast_Volume: 0.22 + fullness * 0.55,
+    Buttock_Projection: 0.18 + fullness * 0.62
+  };
+  viewer.setBodyDimensions(heightCm);
+  for (const [name, value] of Object.entries(morphs)) {
+    const moduleId = name.startsWith("Body_") ? "body" : name.startsWith("Abdomen_") ? "abdomen" : name === "Waist_Width" || name === "Hip_Width" ? "waist-hip" : name === "Breast_Volume" ? "breast" : "buttock";
+    store.setParameter(moduleId, name, value);
+    applyParameter(name, value);
+  }
+  updateBodyMetrics(heightCm, weightKg);
+}
+document.querySelector("#height-cm").addEventListener("input", (event) => {
+  const height = Number(event.target.value);
+  const weight = Number(document.querySelector("#weight-kg").value);
+  document.querySelector("#height-output").textContent = `${height} cm`;
+  applyBodyDimensions(height, weight);
+});
+document.querySelector("#weight-kg").addEventListener("input", (event) => {
+  const weight = Number(event.target.value);
+  const height = Number(document.querySelector("#height-cm").value);
+  document.querySelector("#weight-output").textContent = `${weight} kg`;
+  applyBodyDimensions(height, weight);
+});
+
 store.subscribe(renderModules);
 renderModules(store.getState());
 
@@ -419,7 +470,7 @@ moduleList.addEventListener("click", (event) => {
   if (button) store.selectModule(button.dataset.module);
 });
 
-document.querySelector("#age-preset").addEventListener("change", (event) => store.setAgePreset(event.target.value));
+
 document.querySelector("#lock-module").addEventListener("change", (event) => store.setLocked(store.getState().selectedModule, event.target.checked));
 document.querySelector("#manual-override").addEventListener("change", (event) => store.setManualOverride(store.getState().selectedModule, event.target.checked));
 
@@ -551,7 +602,7 @@ document.querySelector("#reset-section").addEventListener("click", () => {
   viewer.setSurfaceProfile(surfaceProfile);
   store.resetModule(moduleId);
 });
-document.querySelector("#reset-age").addEventListener("click", () => store.resetAge());
+document.querySelector("#reset-dimensions").addEventListener("click", () => store.resetDimensions());
 document.querySelector("#reset-all").addEventListener("click", () => {
   Object.assign(surfaceProfile, defaultSurfaceProfile);
   viewer.setSurfaceProfile(surfaceProfile);
