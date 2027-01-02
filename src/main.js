@@ -23,9 +23,9 @@ app.innerHTML = `
         <input id="height-number" type="number" min="110" max="250" step="1" value="165" inputmode="numeric" />
       </label>
       <label class="field-label" for="weight-kg">Berat badan <output id="weight-output">60 kg</output></label>
-      <input id="weight-kg" type="range" min="30" max="180" step="1" value="60" />
+      <input id="weight-kg" type="range" min="30" max="450" step="1" value="60" />
       <label class="dimension-entry" for="weight-number">Masukkan berat (kg)
-        <input id="weight-number" type="number" min="30" max="180" step="1" value="60" inputmode="numeric" />
+        <input id="weight-number" type="number" min="30" max="450" step="1" value="60" inputmode="numeric" />
       </label>
       <div id="body-metrics" class="surface-note" aria-live="polite">BMI: 22,0 · Profil tubuh sedang</div>
       <div class="section-heading module-heading"><span>ANATOMY MODULES</span><span class="muted">14</span></div>
@@ -548,13 +548,13 @@ document.querySelector("#height-number").addEventListener("change", (event) => {
 });
 document.querySelector("#weight-number").addEventListener("input", (event) => {
   const value = Number(event.target.value);
-  if (event.target.value.trim() === "" || !Number.isFinite(value) || value < 30 || value > 180) return;
+  if (event.target.value.trim() === "" || !Number.isFinite(value) || value < 30 || value > 450) return;
   document.querySelector("#weight-kg").value = value;
   document.querySelector("#weight-output").textContent = `${value} kg`;
   applyBodyDimensions(Number(document.querySelector("#height-cm").value), value);
 });
 document.querySelector("#weight-number").addEventListener("change", (event) => {
-  const value = Math.max(30, Math.min(180, Math.round(Number(event.target.value) || 60)));
+  const value = Math.max(30, Math.min(450, Math.round(Number(event.target.value) || 60)));
   event.target.value = value;
   document.querySelector("#weight-kg").value = value;
   document.querySelector("#weight-output").textContent = `${value} kg`;
