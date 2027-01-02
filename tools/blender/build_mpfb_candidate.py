@@ -376,12 +376,12 @@ scalp_rz = head_rz * 0.45
 random.seed(20270101)
 hair_curve = bpy.data.curves.new("FHD_Hair_Strands_Curve", type="CURVE")
 hair_curve.dimensions = "3D"
-hair_curve.resolution_u = 5
-hair_curve.bevel_depth = 0.00072
+hair_curve.resolution_u = 6
+hair_curve.bevel_depth = 0.00058
 hair_curve.bevel_resolution = 2
-for strand_index in range(1800):
+for strand_index in range(2800):
     theta = random.uniform(0.0, math.tau)
-    phi = random.uniform(0.10, 1.43)
+    phi = random.uniform(0.055, 1.50)
     dx = math.cos(theta)
     dy = math.sin(theta)
     # Keep the front hairline open so the eyes and face remain visible.
@@ -392,7 +392,7 @@ for strand_index in range(1800):
     z = scalp_center.z + scalp_rz * math.cos(phi)
     back_flow = 0.045 + max(0.0, dy) * 0.045
     side_wave = random.uniform(-0.010, 0.010)
-    strand_drop = random.uniform(0.115, 0.185)
+    strand_drop = random.uniform(0.105, 0.235)
     points = [
         (x, y, z),
         (x + dx * 0.002 + side_wave * 0.15, y + dy * 0.008 + back_flow * 0.22, z - strand_drop * 0.20),
@@ -487,72 +487,8 @@ for side, suffix in [(-1, "L"), (1, "R")]:
 # Do not add detached eye spheres: the MPFB face already contains eye-region geometry.
 eye_objects = []
 
-# Brows and short upper lashes complete the eye region without changing the base face mesh.
+# Keep the eye region clean: no detached brow or lash meshes are exported.
 face_hair_objects = []
-
-def attach_static_head_detail(obj):
-    # The editor currently poses fingers and toes, not the head. Keep facial
-    # details in the same rest-space coordinates as the base mesh.
-    face_hair_objects.append(obj)
-    return obj
-
-brow_curve = bpy.data.curves.new("FHD_Eyebrows_Curve", type="CURVE")
-brow_curve.dimensions = "3D"
-brow_curve.resolution_u = 2
-brow_curve.bevel_depth = 0.0015
-brow_curve.bevel_resolution = 2
-for side in (-1, 1):
-    center_x = head_center.x + side * eye_offset
-    spline = brow_curve.splines.new("POLY")
-    spline.points.add(10)
-    for index in range(11):
-        t = index / 10
-        x = center_x + (t - 0.5) * head_rx * 0.46
-        z = eye_z + head_rz * 0.17 + math.sin(math.pi * t) * head_rz * 0.045
-        y = eye_y + 0.006
-        spline.points[index].co = (x, y, z, 1.0)
-brow_obj = bpy.data.objects.new("FHD_Eyebrows", brow_curve)
-bpy.context.collection.objects.link(brow_obj)
-brow_obj.data.materials.append(hair_mat)
-bpy.ops.object.select_all(action="DESELECT")
-brow_obj.select_set(True)
-bpy.context.view_layer.objects.active = brow_obj
-bpy.ops.object.convert(target="MESH")
-brow_obj = bpy.context.object
-brow_obj.name = "FHD_Eyebrows"
-attach_static_head_detail(brow_obj)
-
-lash_curve = bpy.data.curves.new("FHD_Eyelashes_Curve", type="CURVE")
-lash_curve.dimensions = "3D"
-lash_curve.resolution_u = 1
-lash_curve.bevel_depth = 0.00045
-lash_curve.bevel_resolution = 1
-for side in (-1, 1):
-    center_x = head_center.x + side * eye_offset
-    for index in range(9):
-        t = index / 8
-        x = center_x + (t - 0.5) * head_rx * 0.38
-        z = eye_z + math.sin(math.pi * t) * head_rz * 0.025
-        y = eye_y - 0.010
-        spline = lash_curve.splines.new("POLY")
-        spline.points.add(2)
-        points = [
-            (x, y, z),
-            (x + side * (t - 0.5) * 0.002, y - 0.001, z + 0.002),
-            (x + side * (t - 0.5) * 0.004, y - 0.0015, z + 0.004),
-        ]
-        for point_index, point in enumerate(points):
-            spline.points[point_index].co = (*point, 1.0)
-lash_obj = bpy.data.objects.new("FHD_Eyelashes", lash_curve)
-bpy.context.collection.objects.link(lash_obj)
-lash_obj.data.materials.append(hair_mat)
-bpy.ops.object.select_all(action="DESELECT")
-lash_obj.select_set(True)
-bpy.context.view_layer.objects.active = lash_obj
-bpy.ops.object.convert(target="MESH")
-lash_obj = bpy.context.object
-lash_obj.name = "FHD_Eyelashes"
-attach_static_head_detail(lash_obj)
 
 # The hair and eye details use the same head bone and travel with the single character rig.
 # Structural checks for the candidate before export.
@@ -676,7 +612,7 @@ expected_targets = {
 }
 available_targets = set(report["fhdShapeKeys"]) | set(report["hairMorphTargets"])
 missing_targets = sorted(expected_targets - available_targets)
-if missing_targets or len(bone_names) < 150 or report["eyeObjectCount"] != 0 or report["hairVertexCount"] < 1500:
+if missing_targets or len(bone_names) < 150 or report["eyeObjectCount"] != 0 or report["hairVertexCount"] < 2500:
     raise RuntimeError("MPFB candidate failed geometry, eye, rig or morph checks: " + ", ".join(missing_targets))
 with open(os.path.join(OUT, "fhd_mpfb_candidate_report.json"), "w") as handle:
     json.dump(report, handle, indent=2)
