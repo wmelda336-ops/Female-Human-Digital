@@ -1,4 +1,4 @@
-import { ANATOMY_MODULES, AGE_PRESETS, AGE_PRESET_MORPHS, createInitialState } from "../data/anatomy-modules.js";
+import { ANATOMY_MODULES, createInitialState } from "../data/anatomy-modules.js";
 
 const TARGET_MODULE = {
   Face_JawWidth: "face", Face_CheekVolume: "face", Face_EyeArea: "face", Face_LipVolume: "face",
@@ -27,10 +27,7 @@ export class AnatomyStore {
   #state = createInitialState();
   #listeners = new Set();
 
-  constructor() {
-    this.#applyAgePreset("20–30");
-  }
-
+  constructor() {}
   getState() { return structuredClone(this.#state); }
   subscribe(listener) {
     this.#listeners.add(listener);
@@ -40,31 +37,18 @@ export class AnatomyStore {
     const snapshot = this.getState();
     for (const listener of this.#listeners) listener(snapshot);
   }
-
   selectModule(moduleId) {
     if (!ANATOMY_MODULES.some((module) => module.id === moduleId)) throw new Error(`Unknown anatomy module: ${moduleId}`);
     this.#state.selectedModule = moduleId;
     this.#emit();
   }
-
-  #applyAgePreset(preset) {
-    const values = AGE_PRESET_MORPHS[preset] ?? {};
-    for (const [target, moduleId] of Object.entries(TARGET_MODULE)) {
-      const module = this.#state.modules[moduleId];
-      if (module.locked) continue;
-      // Hair grooming is an independent manual choice, not an age rule.
-      if ((moduleId === "hair" || moduleId === "intimate" || target.startsWith("Breast_Areola") || target.startsWith("Breast_Nipple") || target.endsWith("Curl")) && !Object.hasOwn(values, target)) continue;
-      module.parameters[target] = values[target] ?? 0;
-    }
-  }
-
-  setAgePreset(preset) {
-    if (!AGE_PRESETS.includes(preset)) throw new Error("Unsupported age preset");
-    this.#state.activeAgePreset = preset;
-    this.#applyAgePreset(preset);
+  setDimensions(heightCm, weightKg) {
+    if (!Number.isFinite(heightCm) || heightCm < 110 || heightCm > 250) throw new Error("Height must be 110–250 cm");
+    if (!Number.isFinite(weightKg) || weightKg < 30 || weightKg > 180) throw new Error("Weight must be 30–180 kg");
+    this.#state.heightCm = Math.round(heightCm);
+    this.#state.weightKg = Math.round(weightKg);
     this.#emit();
   }
-
   setLocked(moduleId, locked) {
     this.#module(moduleId).locked = Boolean(locked);
     this.#emit();
@@ -85,20 +69,15 @@ export class AnatomyStore {
   resetModule(moduleId) {
     this.#module(moduleId);
     this.#state.modules[moduleId] = { locked: false, manualOverride: false, parameters: {} };
-    const values = AGE_PRESET_MORPHS[this.#state.activeAgePreset] ?? {};
-    for (const [target, owner] of Object.entries(TARGET_MODULE)) {
-      if (owner === moduleId) this.#state.modules[moduleId].parameters[target] = values[target] ?? 0;
-    }
     this.#emit();
   }
-  resetAge() {
-    // Reapply the currently selected age preset; do not silently switch age.
-    this.#applyAgePreset(this.#state.activeAgePreset);
+  resetDimensions() {
+    this.#state.heightCm = 165;
+    this.#state.weightKg = 60;
     this.#emit();
   }
   resetAll() {
     this.#state = createInitialState();
-    this.#applyAgePreset(this.#state.activeAgePreset);
     this.#emit();
   }
   #module(moduleId) {
