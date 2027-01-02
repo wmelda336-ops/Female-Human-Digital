@@ -494,14 +494,21 @@ function applyBodyDimensions(heightCm, weightKg) {
   };
   viewer.setBodyDimensions(heightCm);
   store.setDimensions(heightCm, weightKg);
-  store.setParameters({
+  const dimensionParameters = {
     body: { Body_TorsoVolume: morphs.Body_TorsoVolume, Body_ArmVolume: morphs.Body_ArmVolume, Body_LegVolume: morphs.Body_LegVolume },
     abdomen: { Abdomen_Protrusion: morphs.Abdomen_Protrusion, Abdomen_Laxity: morphs.Abdomen_Laxity },
     "waist-hip": { Waist_Width: morphs.Waist_Width, Hip_Width: morphs.Hip_Width },
     breast: { Breast_Volume: morphs.Breast_Volume },
     buttock: { Buttock_Projection: morphs.Buttock_Projection }
-  });
-  for (const [name, value] of Object.entries(morphs)) applyParameter(name, value);
+  };
+  store.setParameters(dimensionParameters);
+  const updatedState = store.getState();
+  for (const [moduleId, parameters] of Object.entries(dimensionParameters)) {
+    const moduleState = updatedState.modules[moduleId];
+    // Keep locked sections unchanged unless the user explicitly enables Manual Override.
+    if (moduleState.locked && !moduleState.manualOverride) continue;
+    for (const [name, value] of Object.entries(parameters)) applyParameter(name, value);
+  }
   updateBodyMetrics(heightCm, weightKg);
 }
 document.querySelector("#height-cm").addEventListener("input", (event) => {
