@@ -16,6 +16,16 @@ Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dikembangk
 
 > **Catatan preview:** Website adalah versi pengembangan. Jika halaman belum menampilkan versi terbaru, periksa status workflow GitHub Actions dan tunggu deployment selesai.
 
+## Tampilan model 3D
+
+Berikut pratinjau render model manusia 3D yang dibuat oleh pipeline Blender. Gambar diperbarui otomatis setiap kali workflow berhasil membuat dan menerbitkan model terbaru.
+
+| Tampak depan | Tampak samping |
+|---|---|
+| ![Pratinjau model 3D tampak depan](https://wmelda336-ops.github.io/Female-Human-Digital/assets/fhd_model_preview_front.png) | ![Pratinjau model 3D tampak samping](https://wmelda336-ops.github.io/Female-Human-Digital/assets/fhd_model_preview_side.png) |
+
+**Catatan:** gambar memperlihatkan kondisi prototype saat ini, bukan hasil akhir fotorealistis. Model interaktif dapat diputar dan diperiksa melalui [Website Preview](https://wmelda336-ops.github.io/Female-Human-Digital/).
+
 ## Hasil yang sudah dikerjakan
 
 ### Fondasi website
