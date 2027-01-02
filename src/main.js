@@ -19,8 +19,14 @@ app.innerHTML = `
       <div class="section-heading"><span>DIMENSI TUBUH</span></div>
       <label class="field-label" for="height-cm">Tinggi badan <output id="height-output">165 cm</output></label>
       <input id="height-cm" type="range" min="110" max="250" step="1" value="165" />
+      <label class="dimension-entry" for="height-number">Masukkan tinggi (cm)
+        <input id="height-number" type="number" min="110" max="250" step="1" value="165" inputmode="numeric" />
+      </label>
       <label class="field-label" for="weight-kg">Berat badan <output id="weight-output">60 kg</output></label>
       <input id="weight-kg" type="range" min="30" max="180" step="1" value="60" />
+      <label class="dimension-entry" for="weight-number">Masukkan berat (kg)
+        <input id="weight-number" type="number" min="30" max="180" step="1" value="60" inputmode="numeric" />
+      </label>
       <div id="body-metrics" class="surface-note" aria-live="polite">BMI: 22,0 · Profil tubuh sedang</div>
       <div class="section-heading module-heading"><span>ANATOMY MODULES</span><span class="muted">14</span></div>
       <nav id="module-list" class="module-list"></nav>
@@ -515,13 +521,44 @@ document.querySelector("#height-cm").addEventListener("input", (event) => {
   const height = Number(event.target.value);
   const weight = Number(document.querySelector("#weight-kg").value);
   document.querySelector("#height-output").textContent = `${height} cm`;
+  document.querySelector("#height-number").value = height;
   applyBodyDimensions(height, weight);
 });
 document.querySelector("#weight-kg").addEventListener("input", (event) => {
   const weight = Number(event.target.value);
   const height = Number(document.querySelector("#height-cm").value);
   document.querySelector("#weight-output").textContent = `${weight} kg`;
+  document.querySelector("#weight-number").value = weight;
   applyBodyDimensions(height, weight);
+});
+
+document.querySelector("#height-number").addEventListener("input", (event) => {
+  const value = Number(event.target.value);
+  if (event.target.value.trim() === "" || !Number.isFinite(value) || value < 110 || value > 250) return;
+  document.querySelector("#height-cm").value = value;
+  document.querySelector("#height-output").textContent = `${value} cm`;
+  applyBodyDimensions(value, Number(document.querySelector("#weight-kg").value));
+});
+document.querySelector("#height-number").addEventListener("change", (event) => {
+  const value = Math.max(110, Math.min(250, Math.round(Number(event.target.value) || 165)));
+  event.target.value = value;
+  document.querySelector("#height-cm").value = value;
+  document.querySelector("#height-output").textContent = `${value} cm`;
+  applyBodyDimensions(value, Number(document.querySelector("#weight-kg").value));
+});
+document.querySelector("#weight-number").addEventListener("input", (event) => {
+  const value = Number(event.target.value);
+  if (event.target.value.trim() === "" || !Number.isFinite(value) || value < 30 || value > 180) return;
+  document.querySelector("#weight-kg").value = value;
+  document.querySelector("#weight-output").textContent = `${value} kg`;
+  applyBodyDimensions(Number(document.querySelector("#height-cm").value), value);
+});
+document.querySelector("#weight-number").addEventListener("change", (event) => {
+  const value = Math.max(30, Math.min(180, Math.round(Number(event.target.value) || 60)));
+  event.target.value = value;
+  document.querySelector("#weight-kg").value = value;
+  document.querySelector("#weight-output").textContent = `${value} kg`;
+  applyBodyDimensions(Number(document.querySelector("#height-cm").value), value);
 });
 
 store.subscribe(renderModules);
@@ -683,7 +720,7 @@ document.querySelector("#reset-section").addEventListener("click", () => {
   viewer.setSurfaceProfile(surfaceProfile);
   store.resetModule(moduleId);
 });
-document.querySelector("#reset-dimensions").addEventListener("click", () => { store.resetDimensions(); document.querySelector("#height-cm").value = 165; document.querySelector("#weight-kg").value = 60; document.querySelector("#height-output").textContent = "165 cm"; document.querySelector("#weight-output").textContent = "60 kg"; applyBodyDimensions(165, 60); });
+document.querySelector("#reset-dimensions").addEventListener("click", () => { store.resetDimensions(); document.querySelector("#height-cm").value = 165; document.querySelector("#weight-kg").value = 60; document.querySelector("#height-output").textContent = "165 cm"; document.querySelector("#weight-output").textContent = "60 kg"; document.querySelector("#height-number").value = 165; document.querySelector("#weight-number").value = 60; applyBodyDimensions(165, 60); });
 document.querySelector("#reset-all").addEventListener("click", () => {
   Object.assign(surfaceProfile, defaultSurfaceProfile);
   viewer.setSurfaceProfile(surfaceProfile);
@@ -692,6 +729,8 @@ document.querySelector("#reset-all").addEventListener("click", () => {
   document.querySelector("#weight-kg").value = 60;
   document.querySelector("#height-output").textContent = "165 cm";
   document.querySelector("#weight-output").textContent = "60 kg";
+  document.querySelector("#height-number").value = 165;
+  document.querySelector("#weight-number").value = 60;
   applyBodyDimensions(165, 60);
 });
 document.querySelector("#reset-camera").addEventListener("click", () => viewer.resetCamera());
