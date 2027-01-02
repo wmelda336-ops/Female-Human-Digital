@@ -7,9 +7,9 @@ export function calculateBodyMorphs(heightCm, weightKg) {
   if (!Number.isFinite(weightKg) || weightKg < 30 || weightKg > 450) throw new RangeError("Weight must be 30–450 kg");
   const heightM = heightCm / 100;
   const bmi = weightKg / (heightM * heightM);
-  const t = Math.max(0, Math.min(1, (bmi - 17) / 58));
+  const t = Math.max(0, Math.min(1, (bmi - 17) / 130));
   const fullness = t * t * (3 - 2 * t);
-  const abdominalBias = Math.max(0, Math.min(1, (bmi - 24) / 42));
+  const abdominalBias = Math.max(0, Math.min(1, (bmi - 24) / 110));
   return {
     Body_TorsoVolume: 0.10 + fullness * 0.78,
     Body_ArmVolume: 0.10 + fullness * 0.70,
