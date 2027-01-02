@@ -145,6 +145,8 @@ export class HumanViewer {
     });
     const box = new THREE.Box3().setFromObject(model);
     const size = box.getSize(new THREE.Vector3());
+    this.baseModelHeight = size.y;
+    this.baseModelScaleY = model.scale.y;
     const center = box.getCenter(new THREE.Vector3());
     // Keep the model upright on the ground grid and center its horizontal axes.
     model.position.x -= center.x;
@@ -165,6 +167,17 @@ export class HumanViewer {
     this.controls.minDistance = Math.max(Math.min(size.x, size.y, size.z) * 0.15, 0.05);
     this.controls.maxDistance = Math.max(distance * 5, 20);
     this.controls.update();
+  }
+
+  setBodyDimensions(heightCm) {
+    if (!this.model || !this.baseModelHeight) return false;
+    const safeHeight = THREE.MathUtils.clamp(Number(heightCm) || 165, 110, 250);
+    this.model.scale.y = this.baseModelScaleY * (safeHeight / 165);
+    const box = new THREE.Box3().setFromObject(this.model);
+    const center = box.getCenter(new THREE.Vector3());
+    this.controls.target.y = center.y;
+    this.controls.update();
+    return true;
   }
 
   setView(view) {
