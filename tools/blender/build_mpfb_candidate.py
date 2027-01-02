@@ -325,9 +325,20 @@ for poly in body.data.polygons:
     poly.material_index = 0
     poly.use_smooth = True
 
-# Add a rigged scalp groom and real eyeball geometry. The body remains one
-# continuous MPFB base mesh; these are separate surface details on the same rig.
-head_points = [p for p in coords if p.z > maximum.z - height * 0.19]
+# Add scalp and eye details in world space. MPFB may keep a non-identity
+# object transform after applying its requested human scale, so raw mesh
+# coordinates can detach accessories from the rendered body.
+bpy.context.view_layer.update()
+body_world = body.matrix_world.copy()
+body_world_3x3 = body_world.to_3x3()
+world_coords = [body_world @ vertex.co for vertex in body.data.vertices]
+world_minimum = Vector(tuple(min(p[i] for p in world_coords) for i in range(3)))
+world_maximum = Vector(tuple(max(p[i] for p in world_coords) for i in range(3)))
+world_height = max(world_maximum.z - world_minimum.z, 1e-5)
+
+# The body remains one continuous MPFB base mesh; these are separate surface
+# details placed against its evaluated world-space bounds.
+head_points = [p for p in world_coords if p.z > world_maximum.z - world_height * 0.19]
 head_min_z = min(p.z for p in head_points)
 head_max_z = maximum.z
 head_center = Vector((
@@ -609,8 +620,8 @@ for hair_kind, region, density_counts, thickness_values, length_values in [
                 curve_data.bevel_resolution = 1
                 for strand_index in range(strand_count):
                     vertex = body.data.vertices[random.choice(region)]
-                    root = vertex.co.copy()
-                    normal = vertex.normal.copy()
+                    root = body_world @ vertex.co
+                    normal = body_world_3x3 @ vertex.normal
                     if normal.length < 1e-6:
                         normal = Vector((0.0, 0.0, 1.0))
                     else:
