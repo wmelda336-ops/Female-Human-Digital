@@ -19,9 +19,9 @@ test("height and weight can be updated within supported ranges", () => {
   store.setDimensions(110, 30);
   assert.equal(store.getState().heightCm, 110);
   assert.equal(store.getState().weightKg, 30);
-  store.setDimensions(250, 180);
+  store.setDimensions(250, 450);
   assert.equal(store.getState().heightCm, 250);
-  assert.equal(store.getState().weightKg, 180);
+  assert.equal(store.getState().weightKg, 450);
 });
 
 test("height and weight reject values outside the UI ranges", () => {
@@ -29,7 +29,9 @@ test("height and weight reject values outside the UI ranges", () => {
   assert.throws(() => store.setDimensions(109, 60));
   assert.throws(() => store.setDimensions(251, 60));
   assert.throws(() => store.setDimensions(165, 29));
-  assert.throws(() => store.setDimensions(165, 181));
+  assert.throws(() => store.setDimensions(165, 451));
+  store.setDimensions(165, 450);
+  assert.equal(store.getState().weightKg, 450);
 });
 
 test("locked module blocks edits unless manual override is enabled", () => {
