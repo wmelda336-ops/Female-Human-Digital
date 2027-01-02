@@ -167,16 +167,25 @@ export class HumanViewer {
   }
 
   setView(view) {
-    const distance = this.camera.position.distanceTo(this.controls.target) || 4;
-    const positions = {
-      front: [0, 0, distance],
-      back: [0, 0, -distance],
-      left: [-distance, 0, 0],
-      right: [distance, 0, 0]
+    const target = this.controls.target.clone();
+    const offset = this.camera.position.clone().sub(target);
+    const distance = offset.length() || 4;
+    const verticalOffset = offset.y;
+    const horizontalDistance = Math.sqrt(Math.max(distance * distance - verticalOffset * verticalOffset, 0.01));
+    const directions = {
+      front: [0, 0, 1],
+      back: [0, 0, -1],
+      left: [-1, 0, 0],
+      right: [1, 0, 0]
     };
-    const position = positions[view];
-    if (!position) return;
-    this.camera.position.set(...position);
+    const direction = directions[view];
+    if (!direction) return;
+    this.camera.position.set(
+      target.x + direction[0] * horizontalDistance,
+      target.y + verticalOffset,
+      target.z + direction[2] * horizontalDistance
+    );
+    this.camera.lookAt(target);
     this.controls.update();
   }
 
