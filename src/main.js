@@ -72,6 +72,23 @@ const defaultSurfaceProfile = {
 };
 const surfaceProfile = { ...defaultSurfaceProfile };
 
+const BREAST_SHAPE_PRESETS = [
+  { id: "round", label: "1. Bulat", values: [0.62, 0.08, 0.35, 0.35, 0.30] },
+  { id: "teardrop", label: "2. Tetes air", values: [0.58, 0.22, 0.35, 0.35, 0.30] },
+  { id: "bell", label: "3. Lonceng", values: [0.60, 0.28, 0.35, 0.35, 0.30] },
+  { id: "conical", label: "4. Kerucut", values: [0.42, 0.12, 0.30, 0.42, 0.30] },
+  { id: "east-west", label: "5. Mengarah ke luar", values: [0.52, 0.14, 0.35, 0.35, 0.30] },
+  { id: "side-set", label: "6. Berjarak", values: [0.52, 0.12, 0.35, 0.35, 0.30] },
+  { id: "close-set", label: "7. Berdekatan", values: [0.52, 0.12, 0.35, 0.35, 0.30] },
+  { id: "slender", label: "8. Ramping", values: [0.30, 0.16, 0.28, 0.30, 0.25] },
+  { id: "asymmetric", label: "9. Asimetris", values: [0.55, 0.14, 0.35, 0.35, 0.30] },
+  { id: "relaxed", label: "10. Relaks", values: [0.52, 0.62, 0.35, 0.30, 0.30] },
+  { id: "broad", label: "11. Dasar lebar", values: [0.55, 0.12, 0.35, 0.35, 0.30] },
+  { id: "tubular", label: "12. Tubular", values: [0.34, 0.18, 0.30, 0.48, 0.30] }
+];
+const BREAST_MORPH_NAMES = ["Breast_Volume", "Breast_Ptosis", "Breast_AreolaSize", "Breast_NippleProjection", "Breast_NippleSize"];
+let activeBreastShape = "round";
+
 const viewerHost = document.querySelector("#viewer");
 const viewer = new HumanViewer(viewerHost, (message) => {
   document.querySelector("#viewer-status").textContent = message;
@@ -125,6 +142,15 @@ function renderModules(state) {
       <label class="surface-control">Kekasaran permukaan kulit <input type="range" min="0.35" max="1" step="0.01" data-surface="skinRoughness" value="${surfaceProfile.skinRoughness}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}><output>${Math.round(surfaceProfile.skinRoughness * 100)}%</output></label>
       <label class="surface-control">Detail mikro kulit (pori & tekstur halus) <input type="range" min="0" max="1" step="0.01" data-surface="skinDetail" value="${surfaceProfile.skinDetail}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}><output>${Math.round(surfaceProfile.skinDetail * 100)}%</output></label>
       <p class="surface-note">Warna diterapkan pada mesh/material yang namanya dikenali sebagai permukaan kulit. Tekstur warna asli tetap dipengaruhi peta tekstur GLB.</p>`;
+  } else if (selected.id === "breast") {
+    surfaceControls.innerHTML = `
+      <div class="surface-heading">BENTUK PAYUDARA · PRESET ANATOMI</div>
+      <label class="surface-control">Pilihan bentuk dasar
+        <select data-breast-preset ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}>
+          ${BREAST_SHAPE_PRESETS.map((shape) => `<option value="${shape.id}" ${activeBreastShape === shape.id ? "selected" : ""}>${shape.label}</option>`).join("")}
+        </select>
+      </label>
+      <p class="surface-note">Preset mengisi nilai awal morph. Semua pengaturan di bawah tetap dapat diedit satu per satu. Bentuk akhir bergantung pada morph target yang tersedia di file GLB.</p>`;
   } else if (selected.id === "hair") {
     surfaceControls.innerHTML = `
       <div class="surface-heading">HAIR MATERIAL</div>
@@ -197,6 +223,23 @@ moduleList.addEventListener("click", (event) => {
 document.querySelector("#age-preset").addEventListener("change", (event) => store.setAgePreset(event.target.value));
 document.querySelector("#lock-module").addEventListener("change", (event) => store.setLocked(store.getState().selectedModule, event.target.checked));
 document.querySelector("#manual-override").addEventListener("change", (event) => store.setManualOverride(store.getState().selectedModule, event.target.checked));
+document.querySelector("#surface-controls").addEventListener("change", (event) => {
+  const presetInput = event.target.closest("[data-breast-preset]");
+  if (!presetInput) return;
+  const state = store.getState();
+  const active = state.modules.breast;
+  if (active.locked && !active.manualOverride) return;
+  const preset = BREAST_SHAPE_PRESETS.find((shape) => shape.id === presetInput.value);
+  if (!preset) return;
+  activeBreastShape = preset.id;
+  BREAST_MORPH_NAMES.forEach((name, index) => {
+    const value = preset.values[index];
+    store.setParameter("breast", name, value);
+    applyParameter(name, value);
+  });
+  document.querySelector("#viewer-status").textContent = "Preset bentuk payudara diterapkan sebagai nilai awal. Silakan sesuaikan slider secara manual.";
+});
+
 document.querySelector("#surface-controls").addEventListener("input", (event) => {
   const input = event.target.closest("[data-surface]");
   if (!input) return;
