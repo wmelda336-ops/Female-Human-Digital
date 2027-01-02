@@ -299,6 +299,7 @@ viewer.loadUrl(defaultModelUrl).then((loaded) => {
   for (const module of ANATOMY_MODULES) {
     for (const [name, value] of Object.entries(state.modules[module.id].parameters)) applyParameter(name, value);
   }
+  applyBodyDimensions(state.heightCm, state.weightKg);
   document.querySelector("#viewer-subtitle").textContent = "3D preview · prototype model loaded";
 });
 
