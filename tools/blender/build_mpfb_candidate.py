@@ -523,9 +523,9 @@ for side, suffix in [(-1, "L"), (1, "R")]:
             poly.use_smooth = True
         eye_objects.append(eye)
 
-# Bind head accessories to the actual MPFB head bone while preserving their
-# current evaluated world transforms. This keeps eyes, scalp cap and strands
-# aligned when the head is posed or the rig is animated.
+# Bind surviving head accessories to the MPFB head bone while preserving
+# their evaluated world transforms. The experimental scalp cap is removed
+# above until a topology-fitted version is available.
 head_bone_name = next((name for name in ("head", "Head", "head_fk") if name in rig.data.bones), None)
 if head_bone_name is None:
     raise RuntimeError("MPFB rig is missing a supported head bone")
@@ -536,13 +536,14 @@ def attach_to_bone(obj, bone_name):
     obj.parent_bone = bone_name
     obj.matrix_world = world_matrix
 
-for accessory in [hair_obj, cap_obj, *eye_objects]:
-    attach_to_bone(accessory, head_bone_name)
+for accessory in [hair_obj, *eye_objects]:
+    if accessory and accessory.name in bpy.data.objects:
+        attach_to_bone(accessory, head_bone_name)
 
 # Keep the eye region clean: no detached brow or lash meshes are exported.
 face_hair_objects = []
 
-# The hair and eye details use the same head bone and travel with the single character rig.
+# Hair strands and eye details use the same head bone and travel with the character rig.
 # Structural checks for the candidate before export.
 bone_names = [b.name for b in rig.data.bones]
 # Build editable body-hair variants for the 14th anatomy module. The viewer
