@@ -767,9 +767,30 @@ for view, direction in (
     scene.render.filepath = os.path.join(OUT, "fhd_mpfb_bodyclay_" + view + ".png")
     bpy.ops.render.render(write_still=True)
 
+# Isolate the production skin shader without its tangent-space normal map.
+# If this pass is clear, the generated normal texture or its UV interpretation
+# is the source of the black dome; base color and roughness remain unchanged.
 body.data.materials.clear()
 for material in body_original_materials:
     body.data.materials.append(material)
+normal_links = [
+    link for link in skin.node_tree.links
+    if link.to_node == bsdf and link.to_socket == bsdf.inputs["Normal"]
+]
+for link in normal_links:
+    skin.node_tree.links.remove(link)
+for view, direction in (
+    ("front", Vector((0, -6, 0))),
+    ("side", Vector((6, 0, 0))),
+    ("back", Vector((0, 6, 0))),
+    ("threequarter", Vector((4.5, -4.5, 0.35))),
+):
+    camera.location = center + direction
+    camera.rotation_euler = (center - camera.location).to_track_quat("-Z", "Y").to_euler()
+    scene.render.filepath = os.path.join(OUT, "fhd_mpfb_skin_no_normal_" + view + ".png")
+    bpy.ops.render.render(write_still=True)
+for link in normal_links:
+    skin.node_tree.links.new(normal_map.outputs["Normal"], bsdf.inputs["Normal"])
 for obj in scene.objects:
     if obj.name in body_only_visibility:
         obj.hide_render = body_only_visibility[obj.name]
