@@ -173,8 +173,10 @@ export class HumanViewer {
     if (!this.model || !this.baseModelHeight) return false;
     const safeHeight = THREE.MathUtils.clamp(Number(heightCm) || 165, 110, 250);
     const heightScale = safeHeight / 165;
-    // Scale uniformly so changing stature does not stretch the body vertically.
-    this.model.scale.copy(this.baseModelScale).multiplyScalar(heightScale);
+    // Height changes stature on the vertical axis only. Weight-driven morphs
+    // independently control body volume, avoiding unintended global widening.
+    this.model.scale.copy(this.baseModelScale);
+    this.model.scale.y = this.baseModelScale.y * heightScale;
     const box = new THREE.Box3().setFromObject(this.model);
     const center = box.getCenter(new THREE.Vector3());
     this.controls.target.y = center.y;
