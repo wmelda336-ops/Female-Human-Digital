@@ -394,9 +394,9 @@ for strand_index in range(1200):
     side_wave = random.uniform(-0.010, 0.010)
     points = [
         (x, y, z),
-        (x + dx * 0.006 + side_wave * 0.2, y + dy * 0.018 + back_flow * 0.35, z - 0.045),
-        (x + dx * 0.016 + side_wave, y + dy * 0.040 + back_flow * 0.70, z - 0.16),
-        (x + dx * 0.030 + side_wave * 0.6, y + dy * 0.068 + back_flow, z - 0.33),
+        (x + dx * 0.004 + side_wave * 0.2, y + dy * 0.012 + back_flow * 0.35, z - 0.025),
+        (x + dx * 0.010 + side_wave, y + dy * 0.026 + back_flow * 0.70, z - 0.085),
+        (x + dx * 0.018 + side_wave * 0.6, y + dy * 0.045 + back_flow, z - 0.18),
     ]
     spline = hair_curve.splines.new("BEZIER")
     spline.bezier_points.add(len(points) - 1)
@@ -448,12 +448,10 @@ bpy.context.collection.objects.link(cap_obj)
 for polygon in cap_mesh.polygons:
     polygon.use_smooth = True
 
-bpy.ops.object.select_all(action="DESELECT")
-hair_obj.select_set(True)
-cap_obj.select_set(True)
-bpy.context.view_layer.objects.active = hair_obj
-bpy.ops.object.join()
-hair_obj = bpy.context.object
+# The generated cap was visibly detached from the evaluated scalp in QA.
+# Remove it and retain only shorter swept strands until a fitted scalp surface
+# can be derived from the final evaluated head topology.
+bpy.data.objects.remove(cap_obj, do_unlink=True)
 hair_obj.name = "FHD_Hair_Strands"
 for polygon in hair_obj.data.polygons:
     polygon.use_smooth = True
