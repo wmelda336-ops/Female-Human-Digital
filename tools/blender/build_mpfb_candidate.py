@@ -715,7 +715,7 @@ clay_bsdf = clay.node_tree.nodes.get("Principled BSDF")
 clay_bsdf.inputs["Base Color"].default_value = (0.62, 0.48, 0.38, 1.0)
 clay_bsdf.inputs["Roughness"].default_value = 0.82
 scene.view_settings.look = "Medium High Contrast"
-scene.material_override = clay
+scene.view_layers[0].material_override = clay
 for view, direction in (
     ("front", Vector((0, -6, 0))),
     ("side", Vector((6, 0, 0))),
@@ -728,7 +728,7 @@ for view, direction in (
     bpy.ops.render.render(write_still=True)
 
 # Restore the production skin material for the normal four-view audit.
-scene.material_override = None
+scene.view_layers[0].material_override = None
 for view, direction in (
     ("front", Vector((0, -6, 0))),
     ("side", Vector((6, 0, 0))),
