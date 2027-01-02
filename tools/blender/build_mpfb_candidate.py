@@ -386,7 +386,7 @@ for strand_index in range(1050):
     dy = math.sin(theta)
     # Keep the entire central face unobstructed. Strands originate on the
     # crown and side/back scalp only; no front-curtain geometry is generated.
-    if dy < -0.18:
+    if dy < 0.12:
         continue
     x = scalp_center.x + scalp_rx * math.sin(phi) * dx
     y = scalp_center.y + scalp_ry * math.sin(phi) * dy
@@ -485,8 +485,43 @@ for side, suffix in [(-1, "L"), (1, "R")]:
         default=head_center.y - head_ry * 0.82
     )
 
-# Do not add detached eye spheres: the MPFB face already contains eye-region geometry.
+# Add fitted eye geometry; the prior export contained zero eye objects.
 eye_objects = []
+eye_white = bpy.data.materials.new("FHD_Eye_Sclera")
+eye_white.use_nodes = True
+eye_white.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.72, 0.68, 0.61, 1.0)
+eye_white.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.34
+iris_mat = bpy.data.materials.new("FHD_Eye_Iris")
+iris_mat.use_nodes = True
+iris_mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.12, 0.075, 0.045, 1.0)
+pupil_mat = bpy.data.materials.new("FHD_Eye_Pupil")
+pupil_mat.use_nodes = True
+pupil_mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.008, 0.006, 0.005, 1.0)
+for side, suffix in [(-1, "L"), (1, "R")]:
+    center_x = head_center.x + side * eye_offset
+    band = [p for p in head_points
+            if abs(p.x - center_x) < head_rx * 0.16
+            and abs(p.z - eye_z) < head_rz * 0.10]
+    if not band:
+        raise RuntimeError("Unable to locate evaluated eye socket " + suffix)
+    surface_y = min(p.y for p in band)
+    rx, ry, rz = head_rx * 0.105, head_ry * 0.075, head_rz * 0.060
+    center = Vector((center_x, surface_y + ry * 0.18, eye_z))
+    for name, loc, scale, material, segments in [
+        ("Sclera", center, (rx, ry, rz), eye_white, 24),
+        ("Iris", Vector((center_x, center.y - ry * 0.88, eye_z)),
+         (rx * 0.43, ry * 0.16, rz * 0.53), iris_mat, 20),
+        ("Pupil", Vector((center_x, center.y - ry * 1.02, eye_z)),
+         (rx * 0.18, ry * 0.10, rz * 0.24), pupil_mat, 16),
+    ]:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=segments, ring_count=12, radius=1, location=loc)
+        eye = bpy.context.object
+        eye.name = "FHD_Eye_" + name + "_" + suffix
+        eye.scale = scale
+        eye.data.materials.append(material)
+        for poly in eye.data.polygons:
+            poly.use_smooth = True
+        eye_objects.append(eye)
 
 # Keep the eye region clean: no detached brow or lash meshes are exported.
 face_hair_objects = []
@@ -584,7 +619,7 @@ report = {
     "skinMaterial": skin_material_mode,
     "skinTextureImages": [base_image.name, normal_image.name, roughness_image.name],
     "hairVertexCount": len(hair_obj.data.vertices),
-    "eyeObjectCount": 0,
+    "eyeObjectCount": len(eye_objects),
     "faceHairObjectCount": len(face_hair_objects),
     "bodyHairVariantCount": len(body_hair_objects),
     "bodyHairVertexCount": body_hair_vertex_count,
@@ -613,7 +648,7 @@ expected_targets = {
 }
 available_targets = set(report["fhdShapeKeys"]) | set(report["hairMorphTargets"])
 missing_targets = sorted(expected_targets - available_targets)
-if missing_targets or len(bone_names) < 150 or report["eyeObjectCount"] != 0 or report["hairVertexCount"] < 2500:
+if missing_targets or len(bone_names) < 150 or report["eyeObjectCount"] != 6 or report["hairVertexCount"] < 2500:
     raise RuntimeError("MPFB candidate failed geometry, eye, rig or morph checks: " + ", ".join(missing_targets))
 with open(os.path.join(OUT, "fhd_mpfb_candidate_report.json"), "w") as handle:
     json.dump(report, handle, indent=2)
@@ -621,7 +656,7 @@ with open(os.path.join(OUT, "fhd_mpfb_candidate_report.json"), "w") as handle:
 # Export the usable character before rendering QA previews, so a renderer issue
 # cannot discard the verified rigged mesh and its morph targets.
 bpy.ops.object.select_all(action="DESELECT")
-export_objects = [body, rig, hair_obj] + face_hair_objects + body_hair_objects
+export_objects = [body, rig, hair_obj] + eye_objects + face_hair_objects + body_hair_objects
 for obj in export_objects:
     obj.select_set(True)
 bpy.context.view_layer.objects.active = body
