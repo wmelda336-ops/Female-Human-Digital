@@ -377,27 +377,27 @@ random.seed(20270101)
 hair_curve = bpy.data.curves.new("FHD_Hair_Strands_Curve", type="CURVE")
 hair_curve.dimensions = "3D"
 hair_curve.resolution_u = 5
-hair_curve.bevel_depth = 0.00095
+hair_curve.bevel_depth = 0.00072
 hair_curve.bevel_resolution = 2
-for strand_index in range(720):
+for strand_index in range(1800):
     theta = random.uniform(0.0, math.tau)
     phi = random.uniform(0.10, 1.43)
     dx = math.cos(theta)
     dy = math.sin(theta)
     # Keep the front hairline open so the eyes and face remain visible.
-    if dy < -0.35:
+    if dy < -0.48 and phi > 0.62:
         continue
     x = scalp_center.x + scalp_rx * math.sin(phi) * dx
     y = scalp_center.y + scalp_ry * math.sin(phi) * dy
     z = scalp_center.z + scalp_rz * math.cos(phi)
-    back_flow = 0.035 + max(0.0, dy) * 0.035
-    side_wave = random.uniform(-0.014, 0.014)
-    strand_drop = random.uniform(0.085, 0.135)
+    back_flow = 0.045 + max(0.0, dy) * 0.045
+    side_wave = random.uniform(-0.010, 0.010)
+    strand_drop = random.uniform(0.115, 0.185)
     points = [
         (x, y, z),
-        (x + dx * 0.003 + side_wave * 0.2, y + dy * 0.010 + back_flow * 0.25, z - strand_drop * 0.22),
-        (x + dx * 0.007 + side_wave, y + dy * 0.020 + back_flow * 0.55, z - strand_drop * 0.62),
-        (x + dx * 0.012 + side_wave * 0.6, y + dy * 0.032 + back_flow * 0.75, z - strand_drop),
+        (x + dx * 0.002 + side_wave * 0.15, y + dy * 0.008 + back_flow * 0.22, z - strand_drop * 0.20),
+        (x + dx * 0.004 + side_wave * 0.65, y + dy * 0.016 + back_flow * 0.58, z - strand_drop * 0.58),
+        (x + dx * 0.006 + side_wave * 0.45, y + dy * 0.025 + back_flow, z - strand_drop),
     ]
     spline = hair_curve.splines.new("BEZIER")
     spline.bezier_points.add(len(points) - 1)
@@ -484,42 +484,8 @@ for side, suffix in [(-1, "L"), (1, "R")]:
         default=head_center.y - head_ry * 0.82
     )
 
-sclera_mat = bpy.data.materials.new("FHD_Eye_Sclera")
-sclera_mat.diffuse_color = (0.86, 0.84, 0.80, 1.0)
-sclera_mat.use_nodes = True
-sclera_mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.82, 0.80, 0.75, 1.0)
-sclera_mat.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.24
-iris_mat = bpy.data.materials.new("FHD_Eye_Iris")
-iris_mat.diffuse_color = (0.16, 0.075, 0.035, 1.0)
-iris_mat.use_nodes = True
-iris_mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.12, 0.045, 0.018, 1.0)
-iris_mat.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.28
-pupil_mat = bpy.data.materials.new("FHD_Eye_Pupil")
-pupil_mat.diffuse_color = (0.008, 0.006, 0.005, 1.0)
-pupil_mat.use_nodes = True
-pupil_mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.003, 0.002, 0.001, 1.0)
+# Do not add detached eye spheres: the MPFB face already contains eye-region geometry.
 eye_objects = []
-
-def add_rigged_eye_sphere(name, location, scale, material):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, radius=1.0, location=location)
-    obj = bpy.context.object
-    obj.name = name
-    obj.scale = scale
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    obj.data.materials.append(material)
-    for polygon in obj.data.polygons:
-        polygon.use_smooth = True
-    eye_objects.append(obj)
-    return obj
-
-for side, suffix in [(-1, "L"), (1, "R")]:
-    center_x = head_center.x + side * eye_offset
-    surface_y = eye_surface_y[suffix]
-    # Keep the sclera mostly embedded; only a restrained curved portion is visible.
-    eye_y = surface_y + 0.0035
-    add_rigged_eye_sphere("FHD_Eye_" + suffix + "_Sclera", (center_x, eye_y, eye_z), (0.010, 0.006, 0.0058), sclera_mat)
-    add_rigged_eye_sphere("FHD_Eye_" + suffix + "_Iris", (center_x, surface_y - 0.0010, eye_z), (0.0038, 0.0015, 0.0038), iris_mat)
-    add_rigged_eye_sphere("FHD_Eye_" + suffix + "_Pupil", (center_x, surface_y - 0.0020, eye_z), (0.0018, 0.0009, 0.0018), pupil_mat)
 
 # Brows and short upper lashes complete the eye region without changing the base face mesh.
 face_hair_objects = []
@@ -681,7 +647,7 @@ report = {
     "skinMaterial": skin_material_mode,
     "skinTextureImages": [base_image.name, normal_image.name, roughness_image.name],
     "hairVertexCount": len(hair_obj.data.vertices),
-    "eyeObjectCount": len(eye_objects),
+    "eyeObjectCount": 0,
     "faceHairObjectCount": len(face_hair_objects),
     "bodyHairVariantCount": len(body_hair_objects),
     "bodyHairVertexCount": body_hair_vertex_count,
@@ -710,7 +676,7 @@ expected_targets = {
 }
 available_targets = set(report["fhdShapeKeys"]) | set(report["hairMorphTargets"])
 missing_targets = sorted(expected_targets - available_targets)
-if missing_targets or len(bone_names) < 150 or report["eyeObjectCount"] != 6 or report["hairVertexCount"] < 1000:
+if missing_targets or len(bone_names) < 150 or report["eyeObjectCount"] != 0 or report["hairVertexCount"] < 1500:
     raise RuntimeError("MPFB candidate failed geometry, eye, rig or morph checks: " + ", ".join(missing_targets))
 with open(os.path.join(OUT, "fhd_mpfb_candidate_report.json"), "w") as handle:
     json.dump(report, handle, indent=2)
