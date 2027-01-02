@@ -367,105 +367,10 @@ hair_bsdf = hair_mat.node_tree.nodes.get("Principled BSDF")
 hair_bsdf.inputs["Base Color"].default_value = (0.025, 0.012, 0.008, 1.0)
 hair_bsdf.inputs["Roughness"].default_value = 0.58
 
-# Keep the scalp cap close to the skull and sweep strands away from the face.
-scalp_center = Vector((head_center.x, head_center.y, head_max_z - head_rz * 0.45))
-scalp_rx = head_rx * 0.82
-scalp_ry = head_ry * 0.86
-scalp_rz = head_rz * 0.45
-
-random.seed(20270101)
-hair_curve = bpy.data.curves.new("FHD_Hair_Strands_Curve", type="CURVE")
-hair_curve.dimensions = "3D"
-hair_curve.resolution_u = 6
-hair_curve.bevel_depth = 0.000012
-hair_curve.bevel_resolution = 2
-for strand_index in range(250):
-    theta = random.uniform(0.0, math.tau)
-    phi = random.uniform(0.10, 1.25)
-    dx = math.cos(theta)
-    dy = math.sin(theta)
-    # Keep the entire central face unobstructed. Strands originate on the
-    # crown and side/back scalp only; no front-curtain geometry is generated.
-    if dy < -0.12:
-        continue
-    x = scalp_center.x + scalp_rx * math.sin(phi) * dx
-    y = scalp_center.y + scalp_ry * math.sin(phi) * dy
-    z = scalp_center.z + scalp_rz * math.cos(phi)
-    back_flow = 0.008 + max(0.0, dy) * 0.012
-    side_wave = random.uniform(-0.006, 0.006)
-    strand_drop = random.uniform(0.008, 0.020)
-    points = [
-        (x, y, z),
-        (x + dx * 0.002 + side_wave * 0.15, y + dy * 0.004 + back_flow * 0.22, z - strand_drop * 0.20),
-        (x + dx * 0.004 + side_wave * 0.65, y + dy * 0.009 + back_flow * 0.58, z - strand_drop * 0.58),
-        (x + dx * 0.006 + side_wave * 0.45, y + dy * 0.014 + back_flow, z - strand_drop),
-    ]
-    spline = hair_curve.splines.new("BEZIER")
-    spline.bezier_points.add(len(points) - 1)
-    for point_index, point in enumerate(points):
-        bezier_point = spline.bezier_points[point_index]
-        bezier_point.co = point
-        bezier_point.handle_left_type = "AUTO"
-        bezier_point.handle_right_type = "AUTO"
-hair_obj = bpy.data.objects.new("FHD_Hair_Strands", hair_curve)
-bpy.context.collection.objects.link(hair_obj)
-hair_obj.data.materials.append(hair_mat)
-bpy.ops.object.select_all(action="DESELECT")
-hair_obj.select_set(True)
-bpy.context.view_layer.objects.active = hair_obj
-bpy.ops.object.convert(target="MESH")
-hair_obj = bpy.context.object
-hair_obj.name = "FHD_Hair_Strands"
-
-# A shallow fitted scalp dome follows only the crown, not the forehead or face.
-cap_vertices = [(scalp_center.x, scalp_center.y, scalp_center.z + scalp_rz)]
-cap_faces = []
-segments = 32
-rings = 12
-for ring in range(1, rings + 1):
-    phi = (math.pi * 0.5) * ring / rings
-    for segment in range(segments):
-        theta = math.tau * segment / segments
-        cap_vertices.append((
-            scalp_center.x + scalp_rx * math.sin(phi) * math.cos(theta),
-            scalp_center.y + scalp_ry * math.sin(phi) * math.sin(theta),
-            scalp_center.z + scalp_rz * math.cos(phi)
-        ))
-for segment in range(segments):
-    cap_faces.append((0, 1 + segment, 1 + ((segment + 1) % segments)))
-for ring in range(1, rings):
-    start_a = 1 + (ring - 1) * segments
-    start_b = 1 + ring * segments
-    for segment in range(segments):
-        nxt = (segment + 1) % segments
-        cap_faces.append((
-            start_a + segment, start_b + segment,
-            start_b + nxt, start_a + nxt
-        ))
-cap_mesh = bpy.data.meshes.new("FHD_Scalp_Cap_Mesh")
-cap_mesh.from_pydata(cap_vertices, [], cap_faces)
-cap_mesh.materials.append(hair_mat)
-cap_obj = bpy.data.objects.new("FHD_Scalp_Hair_Cap", cap_mesh)
-bpy.context.collection.objects.link(cap_obj)
-for polygon in cap_mesh.polygons:
-    polygon.use_smooth = True
-
-# The generated cap was visibly detached from the evaluated scalp in QA.
-# Remove it and retain only shorter swept strands until a fitted scalp surface
-# can be derived from the final evaluated head topology.
-bpy.data.objects.remove(cap_obj, do_unlink=True)
-hair_obj.name = "FHD_Hair_Strands"
-for polygon in hair_obj.data.polygons:
-    polygon.use_smooth = True
-hair_obj.shape_key_add(name="Basis")
-hair_length = hair_obj.shape_key_add(name="Hair_Length")
-hair_volume = hair_obj.shape_key_add(name="Hair_Volume")
-for index, vertex in enumerate(hair_obj.data.vertices):
-    p = vertex.co
-    if p.z < head_center.z + head_rz * 0.75:
-        hair_length.data[index].co.z -= max(0.0, head_max_z - p.z - 0.04) * 0.16
-    hair_volume.data[index].co.x += (p.x - head_center.x) * 0.10
-    hair_volume.data[index].co.y += (p.y - head_center.y) * 0.10
+# Scalp hair geometry is temporarily omitted: QA renders showed oversized
+# black geometry despite reducing strand count and width. Hair controls remain
+# on the body shape-key set; scalp hair will return after fitted-surface QA.
+hair_obj = None
 
 # Fit each eye to the local evaluated face surface. A single front-most
 # point across both eyes accidentally picked the nose tip and pushed both
@@ -635,12 +540,12 @@ report = {
     "generator": "MPFB2",
     "skinMaterial": skin_material_mode,
     "skinTextureImages": [base_image.name, normal_image.name, roughness_image.name],
-    "hairVertexCount": len(hair_obj.data.vertices),
+    "hairVertexCount": 0,
     "eyeObjectCount": len(eye_objects),
     "faceHairObjectCount": len(face_hair_objects),
     "bodyHairVariantCount": len(body_hair_objects),
     "bodyHairVertexCount": body_hair_vertex_count,
-    "hairMorphTargets": [key.name for key in hair_obj.data.shape_keys.key_blocks],
+    "hairMorphTargets": [],
     "assetLicense": "CC0 core human assets; MPFB source code GPLv3+",
     "bodyObject": body.name,
     "vertexCount": len(body.data.vertices),
@@ -665,7 +570,7 @@ expected_targets = {
 }
 available_targets = set(report["fhdShapeKeys"]) | set(report["hairMorphTargets"])
 missing_targets = sorted(expected_targets - available_targets)
-if missing_targets or len(bone_names) < 150 or report["eyeObjectCount"] != 6 or report["hairVertexCount"] < 500:
+if missing_targets or len(bone_names) < 150 or report["eyeObjectCount"] != 6 or report["hairVertexCount"] != 0:
     raise RuntimeError("MPFB candidate failed geometry, eye, rig or morph checks: " + ", ".join(missing_targets))
 with open(os.path.join(OUT, "fhd_mpfb_candidate_report.json"), "w") as handle:
     json.dump(report, handle, indent=2)
@@ -673,7 +578,7 @@ with open(os.path.join(OUT, "fhd_mpfb_candidate_report.json"), "w") as handle:
 # Export the usable character before rendering QA previews, so a renderer issue
 # cannot discard the verified rigged mesh and its morph targets.
 bpy.ops.object.select_all(action="DESELECT")
-export_objects = [body, rig, hair_obj] + eye_objects + face_hair_objects + body_hair_objects
+export_objects = [body, rig] + eye_objects + face_hair_objects + body_hair_objects
 for obj in export_objects:
     obj.select_set(True)
 bpy.context.view_layer.objects.active = body
