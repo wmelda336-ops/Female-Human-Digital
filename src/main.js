@@ -1,6 +1,7 @@
 import { ANATOMY_MODULES } from "./data/anatomy-modules.js";
 import { AnatomyStore } from "./engine/anatomy-store.js";
 import { HumanViewer } from "./engine/viewer.js";
+import { calculateBodyMorphs } from "./engine/body-profile.js";
 import { MORPH_TARGETS } from "./engine/morph-target-controller.js";
 import "./styles.css";
 
@@ -484,20 +485,7 @@ function updateBodyMetrics(heightCm, weightKg) {
   if (node) node.textContent = `BMI: ${bmi.toFixed(1).replace(".", ",")} · Profil ${profile} (indikator umum)`;
 }
 function applyBodyDimensions(heightCm, weightKg) {
-  const heightM = heightCm / 100;
-  const bmi = weightKg / (heightM * heightM);
-  const fullness = Math.max(0, Math.min(1, (bmi - 17) / 18));
-  const morphs = {
-    Body_TorsoVolume: 0.12 + fullness * 0.68,
-    Body_ArmVolume: 0.12 + fullness * 0.62,
-    Body_LegVolume: 0.16 + fullness * 0.66,
-    Abdomen_Protrusion: 0.05 + fullness * 0.78,
-    Abdomen_Laxity: 0.04 + fullness * 0.48,
-    Waist_Width: 0.18 + fullness * 0.72,
-    Hip_Width: 0.28 + fullness * 0.62,
-    Breast_Volume: 0.22 + fullness * 0.55,
-    Buttock_Projection: 0.18 + fullness * 0.62
-  };
+  const morphs = calculateBodyMorphs(heightCm, weightKg);
   viewer.setBodyDimensions(heightCm);
   store.setDimensions(heightCm, weightKg);
   const dimensionParameters = {
