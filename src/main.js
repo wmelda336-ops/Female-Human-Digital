@@ -52,8 +52,18 @@ app.innerHTML = `
   <footer>Female Human Digital · Development foundation · Production anatomy asset pending</footer>
 `;
 
+const SKIN_TONE_PRESETS = [
+  { id: "ivory", label: "1. Putih gading", color: "#F3DCC4" },
+  { id: "langsat", label: "2. Kuning langsat", color: "#EBC99F" },
+  { id: "beige", label: "3. Beige", color: "#DDB58B" },
+  { id: "golden", label: "4. Kuning keemasan", color: "#D5A06B" },
+  { id: "sawo", label: "5. Sawo matang", color: "#B9794E" },
+  { id: "caramel", label: "6. Cokelat karamel", color: "#A9653F" },
+  { id: "dark", label: "7. Cokelat gelap", color: "#70452F" },
+  { id: "deep", label: "8. Cokelat sangat gelap", color: "#43291F" }
+];
 const defaultSurfaceProfile = {
-  skinColor: "#ffffff", skinRoughness: 0.78,
+  skinTone: "ivory", skinColor: "#F3DCC4", skinRoughness: 0.78,
   hairColor: "#30251f", hairRoughness: 0.62, hairVisible: true,
   vellusHairVisible: true, terminalHairVisible: true,
   vellusHairDensity: 1, terminalHairDensity: 1,
@@ -106,7 +116,12 @@ function renderModules(state) {
   if (selected.id === "identity") {
     surfaceControls.innerHTML = `
       <div class="surface-heading">SKIN MATERIAL</div>
-      <label class="surface-control">Skin tone <input type="color" data-surface="skinColor" value="${surfaceProfile.skinColor}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}></label>
+      <label class="surface-control">Kategori warna kulit
+        <select data-surface="skinTone" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}>
+          ${SKIN_TONE_PRESETS.map((tone) => `<option value="${tone.id}" ${surfaceProfile.skinTone === tone.id ? "selected" : ""}>${tone.label}</option>`).join("")}
+        </select>
+      </label>
+      <label class="surface-control">Penyesuaian warna manual <input type="color" data-surface="skinColor" value="${surfaceProfile.skinColor}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}></label>
       <label class="surface-control">Skin roughness <input type="range" min="0.35" max="1" step="0.01" data-surface="skinRoughness" value="${surfaceProfile.skinRoughness}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}><output>${Math.round(surfaceProfile.skinRoughness * 100)}%</output></label>
       <p class="surface-note">Warna diterapkan pada mesh/material yang namanya dikenali sebagai permukaan kulit. Tekstur warna asli tetap dipengaruhi peta tekstur GLB.</p>`;
   } else if (selected.id === "hair") {
@@ -188,7 +203,14 @@ document.querySelector("#surface-controls").addEventListener("input", (event) =>
   const active = state.modules[state.selectedModule];
   if (active.locked && !active.manualOverride) return;
   const key = input.dataset.surface;
-  surfaceProfile[key] = input.type === "checkbox" ? input.checked : input.type === "range" ? Number(input.value) : input.value;
+  if (key === "skinTone") {
+    surfaceProfile.skinTone = input.value;
+    surfaceProfile.skinColor = SKIN_TONE_PRESETS.find((tone) => tone.id === input.value)?.color ?? defaultSurfaceProfile.skinColor;
+    const colorPicker = document.querySelector('[data-surface="skinColor"]');
+    if (colorPicker) colorPicker.value = surfaceProfile.skinColor;
+  } else {
+    surfaceProfile[key] = input.type === "checkbox" ? input.checked : input.type === "range" ? Number(input.value) : input.value;
+  }
   viewer.setSurfaceProfile(surfaceProfile);
   const output = input.parentElement.querySelector("output");
   if (output) {
@@ -247,6 +269,7 @@ document.querySelector("#reset-section").addEventListener("click", () => {
   const moduleId = state.selectedModule;
   for (const name of (MORPH_TARGETS[moduleId] ?? [])) viewer.setMorphTarget(name, 0);
   if (moduleId === "identity") {
+    surfaceProfile.skinTone = defaultSurfaceProfile.skinTone;
     surfaceProfile.skinColor = defaultSurfaceProfile.skinColor;
     surfaceProfile.skinRoughness = defaultSurfaceProfile.skinRoughness;
   }
