@@ -21,8 +21,11 @@ test("body morph profile responds to height at the same weight", () => {
 
 test("body morph profile supports the full 30–450 kg range", () => {
   const minimum = calculateBodyMorphs(165, 30);
+  const veryHeavy = calculateBodyMorphs(165, 250);
   const maximum = calculateBodyMorphs(165, 450);
   assert.ok(maximum.Body_TorsoVolume > minimum.Body_TorsoVolume);
+  assert.ok(maximum.Body_TorsoVolume > veryHeavy.Body_TorsoVolume);
+  assert.ok(maximum.Abdomen_FoldDepth > veryHeavy.Abdomen_FoldDepth);
   assert.ok(maximum.Abdomen_FoldDepth > minimum.Abdomen_FoldDepth);
 });
 
