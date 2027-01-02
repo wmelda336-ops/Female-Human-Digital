@@ -204,6 +204,8 @@ KEYS = [
     ("Intimate_ClitoralContour", intimate_clitoral),
     ("Intimate_PerinealContour", intimate_perineal),
     ("Intimate_AnalContour", intimate_anal),
+    ("Hair_Length", lambda p, x, y, z: Vector((0, 0, 0.0015 * g(z, 0.985, 0.025)))),
+    ("Hair_Volume", lambda p, x, y, z: Vector((p.x * 0.002 * g(z, 0.985, 0.025), 0, 0))),
 ]
 for name, fn in KEYS:
     add_fhd_key(name, fn)
