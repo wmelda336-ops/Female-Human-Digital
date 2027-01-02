@@ -165,7 +165,113 @@ const MODULE_SHAPE_PRESETS = {
     { id: "long", label: "Panjang", values: { Hair_Length: 0.82, Hair_Volume: 0.62 } },
     { id: "voluminous", label: "Bervolume", values: { Hair_Length: 0.58, Hair_Volume: 0.90 } }
   ]
+
 };
+
+// Expanded shape libraries. Each preset is a starting profile; sliders remain editable.
+const addShapeOptions = (moduleId, options) => MODULE_SHAPE_PRESETS[moduleId].push(...options);
+addShapeOptions("identity", [
+  { id: "porcelain", label: "Kulit sangat halus", values: { Skin_FineWrinkle: 0.00, Skin_Laxity: 0.00 } },
+  { id: "fine-lines", label: "Garis halus ringan", values: { Skin_FineWrinkle: 0.18, Skin_Laxity: 0.08 } },
+  { id: "creased", label: "Garis dan lipatan sedang", values: { Skin_FineWrinkle: 0.38, Skin_Laxity: 0.30 } },
+  { id: "pronounced-aging", label: "Kerutan dan kelonggaran nyata", values: { Skin_FineWrinkle: 0.68, Skin_Laxity: 0.62 } },
+  { id: "high-laxity", label: "Kelonggaran kulit dominan", values: { Skin_FineWrinkle: 0.42, Skin_Laxity: 0.78 } }
+]);
+addShapeOptions("face", [
+  { id: "diamond", label: "Berlian", values: { Face_JawWidth: 0.24, Face_CheekVolume: 0.76, Face_EyeArea: 0.44, Face_LipVolume: 0.42 } },
+  { id: "rectangle", label: "Persegi panjang", values: { Face_JawWidth: 0.68, Face_CheekVolume: 0.34, Face_EyeArea: 0.38, Face_LipVolume: 0.36 } },
+  { id: "oblong", label: "Lonjong", values: { Face_JawWidth: 0.38, Face_CheekVolume: 0.32, Face_EyeArea: 0.40, Face_LipVolume: 0.38 } },
+  { id: "triangle", label: "Segitiga", values: { Face_JawWidth: 0.82, Face_CheekVolume: 0.36, Face_EyeArea: 0.38, Face_LipVolume: 0.40 } },
+  { id: "soft-square", label: "Persegi lembut", values: { Face_JawWidth: 0.62, Face_CheekVolume: 0.52, Face_EyeArea: 0.42, Face_LipVolume: 0.42 } },
+  { id: "narrow-oval", label: "Oval ramping", values: { Face_JawWidth: 0.20, Face_CheekVolume: 0.38, Face_EyeArea: 0.42, Face_LipVolume: 0.38 } },
+  { id: "full-cheek", label: "Pipi penuh", values: { Face_JawWidth: 0.42, Face_CheekVolume: 0.84, Face_EyeArea: 0.42, Face_LipVolume: 0.44 } },
+  { id: "angular", label: "Tulang pipi tegas", values: { Face_JawWidth: 0.58, Face_CheekVolume: 0.24, Face_EyeArea: 0.40, Face_LipVolume: 0.38 } }
+]);
+addShapeOptions("body", [
+  { id: "pear", label: "Pir", values: { Body_ShoulderWidth: 0.30, Body_TorsoVolume: 0.42, Body_ArmVolume: 0.34, Body_LegVolume: 0.72 } },
+  { id: "apple", label: "Apel", values: { Body_ShoulderWidth: 0.50, Body_TorsoVolume: 0.78, Body_ArmVolume: 0.46, Body_LegVolume: 0.42 } },
+  { id: "hourglass", label: "Jam pasir", values: { Body_ShoulderWidth: 0.54, Body_TorsoVolume: 0.42, Body_ArmVolume: 0.38, Body_LegVolume: 0.58 } },
+  { id: "inverted-triangle", label: "Segitiga terbalik", values: { Body_ShoulderWidth: 0.86, Body_TorsoVolume: 0.42, Body_ArmVolume: 0.56, Body_LegVolume: 0.38 } },
+  { id: "rectangle", label: "Lurus / persegi", values: { Body_ShoulderWidth: 0.48, Body_TorsoVolume: 0.40, Body_ArmVolume: 0.40, Body_LegVolume: 0.44 } },
+  { id: "petite", label: "Mungil", values: { Body_ShoulderWidth: 0.22, Body_TorsoVolume: 0.28, Body_ArmVolume: 0.28, Body_LegVolume: 0.30 } },
+  { id: "curvy", label: "Berlekuk penuh", values: { Body_ShoulderWidth: 0.52, Body_TorsoVolume: 0.66, Body_ArmVolume: 0.56, Body_LegVolume: 0.72 } },
+  { id: "lean-athletic", label: "Atletis ramping", values: { Body_ShoulderWidth: 0.64, Body_TorsoVolume: 0.30, Body_ArmVolume: 0.54, Body_LegVolume: 0.58 } }
+]);
+addShapeOptions("abdomen", [
+  { id: "toned", label: "Kencang", values: { Abdomen_Protrusion: 0.04, Abdomen_Laxity: 0.02, Abdomen_FoldDepth: 0.00 } },
+  { id: "gentle-curve", label: "Lengkung ringan", values: { Abdomen_Protrusion: 0.20, Abdomen_Laxity: 0.12, Abdomen_FoldDepth: 0.06 } },
+  { id: "rounded", label: "Membulat", values: { Abdomen_Protrusion: 0.72, Abdomen_Laxity: 0.24, Abdomen_FoldDepth: 0.12 } },
+  { id: "lower-fullness", label: "Volume perut bawah", values: { Abdomen_Protrusion: 0.58, Abdomen_Laxity: 0.28, Abdomen_FoldDepth: 0.18 } },
+  { id: "upper-fullness", label: "Volume perut atas", values: { Abdomen_Protrusion: 0.44, Abdomen_Laxity: 0.20, Abdomen_FoldDepth: 0.10 } },
+  { id: "loose-skin", label: "Kulit perut lebih kendur", values: { Abdomen_Protrusion: 0.34, Abdomen_Laxity: 0.78, Abdomen_FoldDepth: 0.46 } },
+  { id: "deep-folds", label: "Lipatan lebih dalam", values: { Abdomen_Protrusion: 0.56, Abdomen_Laxity: 0.70, Abdomen_FoldDepth: 0.82 } }
+]);
+addShapeOptions("waist-hip", [
+  { id: "subtle-curve", label: "Lekuk ringan", values: { Waist_Width: 0.42, Hip_Width: 0.56 } },
+  { id: "narrow-waist", label: "Pinggang sempit", values: { Waist_Width: 0.16, Hip_Width: 0.58 } },
+  { id: "moderate-hip", label: "Pinggul sedang", values: { Waist_Width: 0.42, Hip_Width: 0.62 } },
+  { id: "pear-hip", label: "Pinggul dominan", values: { Waist_Width: 0.34, Hip_Width: 0.88 } },
+  { id: "broad-waist", label: "Pinggang lebar", values: { Waist_Width: 0.82, Hip_Width: 0.62 } },
+  { id: "balanced", label: "Pinggang dan pinggul seimbang", values: { Waist_Width: 0.52, Hip_Width: 0.54 } }
+]);
+addShapeOptions("neck", [
+  { id: "long-slender", label: "Panjang dan ramping", values: { Neck_Width: 0.18, Neck_Length: 0.88 } },
+  { id: "long-full", label: "Panjang dan berisi", values: { Neck_Width: 0.62, Neck_Length: 0.82 } },
+  { id: "short-broad", label: "Pendek dan lebar", values: { Neck_Width: 0.84, Neck_Length: 0.18 } },
+  { id: "medium-long", label: "Sedang cenderung panjang", values: { Neck_Width: 0.42, Neck_Length: 0.66 } },
+  { id: "medium-short", label: "Sedang cenderung pendek", values: { Neck_Width: 0.58, Neck_Length: 0.34 } }
+]);
+addShapeOptions("back", [
+  { id: "narrow-shoulder", label: "Punggung atas sempit", values: { Back_UpperVolume: 0.18, Back_LumbarCurve: 0.42 } },
+  { id: "wide-upper", label: "Punggung atas lebar", values: { Back_UpperVolume: 0.82, Back_LumbarCurve: 0.42 } },
+  { id: "flat-lumbar", label: "Lengkung pinggang landai", values: { Back_UpperVolume: 0.42, Back_LumbarCurve: 0.18 } },
+  { id: "pronounced-lumbar", label: "Lengkung pinggang kuat", values: { Back_UpperVolume: 0.42, Back_LumbarCurve: 0.88 } },
+  { id: "balanced-back", label: "Punggung seimbang", values: { Back_UpperVolume: 0.50, Back_LumbarCurve: 0.50 } }
+]);
+addShapeOptions("buttock", [
+  { id: "flat", label: "Datar", values: { Buttock_Projection: 0.08 } },
+  { id: "rounded", label: "Bulat", values: { Buttock_Projection: 0.62 } },
+  { id: "upper-full", label: "Volume bagian atas", values: { Buttock_Projection: 0.78 } },
+  { id: "lower-full", label: "Volume bagian bawah", values: { Buttock_Projection: 0.56 } },
+  { id: "compact", label: "Ringkas", values: { Buttock_Projection: 0.34 } }
+]);
+addShapeOptions("limbs", [
+  { id: "long-arms", label: "Lengan lebih panjang", values: { Limb_ArmLength: 0.86, Limb_LegLength: 0.48 } },
+  { id: "short-arms", label: "Lengan lebih pendek", values: { Limb_ArmLength: 0.18, Limb_LegLength: 0.50 } },
+  { id: "long-legs", label: "Tungkai lebih panjang", values: { Limb_ArmLength: 0.48, Limb_LegLength: 0.88 } },
+  { id: "short-legs", label: "Tungkai lebih pendek", values: { Limb_ArmLength: 0.50, Limb_LegLength: 0.18 } },
+  { id: "slender-limbs", label: "Lengan dan kaki ramping", values: { Limb_ArmLength: 0.50, Limb_LegLength: 0.50 } }
+]);
+addShapeOptions("hands", [
+  { id: "delicate", label: "Telapak kecil dan ramping", values: { Hand_Size: 0.12 } },
+  { id: "broad-palm", label: "Telapak lebar", values: { Hand_Size: 0.72 } },
+  { id: "long-hand", label: "Tangan panjang", values: { Hand_Size: 0.88 } },
+  { id: "compact", label: "Tangan ringkas", values: { Hand_Size: 0.30 } }
+]);
+addShapeOptions("feet", [
+  { id: "narrow", label: "Telapak ramping", values: { Foot_Size: 0.28 } },
+  { id: "broad", label: "Telapak lebar", values: { Foot_Size: 0.76 } },
+  { id: "long-foot", label: "Telapak panjang", values: { Foot_Size: 0.90 } },
+  { id: "compact", label: "Telapak ringkas", values: { Foot_Size: 0.18 } }
+]);
+addShapeOptions("intimate", [
+  { id: "low-profile", label: "Tonjolan mons pubis rendah", values: { Intimate_PubicMound: 0.12, Intimate_LabiaVolume: 0.42, Intimate_ClitoralContour: 0.38, Intimate_PerinealContour: 0.30, Intimate_AnalContour: 0.30 } },
+  { id: "full-mound", label: "Volume mons pubis lebih penuh", values: { Intimate_PubicMound: 0.86, Intimate_LabiaVolume: 0.42, Intimate_ClitoralContour: 0.38, Intimate_PerinealContour: 0.30, Intimate_AnalContour: 0.30 } },
+  { id: "subtle-contour", label: "Kontur anatomi lembut", values: { Intimate_PubicMound: 0.42, Intimate_LabiaVolume: 0.28, Intimate_ClitoralContour: 0.24, Intimate_PerinealContour: 0.24, Intimate_AnalContour: 0.24 } },
+  { id: "full-contour", label: "Kontur anatomi lebih penuh", values: { Intimate_PubicMound: 0.58, Intimate_LabiaVolume: 0.82, Intimate_ClitoralContour: 0.56, Intimate_PerinealContour: 0.52, Intimate_AnalContour: 0.48 } }
+]);
+addShapeOptions("hair", [
+  { id: "pixie", label: "Sangat pendek", values: { Hair_Length: 0.06, Hair_Volume: 0.26 } },
+  { id: "bob", label: "Bob", values: { Hair_Length: 0.28, Hair_Volume: 0.58 } },
+  { id: "shoulder", label: "Sebahu", values: { Hair_Length: 0.48, Hair_Volume: 0.54 } },
+  { id: "mid-back", label: "Panjang punggung tengah", values: { Hair_Length: 0.72, Hair_Volume: 0.58 } },
+  { id: "waist", label: "Panjang pinggang", values: { Hair_Length: 0.94, Hair_Volume: 0.62 } },
+  { id: "straight", label: "Lurus", values: { Hair_Length: 0.60, Hair_Volume: 0.42 } },
+  { id: "wavy", label: "Bergelombang", values: { Hair_Length: 0.58, Hair_Volume: 0.72 } },
+  { id: "curly", label: "Keriting", values: { Hair_Length: 0.48, Hair_Volume: 0.88 } },
+  { id: "coily", label: "Keriting rapat", values: { Hair_Length: 0.38, Hair_Volume: 0.98 } },
+  { id: "fine", label: "Helai halus dan tipis", values: { Hair_Length: 0.56, Hair_Volume: 0.24 } }
+]);
 const activeModulePresets = {};
 
 
