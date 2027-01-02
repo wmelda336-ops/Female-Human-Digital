@@ -4,6 +4,7 @@ import json
 import math
 import os
 import random
+random.seed(20270102)  # Reproducible body-hair placement across builds.
 import struct
 import sys
 import zlib
@@ -485,10 +486,10 @@ if len(terminal_region) < 30:
     terminal_region = vellus_region
 
 for hair_kind, region, density_counts, thickness_values, length_values in [
-    ("Vellus", vellus_region, {"low": 40, "medium": 80, "high": 140},
-     {"fine": 0.00012, "thick": 0.00022}, {"short": 0.0035, "long": 0.0070}),
-    ("Terminal", terminal_region, {"low": 24, "medium": 48, "high": 80},
-     {"fine": 0.00030, "thick": 0.00050}, {"short": 0.010, "long": 0.020}),
+    ("Vellus", vellus_region, {"low": 12, "medium": 24, "high": 40},
+     {"fine": 0.00006, "thick": 0.00012}, {"short": 0.0020, "long": 0.0040}),
+    ("Terminal", terminal_region, {"low": 8, "medium": 16, "high": 28},
+     {"fine": 0.00015, "thick": 0.00028}, {"short": 0.006, "long": 0.012}),
 ]:
     for density_name, strand_count in density_counts.items():
         for thickness_name, thickness_value in thickness_values.items():
