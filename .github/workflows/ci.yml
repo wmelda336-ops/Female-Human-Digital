@@ -57,6 +57,10 @@ jobs:
           test -s build/fhd_mpfb_candidate_side.png
           test -s build/fhd_mpfb_candidate_back.png
           test -s build/fhd_mpfb_candidate_threequarter.png
+          test -s build/fhd_mpfb_clay_front.png
+          test -s build/fhd_mpfb_clay_side.png
+          test -s build/fhd_mpfb_clay_back.png
+          test -s build/fhd_mpfb_clay_threequarter.png
           sha256sum build/fhd_mpfb_candidate.glb > build/fhd_mpfb_candidate.glb.sha256
       - name: Upload MPFB candidate QA
         if: always()
@@ -69,6 +73,10 @@ jobs:
             build/fhd_mpfb_candidate_side.png
             build/fhd_mpfb_candidate_back.png
             build/fhd_mpfb_candidate_threequarter.png
+            build/fhd_mpfb_clay_front.png
+            build/fhd_mpfb_clay_side.png
+            build/fhd_mpfb_clay_back.png
+            build/fhd_mpfb_clay_threequarter.png
             build/fhd_mpfb_candidate.blend
             build/fhd_mpfb_candidate.glb
             build/fhd_mpfb_candidate.glb.sha256
