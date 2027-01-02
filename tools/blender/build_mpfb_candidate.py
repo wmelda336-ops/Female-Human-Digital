@@ -379,21 +379,21 @@ hair_curve.dimensions = "3D"
 hair_curve.resolution_u = 6
 hair_curve.bevel_depth = 0.00024
 hair_curve.bevel_resolution = 2
-for strand_index in range(7200):
+for strand_index in range(5200):
     theta = random.uniform(0.0, math.tau)
     phi = random.uniform(0.075, 1.48)
     dx = math.cos(theta)
     dy = math.sin(theta)
     # Keep the entire central face unobstructed. Strands originate on the
     # crown and side/back scalp only; no front-curtain geometry is generated.
-    if dy < -0.94:
+    if dy < -0.45:
         continue
     x = scalp_center.x + scalp_rx * math.sin(phi) * dx
     y = scalp_center.y + scalp_ry * math.sin(phi) * dy
     z = scalp_center.z + scalp_rz * math.cos(phi)
     back_flow = 0.025 + max(0.0, dy) * 0.035
     side_wave = random.uniform(-0.006, 0.006)
-    strand_drop = random.uniform(0.090, 0.175)
+    strand_drop = random.uniform(0.070, 0.135)
     points = [
         (x, y, z),
         (x + dx * 0.002 + side_wave * 0.15, y + dy * 0.004 + back_flow * 0.22, z - strand_drop * 0.20),
@@ -489,8 +489,8 @@ for side, suffix in [(-1, "L"), (1, "R")]:
 eye_objects = []
 eye_white = bpy.data.materials.new("FHD_Eye_Sclera")
 eye_white.use_nodes = True
-eye_white.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.42, 0.34, 0.27, 1.0)
-eye_white.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.34
+eye_white.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.68, 0.57, 0.47, 1.0)
+eye_white.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.28
 iris_mat = bpy.data.materials.new("FHD_Eye_Iris")
 iris_mat.use_nodes = True
 iris_mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.12, 0.075, 0.045, 1.0)
@@ -522,6 +522,22 @@ for side, suffix in [(-1, "L"), (1, "R")]:
         for poly in eye.data.polygons:
             poly.use_smooth = True
         eye_objects.append(eye)
+
+# Bind head accessories to the actual MPFB head bone while preserving their
+# current evaluated world transforms. This keeps eyes, scalp cap and strands
+# aligned when the head is posed or the rig is animated.
+head_bone_name = next((name for name in ("head", "Head", "head_fk") if name in rig.data.bones), None)
+if head_bone_name is None:
+    raise RuntimeError("MPFB rig is missing a supported head bone")
+def attach_to_bone(obj, bone_name):
+    world_matrix = obj.matrix_world.copy()
+    obj.parent = rig
+    obj.parent_type = "BONE"
+    obj.parent_bone = bone_name
+    obj.matrix_world = world_matrix
+
+for accessory in [hair_obj, cap_obj, *eye_objects]:
+    attach_to_bone(accessory, head_bone_name)
 
 # Keep the eye region clean: no detached brow or lash meshes are exported.
 face_hair_objects = []
@@ -737,7 +753,7 @@ dims = maximum - minimum
 scene = bpy.context.scene
 scene.render.engine = "BLENDER_EEVEE_NEXT"
 if hasattr(scene, "eevee") and hasattr(scene.eevee, "taa_render_samples"):
-    scene.eevee.taa_render_samples = 12
+    scene.eevee.taa_render_samples = 48
 scene.render.resolution_x = 720
 scene.render.resolution_y = 1040
 scene.render.resolution_percentage = 100
