@@ -38,13 +38,13 @@ app.innerHTML = `
       </div>
       <div class="status-line" id="viewer-status">Menunggu aset model 3D. Viewer dan kontrol kamera siap.</div>
       <section class="editor-panel">
-        <div class="editor-title"><div><span class="eyebrow">ANATOMY EDITOR</span><h2 id="editor-heading">Identity & Base Characteristics</h2></div><span class="prototype-tag">Control foundation</span></div>
+        <div class="editor-title"><div><span class="eyebrow">ANATOMY EDITOR</span><h2 id="editor-heading">Identity & Base Characteristics</h2></div><span class="prototype-tag">Morph & Surface Editor</span></div>
         <div class="editor-controls">
           <label class="toggle-row"><input type="checkbox" id="lock-module" /> Lock section</label>
           <label class="toggle-row"><input type="checkbox" id="manual-override" /> Manual override</label>
           <button id="reset-section" class="secondary">Reset section</button>
         </div>
-        <div id="morph-controls" class="morph-controls"></div><div id="surface-controls" class="surface-controls"></div><p class="editor-note" id="editor-note">Parameter anatomi akan dihubungkan ke morph target, rig, dan material setelah aset produksi tersedia.</p>
+        <div id="morph-controls" class="morph-controls"></div><div id="surface-controls" class="surface-controls"></div><p class="editor-note" id="editor-note">Kontrol yang tersedia diterapkan langsung ke morph target, rig, dan material pada model GLB. Target yang tidak tersedia akan ditampilkan pada status viewer.</p>
       </section>
 
     </section>
