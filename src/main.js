@@ -76,6 +76,26 @@ const defaultSurfaceProfile = {
 };
 const surfaceProfile = { ...defaultSurfaceProfile };
 
+// Rentang ukuran fisik untuk kontrol dimensi; nilai morph tetap dinormalisasi 0–1.
+const MORPH_CM_RANGES = {
+  Face_JawWidth: { label: "Lebar rahang", min: 8, max: 16, unit: "cm" },
+  Neck_Width: { label: "Lebar leher", min: 6, max: 18, unit: "cm" },
+  Neck_Length: { label: "Panjang leher", min: 6, max: 18, unit: "cm" },
+  Limb_ArmLength: { label: "Panjang lengan", min: 45, max: 85, unit: "cm" },
+  Limb_LegLength: { label: "Panjang tungkai", min: 55, max: 125, unit: "cm" },
+  Hand_Size: { label: "Panjang tangan", min: 12, max: 24, unit: "cm" },
+  Foot_Size: { label: "Panjang kaki", min: 16, max: 32, unit: "cm" },
+  Waist_Width: { label: "Lebar pinggang", min: 18, max: 55, unit: "cm" },
+  Hip_Width: { label: "Lebar pinggul", min: 25, max: 65, unit: "cm" },
+  Abdomen_Protrusion: { label: "Tonjolan perut", min: 0, max: 20, unit: "cm" },
+  Buttock_Projection: { label: "Proyeksi bokong", min: 1, max: 12, unit: "cm" },
+  Breast_AreolaSize: { label: "Diameter areola", min: 2, max: 8, unit: "cm" },
+  Breast_NippleProjection: { label: "Proyeksi puting", min: 0.2, max: 3, unit: "cm" },
+  Breast_NippleSize: { label: "Ukuran puting", min: 0.3, max: 2.5, unit: "cm" }
+};
+const morphToCm = (name, value) => { const range = MORPH_CM_RANGES[name]; return range ? range.min + Math.max(0, Math.min(1, value)) * (range.max - range.min) : null; };
+const cmToMorph = (name, value) => { const range = MORPH_CM_RANGES[name]; return range ? Math.max(0, Math.min(1, (value - range.min) / (range.max - range.min))) : Number(value); };
+
 const BREAST_SHAPE_PRESETS = [
   { id: "round", label: "1. Bulat", values: [0.62, 0.08, 0.35, 0.35, 0.30] },
   { id: "teardrop", label: "2. Tetes air", values: [0.58, 0.22, 0.35, 0.35, 0.30] },
@@ -381,8 +401,14 @@ function renderModules(state) {
   const targets = MORPH_TARGETS[selected.id] ?? [];
   const morphMarkup = targets.length ? targets.map((name) => {
     const value = state.modules[selected.id].parameters[name] ?? 0;
-    return `<label class="morph-control"><span>${name.replaceAll("_", " ")}</span><input type="range" min="0" max="1" step="0.01" value="${value}" data-morph="${name}" ${state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : ""}><output>${Math.round(value * 100)}%</output></label>`;
-  }).join("") : `<p class="editor-note">Belum ada morph target yang ditetapkan untuk modul ini.</p>`;
+    const range = MORPH_CM_RANGES[name];
+    const disabled = state.modules[selected.id].locked && !state.modules[selected.id].manualOverride ? "disabled" : "";
+    if (range) {
+      const cmValue = morphToCm(name, value);
+      return `<label class="morph-control"><span>${range.label} (cm)</span><input type="number" min="${range.min}" max="${range.max}" step="0.1" value="${cmValue.toFixed(1)}" data-morph-cm="${name}" ${disabled}><output>cm</output></label>`;
+    }
+    return `<label class="morph-control"><span>${name.replaceAll("_", " ")}</span><input type="range" min="0" max="1" step="0.01" value="${value}" data-morph="${name}" ${disabled}><output>${Math.round(value * 100)}%</output></label>`;
+  }).join("") + `<p class="surface-note">Ukuran cm adalah rentang kontrol estimasi yang dipetakan ke nilai morph 0–1. Ukuran fisik akhir bergantung pada skala dan morph target di file GLB.</p>` : `<p class="editor-note">Belum ada morph target yang ditetapkan untuk modul ini.</p>`;
   const digitControls = [
     { bone: "LeftThumb", label: "Left thumb" },
     { bone: "LeftIndex", label: "Left index finger" },
@@ -561,14 +587,15 @@ document.querySelector("#morph-controls").addEventListener("input", (event) => {
     if (!applied) document.querySelector("#viewer-status").textContent = `Tulang ${boneName} belum tersedia pada GLB.`;
     return;
   }
+  const cmInput = event.target.closest("[data-morph-cm]");
   const input = event.target.closest("[data-morph]");
-  if (!input) return;
-  const moduleId = store.getState().selectedModule;
-  const value = Number(input.value);
-  const appliedToModel = viewer.setMorphTarget(input.dataset.morph, value);
-  const output = input.parentElement.querySelector("output");
-  if (output) output.textContent = `${Math.round(value * 100)}%`;
-  if (!appliedToModel) document.querySelector("#viewer-status").textContent = `Morph target ${input.dataset.morph} belum ditemukan pada GLB yang dimuat.`;
+  if (!cmInput && !input) return;
+  const morphName = cmInput?.dataset.morphCm ?? input.dataset.morph;
+  const value = cmInput ? cmToMorph(morphName, Number(cmInput.value)) : Number(input.value);
+  const appliedToModel = viewer.setMorphTarget(morphName, value);
+  const output = (cmInput ?? input).parentElement.querySelector("output");
+  if (output && input) output.textContent = `${Math.round(value * 100)}%`;
+  if (!appliedToModel) document.querySelector("#viewer-status").textContent = `Morph target ${morphName} belum ditemukan pada GLB yang dimuat.`;
 });
 document.querySelector("#morph-controls").addEventListener("change", (event) => {
   const rigInput = event.target.closest("[data-rig]");
@@ -577,9 +604,12 @@ document.querySelector("#morph-controls").addEventListener("change", (event) => 
     store.setParameter(moduleId, rigInput.dataset.rig, Number(rigInput.value));
     return;
   }
+  const cmInput = event.target.closest("[data-morph-cm]");
   const input = event.target.closest("[data-morph]");
-  if (!input) return;
-  store.setParameter(store.getState().selectedModule, input.dataset.morph, Number(input.value));
+  if (!cmInput && !input) return;
+  const morphName = cmInput?.dataset.morphCm ?? input.dataset.morph;
+  const value = cmInput ? cmToMorph(morphName, Number(cmInput.value)) : Number(input.value);
+  store.setParameter(store.getState().selectedModule, morphName, value);
 });
 document.querySelector("#reset-section").addEventListener("click", () => {
   const state = store.getState();
