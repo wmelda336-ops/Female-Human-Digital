@@ -740,7 +740,12 @@ scene.collection.objects.link(camera)
 scene.camera = camera
 camera.data.type = "ORTHO"
 camera.data.ortho_scale = max(dims.z * 1.12, dims.x * 2.0)
-for view, direction in (("front", Vector((0, -6, 0))), ("side", Vector((6, 0, 0)))):
+for view, direction in (
+    ("front", Vector((0, -6, 0))),
+    ("side", Vector((6, 0, 0))),
+    ("back", Vector((0, 6, 0))),
+    ("threequarter", Vector((4.5, -4.5, 0.35))),
+):
     camera.location = center + direction
     camera.rotation_euler = (center - camera.location).to_track_quat("-Z", "Y").to_euler()
     scene.render.filepath = os.path.join(OUT, "fhd_mpfb_candidate_" + view + ".png")
