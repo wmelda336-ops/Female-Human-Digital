@@ -55,6 +55,9 @@ jobs:
           test -s build/fhd_mpfb_candidate_report.json
           test -s build/fhd_mpfb_candidate_front.png
           test -s build/fhd_mpfb_candidate_side.png
+          test -s build/fhd_mpfb_candidate_back.png
+          test -s build/fhd_mpfb_candidate_threequarter.png
+          sha256sum build/fhd_mpfb_candidate.glb > build/fhd_mpfb_candidate.glb.sha256
       - name: Upload MPFB candidate QA
         if: always()
         uses: actions/upload-artifact@v4
@@ -64,8 +67,11 @@ jobs:
             build/fhd_mpfb_candidate_report.json
             build/fhd_mpfb_candidate_front.png
             build/fhd_mpfb_candidate_side.png
+            build/fhd_mpfb_candidate_back.png
+            build/fhd_mpfb_candidate_threequarter.png
             build/fhd_mpfb_candidate.blend
             build/fhd_mpfb_candidate.glb
+            build/fhd_mpfb_candidate.glb.sha256
           if-no-files-found: warn
 
   deploy-preview:
@@ -105,7 +111,11 @@ jobs:
           cp build/fhd_mpfb_candidate.glb dist/assets/fhd_base_mesh_prototype.glb
           cp build/fhd_mpfb_candidate_front.png dist/assets/fhd_model_preview_front.png
           cp build/fhd_mpfb_candidate_side.png dist/assets/fhd_model_preview_side.png
-          ls -lh dist/assets/fhd_base_mesh_prototype.glb dist/assets/fhd_model_preview_front.png dist/assets/fhd_model_preview_side.png
+          cp build/fhd_mpfb_candidate_back.png dist/assets/fhd_model_preview_back.png
+          cp build/fhd_mpfb_candidate_threequarter.png dist/assets/fhd_model_preview_threequarter.png
+          sha256sum dist/assets/fhd_base_mesh_prototype.glb > dist/assets/fhd_base_mesh_prototype.glb.sha256
+          cmp <(cut -d ' ' -f 1 build/fhd_mpfb_candidate.glb.sha256) <(cut -d ' ' -f 1 dist/assets/fhd_base_mesh_prototype.glb.sha256)
+          ls -lh dist/assets/fhd_base_mesh_prototype.glb dist/assets/fhd_model_preview_*.png dist/assets/fhd_base_mesh_prototype.glb.sha256
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
