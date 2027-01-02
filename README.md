@@ -24,6 +24,8 @@ Berikut pratinjau render model manusia 3D yang dibuat oleh pipeline Blender. Gam
 |---|---|
 | ![Pratinjau model 3D tampak depan](https://wmelda336-ops.github.io/Female-Human-Digital/assets/fhd_model_preview_front.png) | ![Pratinjau model 3D tampak samping](https://wmelda336-ops.github.io/Female-Human-Digital/assets/fhd_model_preview_side.png) |
 
+Render kandidat juga dibuat dari belakang dan tiga perempat; status keduanya tetap menunggu pemeriksaan visual.
+
 **Catatan:** gambar memperlihatkan kondisi prototype saat ini, bukan hasil akhir fotorealistis. Model interaktif dapat diputar dan diperiksa melalui [Website Preview](https://wmelda336-ops.github.io/Female-Human-Digital/).
 
 ## Hasil yang sudah dikerjakan
@@ -49,7 +51,7 @@ Berikut pratinjau render model manusia 3D yang dibuat oleh pipeline Blender. Gam
 - Panel Hair menyediakan warna rambut, roughness, visibilitas mesh rambut, serta slider panjang dan volume rambut kepala.
 - Panel Hands menyediakan slider curl individual untuk ibu jari dan setiap jari pada tangan kiri dan kanan melalui tulang rig masing-masing.
 - Panel Feet menyediakan slider curl individual untuk setiap jari kaki kiri dan kanan.
-- Kontrol panjang dan volume rambut tetap tersedia di antarmuka; geometri scalp strand sementara dinonaktifkan setelah QA menemukan artefak hitam yang menutupi tubuh. Morph target rambut sedang disiapkan kembali pada mesh tubuh sampai sistem rambut baru lolos QA.
+- Kontrol panjang dan volume rambut tetap tersedia di antarmuka. Generator kini membuat prototype scalp strand yang jarang, pendek, dan diposisikan pada ellipsoid bagian atas kepala; hasilnya belum boleh dianggap lulus QA visual atau sebagai sistem grooming produksi.
 - Material di-clone ketika model dimuat agar perubahan editor tidak menimpa material sumber GLB.
 - Kontrol material mengikuti Lock/Manual Override pada modul aktif.
 
@@ -58,16 +60,16 @@ Berikut pratinjau render model manusia 3D yang dibuat oleh pipeline Blender. Gam
 ### Peta tekstur kulit dan geometri rambut prototype
 - Generator Blender membuat dan menanamkan peta **base color, normal, dan roughness** ke dalam GLB.
 - Audit aset memeriksa ketiga node tekstur PBR tersebut pada material kulit.
-- Geometri scalp strand saat ini dinonaktifkan sementara agar tidak menghasilkan artefak hitam yang menutupi model; sistem scalp hair perlu dibangun ulang dan diuji sebelum dinyatakan tersedia.
+- Generator telah ditambahkan prototype scalp strand pendek dan jarang yang mengikuti permukaan ellipsoid kepala serta menghindari belahan wajah; geometri ini masih menunggu pemeriksaan render dan browser sebelum dinyatakan stabil.
 - Generator menambahkan geometri rambut vellus pada torso dan terminal hair prototype pada area mons pubis.
 - Body hair memiliki varian geometri density Low/Medium/High, thickness Fine/Thick, length Short/Long, dan toggle visibilitas terpisah untuk vellus serta terminal hair.
 - Modul Breast memiliki geometri areola dan nipple terpisah dengan morph target ukuran areola, proyeksi nipple, dan ukuran nipple.
-- Detail tekstur helai rambut dan sistem scalp strand yang stabil belum tersedia.
+- Detail tekstur helai rambut, kontrol grooming per helai, dan sistem scalp strand yang stabil belum tersedia.
 
 **Batasan:** peta kulit masih dibuat secara prosedural, bukan hasil pemindaian/foto kulit. AO map belum tersedia. Scalp groom masih prototype; density scalp, tekstur helai, garis rambut, dan distribusi rambut tubuh lengkap belum menjadi sistem produksi.
 
 ### Model 3D dan pipeline
-- Generator model dasar tersedia untuk Blender 4.x dan menghasilkan mesh tubuh, rig, serta aset rambut.
+- Generator model dasar tersedia untuk Blender 4.x dan menghasilkan mesh tubuh, rig, aset body hair, serta prototype scalp strand jarang.
 - Primary body mesh memiliki 34 shape key FHD untuk wajah, tubuh, payudara, abdomen, pinggang, pinggul, bokong, kulit, leher, punggung, lengan/tungkai, tangan, kaki, dan anatomi eksternal.
 - Morph target rambut kepala belum dapat dianggap aktif pada aset GLB terbaru; perlu dipulihkan setelah geometri scalp lolos QA.
 - Geometri mata terpisah terdiri dari sclera, iris, dan pupil untuk kedua mata.
@@ -131,7 +133,7 @@ Checklist ini adalah catatan kerja aktif. Kotak hanya dicentang jika implementas
 ### 6. Rambut kepala dan rambut tubuh
 - [x] Kontrol rambut tersedia pada struktur antarmuka.
 - [x] Generator telah diperbaiki agar tidak lagi mengekspor geometri scalp strand yang menghasilkan massa hitam berlebihan.
-- [ ] Bangun ulang scalp cap/hair cards/strands yang mengikuti permukaan kepala dengan benar.
+- [ ] QA dan sempurnakan prototype scalp strands pendek/jarang yang kini mengikuti ellipsoid kepala; lanjutkan ke hair cards/cap hanya jika render menunjukkan kebutuhan.
 - [ ] Uji garis rambut, arah tumbuh, panjang, volume, ketebalan, warna, dan visibilitas rambut kepala.
 - [ ] Pastikan rambut tidak menutupi wajah atau menyatu menjadi massa hitam.
 - [ ] Sempurnakan distribusi rambut vellus dan terminal pada area tubuh.
@@ -166,7 +168,7 @@ Checklist ini adalah catatan kerja aktif. Kotak hanya dicentang jika implementas
 | Kontrol body hair | Density, thickness, length, warna/roughness, dan visibilitas per jenis tersedia melalui varian mesh |
 | Peta tekstur kulit PBR | Base color, normal, roughness tertanam di GLB; belum peta hasil pemindaian dan belum ada AO |
 | Geometri mata | Sclera, iris, dan pupil dibuat sebagai objek terpisah; posisi masih dalam tahap QA visual |
-| Geometri scalp dan strand rambut prototype | Dinonaktifkan sementara karena artefak visual; pembangunan ulang dan QA belum selesai |
+| Geometri scalp dan strand rambut prototype | Prototype strand pendek/jarang telah ditambahkan; menunggu QA visual dan browser |
 | Geometri body hair vellus/terminal | Blockout tersedia dan dirig; density Low/Medium/High, thickness Fine/Thick, length Short/Long, visibilitas terpisah |
 | Geometri anatomi eksternal | Blockout dengan 5 morph target; wajib ditinjau dan disempurnakan secara anatomi |
 | Detail areola dan nipple | Geometri terpisah dengan 3 morph target; perlu QA anatomi dan visual |
