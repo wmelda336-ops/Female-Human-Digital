@@ -42,6 +42,14 @@ export class AnatomyStore {
     this.#state.selectedModule = moduleId;
     this.#emit();
   }
+  setParameters(valuesByModule) {
+    for (const [moduleId, values] of Object.entries(valuesByModule)) {
+      const module = this.#module(moduleId);
+      if (module.locked && !module.manualOverride) continue;
+      for (const [key, value] of Object.entries(values)) module.parameters[key] = Math.max(0, Math.min(1, Number(value)));
+    }
+    this.#emit();
+  }
   setDimensions(heightCm, weightKg) {
     if (!Number.isFinite(heightCm) || heightCm < 110 || heightCm > 250) throw new Error("Height must be 110–250 cm");
     if (!Number.isFinite(weightKg) || weightKg < 30 || weightKg > 180) throw new Error("Weight must be 30–180 kg");
