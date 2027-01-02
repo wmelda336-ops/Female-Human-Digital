@@ -2,7 +2,7 @@
 
 [![Project checks](https://github.com/wmelda336-ops/Female-Human-Digital/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wmelda336-ops/Female-Human-Digital/actions/workflows/ci.yml)
 
-Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dikembangkan melalui preset usia dan editor anatomi manual.
+Proyek web anatomi digital 3D dengan satu model perempuan dewasa yang dikendalikan melalui tinggi badan, berat badan, dan editor anatomi manual.
 
 ## Lihat hasil pengerjaan
 
@@ -34,15 +34,15 @@ Berikut pratinjau render model manusia 3D yang dibuat oleh pipeline Blender. Gam
 - Model Blender prototype otomatis dimuat sebagai model bawaan website; pengguna tetap dapat menggantinya dengan file GLB/GLTF lokal.
 - Unggah model lokal berformat GLB/GLTF.
 - Panel pemilihan modul anatomi dan editor parameter.
-- Kontrol Lock/Unlock, Manual Override, Reset Section, Reset Age, dan Reset All.
+- Kontrol Lock/Unlock, Manual Override, Reset Section, Reset Dimensions, dan Reset All.
 
-### Sistem anatomi dan preset usia
+### Sistem anatomi dan dimensi tubuh
 - 14 modul anatomi tersedia di konfigurasi proyek.
-- Empat preset usia: 20–30, 40–50, 51–60, dan 61–70 tahun.
-- State store menghubungkan preset usia dengan parameter morph target.
-- Bagian yang dikunci tidak ditimpa ketika preset usia diganti.
-- Nilai parameter dibatasi pada rentang 0 sampai 1.
-- Perubahan parameter dapat disimpan pada state modul dan diterapkan ke viewer ketika target tersedia.
+- Tinggi badan dapat diatur 110–250 cm dan berat badan 30–180 kg melalui slider maupun input angka.
+- Profil BMI ditampilkan sebagai indikator umum; bukan pengukuran komposisi tubuh atau prediksi bentuk anatomi.
+- Bagian yang dikunci tidak ditimpa ketika dimensi tubuh atau parameter modul diubah.
+- Nilai parameter morph dibatasi pada rentang 0 sampai 1.
+- Perubahan parameter disimpan pada state modul dan diterapkan ke viewer ketika target tersedia.
 
 ### Editor material kulit dan rambut
 - Panel Identity menyediakan pemilih warna kulit dan kontrol roughness material.
@@ -67,10 +67,10 @@ Berikut pratinjau render model manusia 3D yang dibuat oleh pipeline Blender. Gam
 **Batasan:** peta kulit masih dibuat secara prosedural, bukan hasil pemindaian/foto kulit. AO map belum tersedia. Scalp groom masih prototype; density scalp, tekstur helai, garis rambut, dan distribusi rambut tubuh lengkap belum menjadi sistem produksi.
 
 ### Model 3D dan pipeline
-- Generator model dasar tersedia untuk Blender 4.x.
-- Primary body mesh memiliki 26 shape key untuk wajah, tubuh, payudara, abdomen, pinggang, pinggul, bokong, kulit, leher, punggung, lengan/tungkai, tangan, dan kaki.
+- Generator model dasar tersedia untuk Blender 4.x dan menghasilkan mesh tubuh, rig, serta aset rambut.
+- Primary body mesh memiliki 34 shape key FHD untuk wajah, tubuh, payudara, abdomen, pinggang, pinggul, bokong, kulit, leher, punggung, lengan/tungkai, tangan, kaki, dan anatomi eksternal.
 - Mesh strand rambut memiliki 2 morph target tambahan untuk panjang dan volume.
-- Geometri areola/nipple memiliki 3 morph target; geometri anatomi eksternal memiliki 5 morph target.
+- Geometri mata terpisah terdiri dari sclera, iris, dan pupil untuk kedua mata.
 - Modul Intimate memiliki geometri blockout eksternal terpisah untuk mons pubis, labia, clitoral hood, perineum, dan kontur perianal, dengan 5 morph target.
 - Rig prototype mencakup tulang jari, ibu jari, dan jari kaki individual; audit memeriksa binding mesh digit ke tulang masing-masing.
 - Editor Hands dan Feet mengubah rotasi tulang jari tangan/kaki secara individual, lalu menyimpan nilai pose pada state model yang sama.
@@ -86,12 +86,13 @@ Berikut pratinjau render model manusia 3D yang dibuat oleh pipeline Blender. Gam
 | 14 modul anatomi pada antarmuka | Tersedia |
 | State store, preset usia, lock dan override | Diimplementasikan; pengujian integrasi berlanjut |
 | Generator model dasar Blender | Tersedia sebagai prototype |
-| Shape key/morph target prototype | 26 target tubuh + 2 rambut scalp + 3 detail breast + 5 anatomi eksternal; perlu pemeriksaan deformasi visual |
+| Shape key/morph target prototype | 34 target FHD pada tubuh + 2 rambut scalp; perlu pemeriksaan deformasi visual |
 | Build dan deployment terbaru | Periksa [GitHub Actions](https://github.com/wmelda336-ops/Female-Human-Digital/actions) |
 | Editor material kulit/rambut dasar | Diimplementasikan; perlu QA pada GLB bertekstur |
 | Kontrol panjang/volume rambut kepala | Morph target nyata tersedia pada mesh strand prototype; perlu QA deformasi |
 | Kontrol body hair | Density, thickness, length, warna/roughness, dan visibilitas per jenis tersedia melalui varian mesh |
 | Peta tekstur kulit PBR | Base color, normal, roughness tertanam di GLB; belum peta hasil pemindaian dan belum ada AO |
+| Geometri mata | Sclera, iris, dan pupil dibuat sebagai objek terpisah; posisi masih dalam tahap QA visual |
 | Geometri scalp dan strand rambut prototype | Tersedia; panjang/volume dapat diedit, kualitas groom masih prototype |
 | Geometri body hair vellus/terminal | Blockout tersedia dan dirig; density Low/Medium/High, thickness Fine/Thick, length Short/Long, visibilitas terpisah |
 | Geometri anatomi eksternal | Blockout dengan 5 morph target; wajib ditinjau dan disempurnakan secara anatomi |
