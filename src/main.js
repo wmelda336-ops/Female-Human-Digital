@@ -442,11 +442,15 @@ function applyBodyDimensions(heightCm, weightKg) {
     Buttock_Projection: 0.18 + fullness * 0.62
   };
   viewer.setBodyDimensions(heightCm);
-  for (const [name, value] of Object.entries(morphs)) {
-    const moduleId = name.startsWith("Body_") ? "body" : name.startsWith("Abdomen_") ? "abdomen" : name === "Waist_Width" || name === "Hip_Width" ? "waist-hip" : name === "Breast_Volume" ? "breast" : "buttock";
-    store.setParameter(moduleId, name, value);
-    applyParameter(name, value);
-  }
+  store.setDimensions(heightCm, weightKg);
+  store.setParameters({
+    body: { Body_TorsoVolume: morphs.Body_TorsoVolume, Body_ArmVolume: morphs.Body_ArmVolume, Body_LegVolume: morphs.Body_LegVolume },
+    abdomen: { Abdomen_Protrusion: morphs.Abdomen_Protrusion, Abdomen_Laxity: morphs.Abdomen_Laxity },
+    "waist-hip": { Waist_Width: morphs.Waist_Width, Hip_Width: morphs.Hip_Width },
+    breast: { Breast_Volume: morphs.Breast_Volume },
+    buttock: { Buttock_Projection: morphs.Buttock_Projection }
+  });
+  for (const [name, value] of Object.entries(morphs)) applyParameter(name, value);
   updateBodyMetrics(heightCm, weightKg);
 }
 document.querySelector("#height-cm").addEventListener("input", (event) => {
@@ -602,11 +606,16 @@ document.querySelector("#reset-section").addEventListener("click", () => {
   viewer.setSurfaceProfile(surfaceProfile);
   store.resetModule(moduleId);
 });
-document.querySelector("#reset-dimensions").addEventListener("click", () => store.resetDimensions());
+document.querySelector("#reset-dimensions").addEventListener("click", () => { store.resetDimensions(); document.querySelector("#height-cm").value = 165; document.querySelector("#weight-kg").value = 60; document.querySelector("#height-output").textContent = "165 cm"; document.querySelector("#weight-output").textContent = "60 kg"; applyBodyDimensions(165, 60); });
 document.querySelector("#reset-all").addEventListener("click", () => {
   Object.assign(surfaceProfile, defaultSurfaceProfile);
   viewer.setSurfaceProfile(surfaceProfile);
   store.resetAll();
+  document.querySelector("#height-cm").value = 165;
+  document.querySelector("#weight-kg").value = 60;
+  document.querySelector("#height-output").textContent = "165 cm";
+  document.querySelector("#weight-output").textContent = "60 kg";
+  applyBodyDimensions(165, 60);
 });
 document.querySelector("#reset-camera").addEventListener("click", () => viewer.resetCamera());
 document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => viewer.setView(button.dataset.view)));
