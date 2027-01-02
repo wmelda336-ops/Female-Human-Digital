@@ -741,6 +741,7 @@ document.querySelector("#model-file").addEventListener("change", async (event) =
     await viewer.loadFile(file);
     viewer.setSurfaceProfile(surfaceProfile);
     const state = store.getState();
+    viewer.setBodyDimensions(state.heightCm);
     for (const module of ANATOMY_MODULES) {
       for (const [name, value] of Object.entries(state.modules[module.id].parameters)) applyParameter(name, value);
     }
