@@ -98,7 +98,9 @@ jobs:
           mkdir -p dist/assets
           test -s build/fhd_mpfb_candidate.glb
           cp build/fhd_mpfb_candidate.glb dist/assets/fhd_base_mesh_prototype.glb
-          ls -lh dist/assets/fhd_base_mesh_prototype.glb
+          cp build/fhd_mpfb_candidate_front.png dist/assets/fhd_model_preview_front.png
+          cp build/fhd_mpfb_candidate_side.png dist/assets/fhd_model_preview_side.png
+          ls -lh dist/assets/fhd_base_mesh_prototype.glb dist/assets/fhd_model_preview_front.png dist/assets/fhd_model_preview_side.png
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
