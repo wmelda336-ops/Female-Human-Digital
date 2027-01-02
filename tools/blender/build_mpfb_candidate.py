@@ -377,11 +377,11 @@ random.seed(20270101)
 hair_curve = bpy.data.curves.new("FHD_Hair_Strands_Curve", type="CURVE")
 hair_curve.dimensions = "3D"
 hair_curve.resolution_u = 6
-hair_curve.bevel_depth = 0.00018
+hair_curve.bevel_depth = 0.000055
 hair_curve.bevel_resolution = 2
-for strand_index in range(6800):
+for strand_index in range(1400):
     theta = random.uniform(0.0, math.tau)
-    phi = random.uniform(0.075, 1.48)
+    phi = random.uniform(0.10, 1.25)
     dx = math.cos(theta)
     dy = math.sin(theta)
     # Keep the entire central face unobstructed. Strands originate on the
@@ -393,7 +393,7 @@ for strand_index in range(6800):
     z = scalp_center.z + scalp_rz * math.cos(phi)
     back_flow = 0.035 + max(0.0, dy) * 0.045
     side_wave = random.uniform(-0.006, 0.006)
-    strand_drop = random.uniform(0.035, 0.075)
+    strand_drop = random.uniform(0.025, 0.050)
     points = [
         (x, y, z),
         (x + dx * 0.002 + side_wave * 0.15, y + dy * 0.004 + back_flow * 0.22, z - strand_drop * 0.20),
@@ -665,7 +665,7 @@ expected_targets = {
 }
 available_targets = set(report["fhdShapeKeys"]) | set(report["hairMorphTargets"])
 missing_targets = sorted(expected_targets - available_targets)
-if missing_targets or len(bone_names) < 150 or report["eyeObjectCount"] != 6 or report["hairVertexCount"] < 2500:
+if missing_targets or len(bone_names) < 150 or report["eyeObjectCount"] != 6 or report["hairVertexCount"] < 500:
     raise RuntimeError("MPFB candidate failed geometry, eye, rig or morph checks: " + ", ".join(missing_targets))
 with open(os.path.join(OUT, "fhd_mpfb_candidate_report.json"), "w") as handle:
     json.dump(report, handle, indent=2)
