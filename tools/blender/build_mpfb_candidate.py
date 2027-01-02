@@ -648,7 +648,9 @@ with open(os.path.join(OUT, "fhd_mpfb_candidate_report.json"), "w") as handle:
 
 # Render only the default body-hair variant for each type; all 24 remain in the GLB.
 for obj in body_hair_objects:
-    obj.hide_render = not obj.name.endswith("_high_fine_short")
+    # Diagnostic isolation: hide all body-hair variants in QA renders.
+    # Keep the variants in the GLB while isolating the remaining silhouette artifact.
+    obj.hide_render = True
 
 # Studio preview, fitted to the complete rigged body.
 corners = []
