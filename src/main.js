@@ -120,9 +120,6 @@ const cmToMorph = (name, value) => {
   const clamped = clampCm(name, value);
   return range && clamped !== null ? (clamped - range.min) / (range.max - range.min) : null;
 };
-const morphToCm = (name, value) => { const range = MORPH_CM_RANGES[name]; return range ? range.min + Math.max(0, Math.min(1, value)) * (range.max - range.min) : null; };
-const cmToMorph = (name, value) => { const range = MORPH_CM_RANGES[name]; return range ? Math.max(0, Math.min(1, (value - range.min) / (range.max - range.min))) : Number(value); };
-
 const BREAST_SHAPE_PRESETS = [
   { id: "round", label: "1. Bulat", values: [0.62, 0.08, 0.35, 0.35, 0.30] },
   { id: "teardrop", label: "2. Tetes air", values: [0.58, 0.22, 0.35, 0.35, 0.30] },
