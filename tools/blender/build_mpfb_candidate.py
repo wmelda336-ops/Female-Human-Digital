@@ -230,7 +230,7 @@ def seamless_skin_noise(cutoff):
 
 coarse = seamless_skin_noise(18.0)
 mid = seamless_skin_noise(85.0)
-tone = 0.5 + 0.075 * coarse + 0.025 * mid + 0.006 * grain
+tone = 0.5 + 0.025 * coarse + 0.009 * mid + 0.003 * grain
 red = np.clip(0.48 + (tone - 0.5) * 0.22 + mid * 0.002, 0.0, 1.0)
 green = np.clip(0.30 + (tone - 0.5) * 0.15 + mid * 0.0015, 0.0, 1.0)
 blue = np.clip(0.24 + (tone - 0.5) * 0.12 + mid * 0.001, 0.0, 1.0)
@@ -315,7 +315,7 @@ normal_tex = nodes.new("ShaderNodeTexImage")
 normal_tex.name = "FHD_Skin_Normal_Texture"
 normal_tex.image = normal_image
 normal_map = nodes.new("ShaderNodeNormalMap")
-normal_map.inputs["Strength"].default_value = 0.65
+normal_map.inputs["Strength"].default_value = 0.22
 links.new(normal_tex.outputs["Color"], normal_map.inputs["Color"])
 links.new(normal_map.outputs["Normal"], bsdf.inputs["Normal"])
 
