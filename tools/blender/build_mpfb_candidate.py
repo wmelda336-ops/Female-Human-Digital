@@ -465,16 +465,23 @@ for index, vertex in enumerate(hair_obj.data.vertices):
     hair_volume.data[index].co.x += (p.x - head_center.x) * 0.10
     hair_volume.data[index].co.y += (p.y - head_center.y) * 0.10
 
-# Place sclera, irises and pupils inside the sculpted eye sockets.
-eye_band = [
-    p for p in head_points
-    if abs(p.z - (head_max_z - head_rz * 0.82)) < 0.035
-    and abs(p.x - head_center.x) < head_rx * 0.62
-]
-eye_front_y = min((p.y for p in eye_band), default=head_center.y - head_ry)
+# Fit each eye to the local evaluated face surface. A single front-most
+# point across both eyes accidentally picked the nose tip and pushed both
+# eyeballs out of the face in the previous render.
 eye_z = head_max_z - head_rz * 0.82
-eye_y = eye_front_y - 0.003
 eye_offset = head_rx * 0.34
+eye_surface_y = {}
+for side, suffix in [(-1, "L"), (1, "R")]:
+    center_x = head_center.x + side * eye_offset
+    local_eye_band = [
+        p for p in head_points
+        if abs(p.x - center_x) < head_rx * 0.16
+        and abs(p.z - eye_z) < head_rz * 0.10
+    ]
+    eye_surface_y[suffix] = min(
+        (p.y for p in local_eye_band),
+        default=head_center.y - head_ry * 0.82
+    )
 
 sclera_mat = bpy.data.materials.new("FHD_Eye_Sclera")
 sclera_mat.diffuse_color = (0.86, 0.84, 0.80, 1.0)
@@ -506,9 +513,12 @@ def add_rigged_eye_sphere(name, location, scale, material):
 
 for side, suffix in [(-1, "L"), (1, "R")]:
     center_x = head_center.x + side * eye_offset
-    add_rigged_eye_sphere("FHD_Eye_" + suffix + "_Sclera", (center_x, eye_y, eye_z), (0.014, 0.010, 0.009), sclera_mat)
-    add_rigged_eye_sphere("FHD_Eye_" + suffix + "_Iris", (center_x, eye_y - 0.009, eye_z), (0.0052, 0.0022, 0.0052), iris_mat)
-    add_rigged_eye_sphere("FHD_Eye_" + suffix + "_Pupil", (center_x, eye_y - 0.011, eye_z), (0.0024, 0.0012, 0.0024), pupil_mat)
+    surface_y = eye_surface_y[suffix]
+    # Keep the sclera mostly embedded; only a restrained curved portion is visible.
+    eye_y = surface_y + 0.0035
+    add_rigged_eye_sphere("FHD_Eye_" + suffix + "_Sclera", (center_x, eye_y, eye_z), (0.010, 0.006, 0.0058), sclera_mat)
+    add_rigged_eye_sphere("FHD_Eye_" + suffix + "_Iris", (center_x, surface_y - 0.0010, eye_z), (0.0038, 0.0015, 0.0038), iris_mat)
+    add_rigged_eye_sphere("FHD_Eye_" + suffix + "_Pupil", (center_x, surface_y - 0.0020, eye_z), (0.0018, 0.0009, 0.0018), pupil_mat)
 
 # Brows and short upper lashes complete the eye region without changing the base face mesh.
 face_hair_objects = []
