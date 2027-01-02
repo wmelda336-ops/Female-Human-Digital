@@ -84,7 +84,7 @@ Berikut pratinjau render model manusia 3D yang dibuat oleh pipeline Blender. Gam
 |---|---|
 | Fondasi website dan viewer 3D | Tersedia; model prototype dimuat otomatis saat deployment |
 | 14 modul anatomi pada antarmuka | Tersedia |
-| State store, preset usia, lock dan override | Diimplementasikan; pengujian integrasi berlanjut |
+| State store, dimensi tubuh, lock dan override | Diimplementasikan; pengujian integrasi berlanjut |
 | Generator model dasar Blender | Tersedia sebagai prototype |
 | Shape key/morph target prototype | 34 target FHD pada tubuh + 2 rambut scalp; perlu pemeriksaan deformasi visual |
 | Build dan deployment terbaru | Periksa [GitHub Actions](https://github.com/wmelda336-ops/Female-Human-Digital/actions) |
@@ -100,7 +100,7 @@ Berikut pratinjau render model manusia 3D yang dibuat oleh pipeline Blender. Gam
 | Model anatomi fotorealistis produksi | Belum selesai |
 | Validasi anatomi dan kualitas deformasi | Belum selesai |
 
-**Penting:** preset usia berisi nilai awal ilustratif, bukan aturan biologis atau prediksi perubahan tubuh setiap orang. Morph target hanya menghasilkan perubahan visual jika model GLB yang dimuat memiliki nama target yang sesuai. Distribusi rambut tubuh yang lebih lengkap dan penyempurnaan anatomi eksternal masih membutuhkan geometri, material, tekstur, serta tinjauan anatomi khusus; blockout saat ini belum tervalidasi secara medis. Prototype saat ini belum merupakan model fotorealistis atau model yang tervalidasi secara medis.
+**Penting:** Morph target hanya menghasilkan perubahan visual jika model GLB yang dimuat memiliki nama target yang sesuai. Distribusi rambut tubuh yang lebih lengkap dan penyempurnaan anatomi eksternal masih membutuhkan geometri, material, tekstur, serta tinjauan anatomi khusus; blockout saat ini belum tervalidasi secara medis. Prototype saat ini belum merupakan model fotorealistis atau model yang tervalidasi secara medis.
 
 ## Model bawaan website
 
@@ -134,6 +134,6 @@ npm run audit
 ## Prinsip proyek
 
 - Satu model manusia digital yang berkelanjutan, bukan kumpulan model terpisah.
-- Perubahan preset usia dan kontrol manual bekerja pada model yang sama.
+- Perubahan dimensi tubuh dan kontrol manual bekerja pada model yang sama.
 - Variasi anatomi alami dihormati; tidak ada satu bentuk tubuh atau anatomi yang dianggap sebagai bentuk ideal universal.
 - Hasil akhir harus melalui pemeriksaan visual, teknis, dan kualitas deformasi sebelum dinyatakan siap.
