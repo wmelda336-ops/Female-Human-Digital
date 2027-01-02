@@ -340,7 +340,7 @@ world_height = max(world_maximum.z - world_minimum.z, 1e-5)
 # details placed against its evaluated world-space bounds.
 head_points = [p for p in world_coords if p.z > world_maximum.z - world_height * 0.19]
 head_min_z = min(p.z for p in head_points)
-head_max_z = maximum.z
+head_max_z = world_maximum.z
 head_center = Vector((
     sum(p.x for p in head_points) / len(head_points),
     sum(p.y for p in head_points) / len(head_points),
